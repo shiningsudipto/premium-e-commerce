@@ -33,6 +33,7 @@ import {
   usePatchV1AdminProductsIdMutation,
   usePostV1AdminProductsIdStatusMutation,
   usePostV1AdminProductsMutation,
+  usePutV1AdminProductsIdMediaMutation,
   type PostV1AdminProductsApiArg,
 } from "../../store/api.generated";
 import { useCan } from "../../components/can";
@@ -42,7 +43,9 @@ import { SchemaField } from "../../components/json-schema-form/schema-field";
 import { emptyValue, validate } from "../../components/json-schema-form/schema";
 import { formatDateTime } from "../../lib/format";
 import { notifyError, notifySaved } from "../../lib/notify";
-import { MediaCard } from "./product-media";
+import { RichTextEditor } from "../../components/rich-text-editor";
+import { AiCopyButton } from "./ai-copy";
+import { MediaCard, MediaList, type MediaItem } from "./product-media";
 import { VariantsCard } from "./product-variants";
 import {
   cleanSeo,
@@ -88,7 +91,7 @@ export function NewProductScreen() {
       <BackLink />
       <PageHeader
         title="New product"
-        description="It's saved as a draft. Add variants, prices and media once it exists, then publish it."
+        description="It's saved as a draft with the photos you add here. Add variants and prices once it exists, then publish it."
       />
       <ProductForm product={null} />
     </>
@@ -224,11 +227,11 @@ function ProductForm({ product }: { product: Product | null }) {
   const productTypes = useGetV1AdminProductTypesQuery({});
   const customFieldDefs = useGetV1AdminCustomFieldsQuery({ entityType: "PRODUCT" });
 
-  const initialDescription = typeof product?.description === "string" ? product.description : "";
-  const richDescription = product?.description != null && typeof product.description !== "string";
+  // rich text (Tiptap JSON); older plain-text descriptions open as paragraphs in the editor
+  const initialDescription: unknown = product?.description ?? null;
   const [title, setTitle] = useState(product?.title ?? "");
   const [handle, setHandle] = useState(product?.handle ?? "");
-  const [description, setDescription] = useState(initialDescription);
+  const [description, setDescription] = useState<unknown>(initialDescription);
   const [vendor, setVendor] = useState(product?.vendor ?? "");
   const [tags, setTags] = useState(product?.tags.join(", ") ?? "");
   const [productTypeId, setProductTypeId] = useState(product?.productTypeId ?? NONE);
@@ -250,9 +253,12 @@ function ProductForm({ product }: { product: Product | null }) {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [showErrors, setShowErrors] = useState(false);
 
+  // a new product's photos: uploaded now, attached as soon as the product is created
+  const [newMedia, setNewMedia] = useState<MediaItem[]>([]);
+  const [attachMedia, attach] = usePutV1AdminProductsIdMediaMutation();
   const [createProduct, create] = usePostV1AdminProductsMutation();
   const [updateProduct, update] = usePatchV1AdminProductsIdMutation();
-  const saving = create.isLoading || update.isLoading;
+  const saving = create.isLoading || update.isLoading || attach.isLoading;
   const readOnly = !canWrite;
 
   const defs = customFieldDefs.data ?? [];
@@ -284,7 +290,9 @@ function ProductForm({ product }: { product: Product | null }) {
     const body: ProductBody = {
       title: title.trim(),
       ...(handle ? { handle } : {}),
-      ...(description !== initialDescription ? { description: description.trim() || null } : {}),
+      ...(JSON.stringify(description) !== JSON.stringify(initialDescription)
+        ? { description: description ?? null }
+        : {}),
       vendor: vendor.trim() || null,
       tags: splitList(tags),
       productTypeId: productTypeId === NONE ? null : productTypeId,
@@ -311,7 +319,18 @@ function ProductForm({ product }: { product: Product | null }) {
     if (!product) {
       createProduct({ body })
         .unwrap()
-        .then((created) => {
+        .then(async (created) => {
+          if (newMedia.length) {
+            try {
+              await attachMedia({
+                id: created.id,
+                body: { items: newMedia.map((m) => ({ mediaId: m.mediaId, variantIds: [] })) },
+              }).unwrap();
+            } catch (error) {
+              // the product exists; its photos can be added again on its page
+              notifyError(error);
+            }
+          }
           notifySaved(`${created.title} created as a draft`);
           router.push(`/admin/products/${created.id}`);
         }, onError);
@@ -325,6 +344,14 @@ function ProductForm({ product }: { product: Product | null }) {
     }
   }
 
+  // the AI gets the first two photos, main image first: the saved ones for an existing product,
+  // the ones added so far for a new one
+  const aiPhotoIds = (
+    product
+      ? [...product.media].sort((a, b) => a.position - b.position).map((m) => m.media.id)
+      : newMedia.map((m) => m.mediaId)
+  ).slice(0, 2);
+
   const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] : list.filter((x) => x !== id));
 
   return (
@@ -335,7 +362,34 @@ function ProductForm({ product }: { product: Product | null }) {
         submit();
       }}
     >
-      <Section title="Details">
+      <Section
+        title="Details"
+        actions={
+          canWrite ? (
+            <AiCopyButton
+              hasPhotos={aiPhotoIds.length > 0}
+              input={{
+                ...(product ? { productId: product.id } : {}),
+                title: title.trim(),
+                vendor: vendor.trim() || null,
+                tags: splitList(tags),
+                categoryIds,
+                productTypeId: productTypeId === NONE ? null : productTypeId,
+                options: options
+                  .map((o) => ({ name: o.name.trim(), values: splitList(o.values) }))
+                  .filter((o) => o.name && o.values.length),
+                ...(description != null ? { currentDescription: description } : {}),
+                ...(aiPhotoIds.length ? { mediaIds: aiPhotoIds } : {}),
+              }}
+              onApply={(fields, s) => {
+                if (fields.title) setTitle(s.title);
+                if (fields.description) setDescription(s.description);
+                if (fields.seo) setSeo((old) => ({ ...old, title: s.seoTitle, description: s.seoDescription }));
+              }}
+            />
+          ) : undefined
+        }
+      >
         <div className="grid gap-6 lg:grid-cols-2">
           <FieldGroup>
             <Field data-invalid={errorFor("title") ? true : undefined}>
@@ -368,18 +422,14 @@ function ProductForm({ product }: { product: Product | null }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="product-description">Description</FieldLabel>
-              <Textarea
+              <RichTextEditor
                 id="product-description"
-                rows={6}
+                aria-label="Description"
                 value={description}
                 disabled={readOnly}
-                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What it is, what it's made of, why it's worth having…"
+                onChange={setDescription}
               />
-              {richDescription && (
-                <FieldDescription>
-                  This product has rich content from an import. Typing here replaces it with plain text.
-                </FieldDescription>
-              )}
             </Field>
           </FieldGroup>
           <FieldGroup>
@@ -497,6 +547,14 @@ function ProductForm({ product }: { product: Product | null }) {
         </div>
       </Section>
 
+      {!product && (
+        <MediaList
+          items={newMedia}
+          onChange={setNewMedia}
+          uploadedHint="It's attached when you create the product."
+          description="Photos are attached when you create the product. The first one is the main image."
+        />
+      )}
       <Section title="Organization" description="Where the product appears in the storefront.">
         <div className="grid gap-6 lg:grid-cols-2">
           <FieldSet>

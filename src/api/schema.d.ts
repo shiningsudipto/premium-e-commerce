@@ -1260,6 +1260,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/ai/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List AI API keys (never the keys themselves, only their last 4 characters) */
+        get: operations["get__v1_admin_ai_keys"];
+        put?: never;
+        /** Add a Gemini API key (checked with Google, then stored encrypted) */
+        post: operations["post__v1_admin_ai_keys"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ai/keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an AI API key */
+        delete: operations["delete__v1_admin_ai_keys_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ai/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Text models the AI keys can use, and the keys staff can pick (names only) */
+        get: operations["get__v1_admin_ai_models"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/store/affiliate/apply": {
         parameters: {
             query?: never;
@@ -2943,6 +2995,23 @@ export interface paths {
         put?: never;
         /** Create a product (draft), optionally with variants, prices and initial stock */
         post: operations["post__v1_admin_products"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/products/ai-suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest a title, description and SEO fields with AI from the details and first two photos (nothing is saved) */
+        post: operations["post__v1_admin_products_ai_suggest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5443,7 +5512,7 @@ export interface components {
     schemas: {
         Error: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOKEN_EXPIRED" | "MFA_REQUIRED" | "MFA_INVALID_CODE" | "FORBIDDEN" | "ACCOUNT_DISABLED" | "NOT_FOUND" | "FEATURE_DISABLED" | "CONFLICT" | "VERSION_CONFLICT" | "ALREADY_EXISTS" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "INVALID_STATE_TRANSITION" | "INSUFFICIENT_STOCK" | "CART_NOT_ACTIVE" | "CART_EMPTY" | "CART_INVALID" | "PRICE_NOT_AVAILABLE" | "SHIPPING_UNAVAILABLE" | "GUEST_CHECKOUT_DISABLED" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_FAILED" | "REFUND_EXCEEDS_CAPTURED" | "FULFILLMENT_EXCEEDS_REMAINING" | "ROLE_AUDIENCE_MISMATCH" | "LAST_OWNER" | "CUSTOM_FIELDS_INVALID" | "STORAGE_NOT_CONFIGURED" | "WEBHOOK_SIGNATURE_INVALID" | "PROMOTION_CODE_INVALID" | "PROMOTION_LIMIT_REACHED" | "TOO_MANY_CODES" | "AFFILIATE_NOT_ACTIVE" | "AFFILIATE_TERMS_OUTDATED" | "PAYOUT_BELOW_MINIMUM" | "RETURN_NOT_ELIGIBLE" | "REVIEW_NOT_ALLOWED" | "DELETION_BLOCKED" | "IMPORT_INVALID" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOKEN_EXPIRED" | "MFA_REQUIRED" | "MFA_INVALID_CODE" | "FORBIDDEN" | "ACCOUNT_DISABLED" | "NOT_FOUND" | "FEATURE_DISABLED" | "CONFLICT" | "VERSION_CONFLICT" | "ALREADY_EXISTS" | "IDEMPOTENCY_IN_PROGRESS" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "INVALID_STATE_TRANSITION" | "INSUFFICIENT_STOCK" | "CART_NOT_ACTIVE" | "CART_EMPTY" | "CART_INVALID" | "PRICE_NOT_AVAILABLE" | "SHIPPING_UNAVAILABLE" | "GUEST_CHECKOUT_DISABLED" | "PAYMENT_PROVIDER_UNAVAILABLE" | "PAYMENT_FAILED" | "REFUND_EXCEEDS_CAPTURED" | "FULFILLMENT_EXCEEDS_REMAINING" | "ROLE_AUDIENCE_MISMATCH" | "LAST_OWNER" | "CUSTOM_FIELDS_INVALID" | "STORAGE_NOT_CONFIGURED" | "AI_NOT_CONFIGURED" | "AI_FAILED" | "WEBHOOK_SIGNATURE_INVALID" | "PROMOTION_CODE_INVALID" | "PROMOTION_LIMIT_REACHED" | "TOO_MANY_CODES" | "AFFILIATE_NOT_ACTIVE" | "AFFILIATE_TERMS_OUTDATED" | "PAYOUT_BELOW_MINIMUM" | "RETURN_NOT_ELIGIBLE" | "REVIEW_NOT_ALLOWED" | "DELETION_BLOCKED" | "IMPORT_INVALID" | "RATE_LIMITED" | "INTERNAL_ERROR";
             message: string;
             details?: unknown;
         };
@@ -9699,6 +9768,177 @@ export interface operations {
                         facts: {
                             [key: string]: unknown;
                         };
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get__v1_admin_ai_keys: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        keys: {
+                            id: string;
+                            name: string;
+                            last4: string;
+                            lastUsedAt: string | null;
+                            lastError: string | null;
+                            lastErrorAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        envKey: boolean;
+                        defaultModel: string;
+                        fallbackModel: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post__v1_admin_ai_keys: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        last4: string;
+                        lastUsedAt: string | null;
+                        lastError: string | null;
+                        lastErrorAt: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delete__v1_admin_ai_keys_id: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get__v1_admin_ai_models: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        models: {
+                            id: string;
+                            name: string;
+                            description?: string;
+                        }[];
+                        defaultModel: string;
+                        keys: {
+                            id: string;
+                            name: string;
+                            last4: string;
+                            failing: boolean;
+                        }[];
                     };
                 };
             };
@@ -18967,6 +19207,68 @@ export interface operations {
                         channels: {
                             channelId: string;
                         }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post__v1_admin_products_ai_suggest: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    productId?: string;
+                    title: string;
+                    vendor?: string | null;
+                    tags?: string[];
+                    categoryIds?: string[];
+                    productTypeId?: string | null;
+                    options?: {
+                        name: string;
+                        values: string[];
+                    }[];
+                    notes?: string;
+                    currentDescription?: unknown;
+                    mediaIds?: string[];
+                    model?: string;
+                    keyId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        title: string;
+                        description: {
+                            /** @constant */
+                            type: "doc";
+                            content: unknown[];
+                        };
+                        seoTitle: string;
+                        seoDescription: string;
+                        imagesUsed: number;
                     };
                 };
             };

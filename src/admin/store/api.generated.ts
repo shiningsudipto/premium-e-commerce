@@ -11,6 +11,7 @@ export const addTagTypes = [
   "Webhooks",
   "Newsletter",
   "Workflows",
+  "AI",
   "Page builder",
   "Customers",
   "Import & export",
@@ -1096,6 +1097,61 @@ const injectedRtkApi = api
           },
         }),
         invalidatesTags: ["Workflows"],
+      }),
+      getV1AdminAiKeys: build.query<
+        GetV1AdminAiKeysApiResponse,
+        GetV1AdminAiKeysApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/ai/keys`,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        providesTags: ["AI"],
+      }),
+      postV1AdminAiKeys: build.mutation<
+        PostV1AdminAiKeysApiResponse,
+        PostV1AdminAiKeysApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/ai/keys`,
+          method: "POST",
+          body: queryArg.body,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["AI"],
+      }),
+      deleteV1AdminAiKeysId: build.mutation<
+        DeleteV1AdminAiKeysIdApiResponse,
+        DeleteV1AdminAiKeysIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/ai/keys/${queryArg.id}`,
+          method: "DELETE",
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["AI"],
+      }),
+      getV1AdminAiModels: build.query<
+        GetV1AdminAiModelsApiResponse,
+        GetV1AdminAiModelsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/ai/models`,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        providesTags: ["AI"],
       }),
       getV1AdminAffiliates: build.query<
         GetV1AdminAffiliatesApiResponse,
@@ -2392,6 +2448,21 @@ const injectedRtkApi = api
       >({
         query: (queryArg) => ({
           url: `/v1/admin/products`,
+          method: "POST",
+          body: queryArg.body,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Catalog"],
+      }),
+      postV1AdminProductsAiSuggest: build.mutation<
+        PostV1AdminProductsAiSuggestApiResponse,
+        PostV1AdminProductsAiSuggestApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/products/ai-suggest`,
           method: "POST",
           body: queryArg.body,
           headers: {
@@ -5742,6 +5813,65 @@ export type PostV1AdminWorkflowsTestApiArg = {
       [key: string]: any;
     };
   };
+};
+export type GetV1AdminAiKeysApiResponse = /** status 200 OK */ {
+  keys: {
+    id: string;
+    name: string;
+    last4: string;
+    lastUsedAt: string | null;
+    lastError: string | null;
+    lastErrorAt: string | null;
+    createdAt: string;
+  }[];
+  envKey: boolean;
+  defaultModel: string;
+  fallbackModel: string;
+};
+export type GetV1AdminAiKeysApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+};
+export type PostV1AdminAiKeysApiResponse = /** status 201 OK */ {
+  id: string;
+  name: string;
+  last4: string;
+  lastUsedAt: string | null;
+  lastError: string | null;
+  lastErrorAt: string | null;
+  createdAt: string;
+};
+export type PostV1AdminAiKeysApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+  body: {
+    name: string;
+    key: string;
+  };
+};
+export type DeleteV1AdminAiKeysIdApiResponse = unknown;
+export type DeleteV1AdminAiKeysIdApiArg = {
+  id: string;
+  "x-market"?: string;
+  "x-locale"?: string;
+};
+export type GetV1AdminAiModelsApiResponse = /** status 200 OK */ {
+  models: {
+    id: string;
+    name: string;
+    description?: string;
+  }[];
+  defaultModel: string;
+  keys: {
+    id: string;
+    name: string;
+    last4: string;
+    failing: boolean;
+  }[];
+};
+export type GetV1AdminAiModelsApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
 };
 export type GetV1AdminAffiliatesApiResponse = /** status 200 OK */ {
   items: {
@@ -9116,6 +9246,37 @@ export type PostV1AdminProductsApiArg = {
       }[];
       initialStock?: number;
     }[];
+  };
+};
+export type PostV1AdminProductsAiSuggestApiResponse = /** status 201 OK */ {
+  title: string;
+  description: {
+    type: "doc";
+    content: any[];
+  };
+  seoTitle: string;
+  seoDescription: string;
+  imagesUsed: number;
+};
+export type PostV1AdminProductsAiSuggestApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+  body: {
+    productId?: string;
+    title: string;
+    vendor?: string | null;
+    tags?: string[];
+    categoryIds?: string[];
+    productTypeId?: string | null;
+    options?: {
+      name: string;
+      values: string[];
+    }[];
+    notes?: string;
+    currentDescription?: any;
+    mediaIds?: string[];
+    model?: string;
+    keyId?: string;
   };
 };
 export type GetV1AdminProductsIdApiResponse = /** status 200 OK */ {
@@ -14872,6 +15033,8 @@ export type Error = {
     | "LAST_OWNER"
     | "CUSTOM_FIELDS_INVALID"
     | "STORAGE_NOT_CONFIGURED"
+    | "AI_NOT_CONFIGURED"
+    | "AI_FAILED"
     | "WEBHOOK_SIGNATURE_INVALID"
     | "PROMOTION_CODE_INVALID"
     | "PROMOTION_LIMIT_REACHED"
@@ -15036,6 +15199,10 @@ export const {
   useDeleteV1AdminWorkflowsIdMutation,
   useGetV1AdminWorkflowsIdRunsQuery,
   usePostV1AdminWorkflowsTestMutation,
+  useGetV1AdminAiKeysQuery,
+  usePostV1AdminAiKeysMutation,
+  useDeleteV1AdminAiKeysIdMutation,
+  useGetV1AdminAiModelsQuery,
   useGetV1AdminAffiliatesQuery,
   useGetV1AdminAffiliatesIdQuery,
   usePatchV1AdminAffiliatesIdMutation,
@@ -15119,6 +15286,7 @@ export const {
   useGetV1AdminAuditQuery,
   useGetV1AdminProductsQuery,
   usePostV1AdminProductsMutation,
+  usePostV1AdminProductsAiSuggestMutation,
   useGetV1AdminProductsIdQuery,
   usePatchV1AdminProductsIdMutation,
   usePostV1AdminProductsIdStatusMutation,

@@ -20,6 +20,7 @@ import {
 } from "../../store/api.generated";
 import { errorMessage } from "../../store/api-errors";
 import { PageHeader } from "../../components/console-shell";
+import { AiKeysCard } from "./ai-keys-card";
 import { formatDateTime } from "../../lib/format";
 import { notifyError } from "../../lib/notify";
 import {
@@ -130,6 +131,7 @@ export function IntegrationsScreen() {
           </>
         }
       />
+      <AiKeysCard />
       {polled.error && !data ? (
         <Alert variant="destructive">
           <AlertDescription>{errorMessage(polled.error)}</AlertDescription>

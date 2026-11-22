@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, ImageIcon, ImagePlusIcon, UploadIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -26,9 +26,11 @@ import { notifyError, notifySaved } from "../../lib/notify";
 import { moveItem, type Product } from "./product-form";
 import { Section } from "./section";
 
-type Item = { mediaId: string; url: string; alt: string | null; mimeType: string; variantIds: string[] };
+export type MediaItem = { mediaId: string; url: string; alt: string | null; mimeType: string; variantIds: string[] };
+type Item = MediaItem;
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,video/mp4,video/webm";
+const ACCEPTED = new Set(ACCEPT.split(","));
 
 function Thumb({ url, alt, mimeType }: { url: string; alt: string | null; mimeType: string }) {
   if (!mimeType.startsWith("image/")) {
@@ -43,76 +45,104 @@ function Thumb({ url, alt, mimeType }: { url: string; alt: string | null; mimeTy
 }
 
 // Product media (spec §3.9): ordered, the first one is the main image. Files upload straight to
-// the API, which stores them (Cloudinary or S3) and adds them to the library; without storage configured, media already in the library can
-// still be added and reordered.
-export function MediaCard({ product }: { product: Product }) {
+// the API, which stores them (Cloudinary or S3) and adds them to the library; without storage
+// configured, media already in the library can still be added and reordered.
+//
+// MediaList is the editable list (upload several files or drop them, pick from the library,
+// reorder, remove) and reports changes. MediaCard saves it for an existing product; the
+// new-product form keeps the list and attaches it when the product is created.
+export function MediaList({
+  items,
+  onChange,
+  uploadedHint,
+  description = "The first item is the main image on listings and the product page.",
+  footer,
+}: {
+  items: Item[];
+  onChange: (items: Item[]) => void;
+  /** shown after an upload: what still has to happen for it to be attached */
+  uploadedHint: string;
+  description?: string;
+  footer?: ReactNode;
+}) {
   const canWrite = useCan("products.write");
   const canUpload = useCan("media.write");
-  const saved: Item[] = product.media.map((m) => ({
-    mediaId: m.media.id,
-    url: m.media.url,
-    alt: m.media.alt,
-    mimeType: m.media.mimeType,
-    variantIds: m.variantIds,
-  }));
-  const savedKey = JSON.stringify(saved.map((i) => i.mediaId));
-  const [draft, setDraft] = useState<{ key: string; items: Item[] }>({ key: savedKey, items: saved });
-  // a refetch (after saving here or elsewhere) replaces an untouched draft
-  const items = draft.key === savedKey ? draft.items : saved;
-  const setItems = (next: Item[]) => setDraft({ key: savedKey, items: next });
-  const dirty = JSON.stringify(items.map((i) => i.mediaId)) !== savedKey;
-
   const [storageMissing, setStorageMissing] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [left, setLeft] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploadMedia] = usePostV1AdminMediaUploadMutation();
-  const [saveMedia, save] = usePutV1AdminProductsIdMediaMutation();
+  const canAddFiles = canWrite && canUpload && !storageMissing;
 
-  const add = (item: Item) => {
-    if (!items.some((i) => i.mediaId === item.mediaId)) setItems([...items, item]);
-  };
-
-  async function upload(file: File) {
-    setUploading(true);
-    try {
-      const form = new FormData();
-      form.append("file", file);
-      // a multipart request: the generated type lists its fields, but the body sent is FormData
-      const media = await uploadMedia({ body: form as unknown as PostV1AdminMediaUploadApiArg["body"] }).unwrap();
-      add({ mediaId: media.id, url: media.url, alt: media.alt, mimeType: media.mimeType, variantIds: [] });
-      notifySaved(`${file.name} uploaded. Save media to attach it.`);
-    } catch (error) {
-      if (errorCode(error) === "STORAGE_NOT_CONFIGURED") setStorageMissing(true);
-      else notifyError(error instanceof Error ? { data: { code: "UPLOAD", message: error.message } } : error);
-    } finally {
-      setUploading(false);
-      if (fileInput.current) fileInput.current.value = "";
+  async function upload(files: File[]) {
+    const accepted = files.filter((f) => ACCEPTED.has(f.type));
+    if (!accepted.length) return;
+    setLeft(accepted.length);
+    // uploads finish one by one; each adds to the list as it was after the previous one
+    let list = items;
+    let done = 0;
+    for (const file of accepted) {
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        // a multipart request: the generated type lists its fields, but the body sent is FormData
+        const media = await uploadMedia({ body: form as unknown as PostV1AdminMediaUploadApiArg["body"] }).unwrap();
+        if (!list.some((i) => i.mediaId === media.id)) {
+          list = [
+            ...list,
+            { mediaId: media.id, url: media.url, alt: media.alt, mimeType: media.mimeType, variantIds: [] },
+          ];
+          onChange(list);
+        }
+        done++;
+      } catch (error) {
+        if (errorCode(error) === "STORAGE_NOT_CONFIGURED") {
+          setStorageMissing(true);
+          break;
+        }
+        notifyError(
+          error instanceof Error ? { data: { code: "UPLOAD", message: `${file.name}: ${error.message}` } } : error,
+        );
+      } finally {
+        setLeft((n) => Math.max(0, n - 1));
+      }
     }
+    setLeft(0);
+    if (done) notifySaved(`${done === 1 ? accepted[0]!.name : `${done} files`} uploaded. ${uploadedHint}`);
+    if (fileInput.current) fileInput.current.value = "";
   }
 
   return (
     <Section
       title="Media"
-      description="The first item is the main image on listings and the product page."
+      description={description}
       actions={
         canWrite && (
           <>
-            <LibraryPicker onPick={add} selected={items.map((i) => i.mediaId)} />
-            {canUpload && !storageMissing && (
+            <LibraryPicker
+              selected={items.map((i) => i.mediaId)}
+              onPick={(item) => {
+                if (!items.some((i) => i.mediaId === item.mediaId)) onChange([...items, item]);
+              }}
+            />
+            {canAddFiles && (
               <>
                 <input
                   ref={fileInput}
                   type="file"
                   accept={ACCEPT}
+                  multiple
                   className="sr-only"
-                  aria-label="Upload a file"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void upload(file);
-                  }}
+                  aria-label="Upload files"
+                  onChange={(e) => void upload([...(e.target.files ?? [])])}
                 />
-                <Button size="sm" variant="outline" disabled={uploading} onClick={() => fileInput.current?.click()}>
-                  <UploadIcon /> {uploading ? "Uploading…" : "Upload"}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={left > 0}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <UploadIcon /> {left ? `Uploading${left > 1 ? ` (${left} left)` : ""}…` : "Upload"}
                 </Button>
               </>
             )}
@@ -130,7 +160,25 @@ export function MediaCard({ product }: { product: Product }) {
         </Alert>
       )}
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No media yet.</p>
+        canAddFiles ? (
+          <button
+            type="button"
+            disabled={left > 0}
+            onClick={() => fileInput.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              void upload([...e.dataTransfer.files]);
+            }}
+            className="flex w-full flex-col items-center gap-1 rounded-md border border-dashed px-4 py-8 text-sm text-muted-foreground transition-colors hover:bg-muted/40"
+          >
+            <ImagePlusIcon className="size-5" aria-hidden />
+            <span>{left ? "Uploading…" : "Drop images here or click to upload"}</span>
+            <span className="text-xs">PNG, JPG, WebP, AVIF, GIF, SVG, or MP4/WebM video. Several at once is fine.</span>
+          </button>
+        ) : (
+          <p className="text-sm text-muted-foreground">No media yet.</p>
+        )
       ) : (
         <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {items.map((item, i) => (
@@ -146,28 +194,31 @@ export function MediaCard({ product }: { product: Product }) {
               {canWrite && (
                 <div className="flex justify-center gap-1">
                   <Button
+                    type="button"
                     size="icon-xs"
                     variant="ghost"
                     aria-label="Move earlier"
                     disabled={i === 0}
-                    onClick={() => setItems(moveItem(items, i, i - 1))}
+                    onClick={() => onChange(moveItem(items, i, i - 1))}
                   >
                     <ArrowUpIcon />
                   </Button>
                   <Button
+                    type="button"
                     size="icon-xs"
                     variant="ghost"
                     aria-label="Move later"
                     disabled={i === items.length - 1}
-                    onClick={() => setItems(moveItem(items, i, i + 1))}
+                    onClick={() => onChange(moveItem(items, i, i + 1))}
                   >
                     <ArrowDownIcon />
                   </Button>
                   <Button
+                    type="button"
                     size="icon-xs"
                     variant="ghost"
                     aria-label="Remove from product"
-                    onClick={() => setItems(items.filter((x) => x.mediaId !== item.mediaId))}
+                    onClick={() => onChange(items.filter((x) => x.mediaId !== item.mediaId))}
                   >
                     <XIcon />
                   </Button>
@@ -177,28 +228,59 @@ export function MediaCard({ product }: { product: Product }) {
           ))}
         </ol>
       )}
-      {canWrite && dirty && (
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" size="sm" onClick={() => setItems(saved)}>
-            Discard
-          </Button>
-          <Button
-            size="sm"
-            disabled={save.isLoading}
-            onClick={() =>
-              saveMedia({
-                id: product.id,
-                body: { items: items.map((i) => ({ mediaId: i.mediaId, variantIds: i.variantIds })) },
-              })
-                .unwrap()
-                .then(() => notifySaved("Media saved"), notifyError)
-            }
-          >
-            {save.isLoading ? "Saving…" : "Save media"}
-          </Button>
-        </div>
-      )}
+      {footer}
     </Section>
+  );
+}
+
+export function MediaCard({ product }: { product: Product }) {
+  const canWrite = useCan("products.write");
+  const saved: Item[] = product.media.map((m) => ({
+    mediaId: m.media.id,
+    url: m.media.url,
+    alt: m.media.alt,
+    mimeType: m.media.mimeType,
+    variantIds: m.variantIds,
+  }));
+  const savedKey = JSON.stringify(saved.map((i) => i.mediaId));
+  const [draft, setDraft] = useState<{ key: string; items: Item[] }>({ key: savedKey, items: saved });
+  // a refetch (after saving here or elsewhere) replaces an untouched draft
+  const items = draft.key === savedKey ? draft.items : saved;
+  const setItems = (next: Item[]) => setDraft({ key: savedKey, items: next });
+  const dirty = JSON.stringify(items.map((i) => i.mediaId)) !== savedKey;
+  const [saveMedia, save] = usePutV1AdminProductsIdMediaMutation();
+
+  return (
+    <MediaList
+      items={items}
+      onChange={setItems}
+      uploadedHint="Save media to attach it."
+      footer={
+        canWrite &&
+        dirty && (
+          <div className="mt-4 flex justify-end gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setItems(saved)}>
+              Discard
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={save.isLoading}
+              onClick={() =>
+                saveMedia({
+                  id: product.id,
+                  body: { items: items.map((i) => ({ mediaId: i.mediaId, variantIds: i.variantIds })) },
+                })
+                  .unwrap()
+                  .then(() => notifySaved("Media saved"), notifyError)
+              }
+            >
+              {save.isLoading ? "Saving…" : "Save media"}
+            </Button>
+          </div>
+        )
+      }
+    />
   );
 }
 
@@ -213,7 +295,7 @@ function LibraryPicker({ onPick, selected }: { onPick: (item: Item) => void; sel
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button size="sm" variant="outline">
+          <Button type="button" size="sm" variant="outline">
             <ImagePlusIcon /> Add from library
           </Button>
         }
@@ -221,7 +303,7 @@ function LibraryPicker({ onPick, selected }: { onPick: (item: Item) => void; sel
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Media library</DialogTitle>
-          <DialogDescription>Pick items to add to this product, then save media.</DialogDescription>
+          <DialogDescription>Pick items to add to this product.</DialogDescription>
         </DialogHeader>
         {media.isLoading && <Skeleton className="h-40 w-full" />}
         {media.data?.items.length === 0 && (
@@ -249,10 +331,11 @@ function LibraryPicker({ onPick, selected }: { onPick: (item: Item) => void; sel
         </div>
         {(pages.hasPrevious || media.data?.nextCursor) && (
           <div className="flex justify-end gap-2">
-            <Button size="sm" variant="outline" disabled={!pages.hasPrevious} onClick={pages.previous}>
+            <Button type="button" size="sm" variant="outline" disabled={!pages.hasPrevious} onClick={pages.previous}>
               Previous
             </Button>
             <Button
+              type="button"
               size="sm"
               variant="outline"
               disabled={!media.data?.nextCursor}
