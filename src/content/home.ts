@@ -213,37 +213,85 @@ export const story = {
       year: "[Year]",
       title: "Where it began",
       body: "[Founder name] cut and stitched the first bag by hand in [place]. [One line on why.]",
-      media: { art: "weekender", tone: "warm", alt: "Photo placeholder: the first weekender, on a workbench" },
+      media: {
+        art: "weekender",
+        tone: "warm",
+        alt: "The first weekender bag on a workshop workbench",
+        image: {
+          url: "/images/story-workshop.jpg",
+          alt: "Master artisan hand-stitching a leather bag in the Dhaka workshop",
+        },
+      },
     },
     {
       year: "[Year]",
       title: "Finding our leather",
       body: "We began working with full-grain hides from Bangladeshi tanneries, choosing [how hides are chosen].",
-      media: { art: "wallet", tone: "mid", alt: "Photo placeholder: stacked full-grain hides at the tannery" },
+      media: {
+        art: "wallet",
+        tone: "mid",
+        alt: "Stacked full-grain hides at the tannery",
+        image: {
+          url: "/images/craft-hides.jpg",
+          alt: "Stacked full-grain hides at the tannery",
+        },
+      },
     },
     {
       year: "[Year]",
       title: "Twelve pairs of hands",
       body: "The workshop grew to 12 artisans, each stitching by hand. [Where they trained or how the team came together.]",
-      media: { art: "stitch", tone: "dark", alt: "Photo placeholder: artisans at their benches in the workshop" },
+      media: {
+        art: "stitch",
+        tone: "dark",
+        alt: "Artisans at their benches in the workshop",
+        image: {
+          url: "/images/craft-stitching.jpg",
+          alt: "Artisan hand-stitching leather with two needles and waxed thread",
+        },
+      },
     },
     {
       year: "[Year]",
       title: "The five-year promise",
       body: "We started backing every piece with a 5-year warranty, because we expect it to outlast that.",
-      media: { art: "belt", tone: "light", alt: "Photo placeholder: a well-worn belt next to a new one" },
+      media: {
+        art: "belt",
+        tone: "light",
+        alt: "A well-worn patinated belt next to a brand new one",
+        image: {
+          url: "/images/story-patina.jpg",
+          alt: "Comparison of a new leather belt next to an aged, deeply patinated 5-year-old belt",
+        },
+      },
     },
     {
       year: "[Year]",
       title: "Across the country",
       body: "Nationwide delivery with cash on delivery and bKash, so anyone can hold a piece before paying for it.",
-      media: { art: "tote", tone: "warm", alt: "Photo placeholder: wrapped parcels ready for delivery" },
+      media: {
+        art: "tote",
+        tone: "warm",
+        alt: "Travel and delivery packages ready for delivery",
+        image: {
+          url: "/images/story-delivery.jpg",
+          alt: "Leather travel goods and packages ready for nationwide delivery",
+        },
+      },
     },
     {
       year: "Today",
       title: "1,240 reviews later",
       body: "Still made slowly, still in small batches. Here is what the people carrying them say.",
-      media: { art: "sling", tone: "mid", alt: "Photo placeholder: a customer carrying a chestnut tote through Dhaka" },
+      media: {
+        art: "sling",
+        tone: "mid",
+        alt: "Customer carrying a chestnut leather tote",
+        image: {
+          url: "/images/story-customer.jpg",
+          alt: "Handcrafted tan leather tote and bag carried by customers",
+        },
+      },
       link: { label: "Read the reviews", path: "/#reviews" },
       dark: true,
     },
