@@ -1,6 +1,6 @@
 import type { ArtName } from "../components/storefront/art";
 import type { IconName } from "../components/storefront/icon";
-import type { Tone } from "../components/storefront/media";
+import type { Tone, MediaImage } from "../components/storefront/media";
 import type { Emphasized } from "../components/storefront/primitives";
 import type { ProductSort } from "../lib/catalog";
 
@@ -11,7 +11,13 @@ import type { ProductSort } from "../lib/catalog";
 // This file is the English edition; home.bn.ts is the Bangla one, typed against HomeContent so the
 // two can't drift. Pick one with homeContent(locale) from ./index.
 
-export type Placeholder = { art: ArtName; tone: Tone; alt: string; caption?: string };
+export type Placeholder = {
+  art: ArtName;
+  tone: Tone;
+  alt: string;
+  caption?: string;
+  image?: MediaImage | null;
+};
 type Link = { label: string; path: string };
 
 export const announcement = ["Free delivery over ৳ 5,000", "Cash on delivery available"];
@@ -30,14 +36,22 @@ export const hero = {
   media: {
     art: "weekender",
     tone: "warm",
-    alt: "Photo placeholder: a chestnut leather weekender bag resting on a wooden bench by a window",
+    alt: "A chestnut leather weekender bag resting on a wooden bench by a window",
     caption: "Lifestyle photo · Weekender, chestnut · full-bleed",
+    image: {
+      url: "/images/hero-weekender.jpg",
+      alt: "A chestnut leather weekender bag resting on a wooden bench by a window",
+    },
   } satisfies Placeholder,
   inset: {
     art: "stitch",
     tone: "dark",
-    alt: "Photo placeholder: close-up of hand stitching along a bag handle",
+    alt: "Close-up of hand stitching along a bag handle",
     caption: "Detail · handle stitch",
+    image: {
+      url: "/images/hero-stitch-detail.jpg",
+      alt: "Close-up of hand stitching along a bag handle",
+    },
   } satisfies Placeholder,
 };
 
@@ -52,7 +66,11 @@ export const collections = {
       path: "/categories/bags",
       art: "weekender",
       tone: "warm",
-      alt: "Photo placeholder: tote and briefcase in tan leather",
+      alt: "Tote and briefcase in tan leather",
+      image: {
+        url: "/images/collection-bags.jpg",
+        alt: "Handcrafted tan leather tote and briefcase",
+      },
     },
     {
       name: "Wallets",
@@ -60,7 +78,11 @@ export const collections = {
       path: "/categories/wallets",
       art: "wallet",
       tone: "mid",
-      alt: "Photo placeholder: open bifold wallet",
+      alt: "Open bifold wallet",
+      image: {
+        url: "/images/collection-wallets.jpg",
+        alt: "Open bifold leather wallet in chestnut brown",
+      },
     },
     {
       name: "Belts",
@@ -68,7 +90,11 @@ export const collections = {
       path: "/categories/belts",
       art: "belt",
       tone: "light",
-      alt: "Photo placeholder: coiled leather belt with brass buckle",
+      alt: "Coiled leather belt with brass buckle",
+      image: {
+        url: "/images/collection-belts.jpg",
+        alt: "Coiled leather belt with brass buckle",
+      },
     },
     {
       name: "Travel",
@@ -76,7 +102,11 @@ export const collections = {
       path: "/categories/travel-bags",
       art: "passport",
       tone: "mid",
-      alt: "Photo placeholder: passport holder and luggage tag",
+      alt: "Passport holder and luggage tag",
+      image: {
+        url: "/images/collection-travel.jpg",
+        alt: "Passport holder and luggage tag in cognac leather",
+      },
     },
   ] satisfies (Placeholder & { name: string; count: string; path: string })[],
 };
@@ -113,14 +143,22 @@ export const giftSet = {
     {
       art: "wallet",
       tone: "mid",
-      alt: "Photo placeholder: Classic Bifold Wallet in chestnut, laid in an open gift box",
+      alt: "Classic Bifold Wallet in chestnut, laid in an open gift box",
       caption: "Wallet · in gift box",
+      image: {
+        url: "/images/giftset-wallet.jpg",
+        alt: "Classic Bifold Wallet in chestnut leather",
+      },
     },
     {
       art: "belt",
       tone: "warm",
-      alt: "Photo placeholder: Heritage Belt in tan, coiled beside the box",
+      alt: "Heritage Belt in tan, coiled beside the box",
       caption: "Belt · coiled",
+      image: {
+        url: "/images/giftset-belt.jpg",
+        alt: "Heritage Belt in tan, coiled beside the gift box",
+      },
     },
   ] satisfies Placeholder[],
 };
@@ -148,14 +186,22 @@ export const craft = {
   media: {
     art: "stitch",
     tone: "dark",
-    alt: "Photo placeholder: an artisan's hands saddle-stitching a leather panel with two needles",
+    alt: "An artisan's hands saddle-stitching a leather panel with two needles",
     caption: "Close-up · hand-stitching, waxed thread",
+    image: {
+      url: "/images/craft-stitching.jpg",
+      alt: "Close-up of artisan hand-stitching with two needles and waxed thread",
+    },
   } satisfies Placeholder,
   detail: {
     art: "wallet",
     tone: "warm",
-    alt: "Photo placeholder: a stack of full-grain hides in tan and chestnut",
+    alt: "A stack of full-grain hides in tan, chestnut and dark cognac",
     caption: "Hides · tannery",
+    image: {
+      url: "/images/craft-hides.jpg",
+      alt: "Stacked full-grain leather hides in tan and chestnut in a tannery workshop",
+    },
   } satisfies Placeholder,
 };
 

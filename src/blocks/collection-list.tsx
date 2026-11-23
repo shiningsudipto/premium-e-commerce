@@ -28,6 +28,7 @@ export function CollectionList({ market, content }: { market: MarketRef; content
             <li key={tile.path} className="tile reveal">
               <Link className="tile__link" href={href(market, tile.path)}>
                 <Media
+                  image={tile.image}
                   art={tile.art}
                   tone={tile.tone}
                   alt={tile.alt}

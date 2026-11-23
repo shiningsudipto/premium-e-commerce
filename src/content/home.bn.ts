@@ -24,12 +24,20 @@ export const homeBn: HomeContent = {
       tone: "warm",
       alt: "ছবির জায়গা: জানালার পাশে কাঠের বেঞ্চে রাখা একটি চেস্টনাট রঙের চামড়ার উইকেন্ডার ব্যাগ",
       caption: "লাইফস্টাইল ছবি · উইকেন্ডার, চেস্টনাট · পূর্ণ প্রস্থ",
+      image: {
+        url: "/images/hero-weekender.jpg",
+        alt: "জানালার পাশে কাঠের বেঞ্চে রাখা একটি চেস্টনাট রঙের চামড়ার উইকেন্ডার ব্যাগ",
+      },
     },
     inset: {
       art: "stitch",
       tone: "dark",
       alt: "ছবির জায়গা: ব্যাগের হাতলে হাতে সেলাইয়ের কাছ থেকে তোলা ছবি",
       caption: "খুঁটিনাটি · হাতলের সেলাই",
+      image: {
+        url: "/images/hero-stitch-detail.jpg",
+        alt: "ব্যাগের হাতলে হাতে সেলাইয়ের কাছ থেকে তোলা ছবি",
+      },
     },
   },
 
@@ -45,6 +53,10 @@ export const homeBn: HomeContent = {
         art: "weekender",
         tone: "warm",
         alt: "ছবির জায়গা: ট্যান রঙের চামড়ার টোট ও ব্রিফকেস",
+        image: {
+          url: "/images/collection-bags.jpg",
+          alt: "ট্যান রঙের চামড়ার টোট ও ব্রিফকেস",
+        },
       },
       {
         name: "ওয়ালেট",
@@ -53,6 +65,10 @@ export const homeBn: HomeContent = {
         art: "wallet",
         tone: "mid",
         alt: "ছবির জায়গা: খোলা বাইফোল্ড ওয়ালেট",
+        image: {
+          url: "/images/collection-wallets.jpg",
+          alt: "খোলা বাইফোল্ড লেদার ওয়ালেট",
+        },
       },
       {
         name: "বেল্ট",
@@ -61,6 +77,10 @@ export const homeBn: HomeContent = {
         art: "belt",
         tone: "light",
         alt: "ছবির জায়গা: পিতলের বাকলসহ গোল করে রাখা চামড়ার বেল্ট",
+        image: {
+          url: "/images/collection-belts.jpg",
+          alt: "পিতলের বাকলসহ গোল করে রাখা চামড়ার বেল্ট",
+        },
       },
       {
         name: "ট্রাভেল",
@@ -69,6 +89,10 @@ export const homeBn: HomeContent = {
         art: "passport",
         tone: "mid",
         alt: "ছবির জায়গা: পাসপোর্ট হোল্ডার ও লাগেজ ট্যাগ",
+        image: {
+          url: "/images/collection-travel.jpg",
+          alt: "লেদার পাসপোর্ট হোল্ডার ও লাগেজ ট্যাগ",
+        },
       },
     ],
   },
@@ -107,12 +131,20 @@ export const homeBn: HomeContent = {
         tone: "mid",
         alt: "ছবির জায়গা: খোলা গিফট বক্সে রাখা চেস্টনাট রঙের ক্লাসিক বাইফোল্ড ওয়ালেট",
         caption: "ওয়ালেট · গিফট বক্সে",
+        image: {
+          url: "/images/giftset-wallet.jpg",
+          alt: "খোলা গিফট বক্সে রাখা চেস্টনাট রঙের ক্লাসিক বাইফোল্ড ওয়ালেট",
+        },
       },
       {
         art: "belt",
         tone: "warm",
         alt: "ছবির জায়গা: বাক্সের পাশে গোল করে রাখা ট্যান রঙের হেরিটেজ বেল্ট",
         caption: "বেল্ট · গোল করে রাখা",
+        image: {
+          url: "/images/giftset-belt.jpg",
+          alt: "বাক্সের পাশে গোল করে রাখা ট্যান রঙের হেরিটেজ বেল্ট",
+        },
       },
     ],
   },
@@ -142,12 +174,20 @@ export const homeBn: HomeContent = {
       tone: "dark",
       alt: "ছবির জায়গা: দুটি সুঁই দিয়ে চামড়ার প্যানেল স্যাডল-স্টিচ করছেন একজন কারিগর",
       caption: "কাছ থেকে · হাতে সেলাই, মোম মাখানো সুতা",
+      image: {
+        url: "/images/craft-stitching.jpg",
+        alt: "দুটি সুঁই দিয়ে চামড়ার প্যানেল স্যাডল-স্টিচ করছেন একজন কারিগর",
+      },
     },
     detail: {
       art: "wallet",
       tone: "warm",
       alt: "ছবির জায়গা: ট্যান ও চেস্টনাট রঙের ফুল-গ্রেইন চামড়ার স্তূপ",
       caption: "চামড়া · ট্যানারি",
+      image: {
+        url: "/images/craft-hides.jpg",
+        alt: "ট্যানারির ওয়ার্কশপে ট্যান ও চেস্টনাট রঙের ফুল-গ্রেইন চামড়ার স্তূপ",
+      },
     },
   },
 

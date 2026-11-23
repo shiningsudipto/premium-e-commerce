@@ -14,7 +14,7 @@ export function Hero({ market, content }: { market: MarketRef; content: typeof H
         <div className="hero__media reveal-img" style={{ "--d": 1 } as React.CSSProperties}>
           <Media {...content.media} priority sizes="(min-width: 768px) 66vw, 100vw" />
           <div className="hero__inset">
-            <Media {...content.inset} sizes="(min-width: 768px) 20vw, 1px" />
+            <Media {...content.inset} sizes="(min-width: 768px) 20vw, 32vw" />
           </div>
         </div>
         <div className="hero__copy">
