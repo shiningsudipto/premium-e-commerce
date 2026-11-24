@@ -48,7 +48,10 @@ const BLOCK_TEXT: Record<string, PropSpec[]> = {
   ],
   video: [],
   carousel: [{ path: "slides[].heading", label: "Heading", kind: "text", max: 200, item: "Slide" }],
-  product_grid: [{ path: "title", label: "Title", kind: "text", max: 200 }],
+  product_grid: [
+    { path: "title", label: "Title", kind: "text", max: 200 },
+    { path: "subtitle", label: "Subtitle", kind: "text", max: 300 },
+  ],
   collection_list: [{ path: "title", label: "Title", kind: "text", max: 200 }],
   recommendations: [{ path: "title", label: "Title", kind: "text", max: 200 }],
   testimonial: [

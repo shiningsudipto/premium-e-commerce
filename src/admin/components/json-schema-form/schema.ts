@@ -64,8 +64,12 @@ export function fieldKind(schema: JsonSchema, opts: { multilineKeys?: boolean } 
       return {
         kind: "text",
         inputType: schema.format === "email" ? "email" : schema.format === "uri" ? "url" : "text",
+        // long text (no limit, or a limit of 1000+ characters, e.g. custom code) gets a text area
         multiline:
-          !!opts.multilineKeys || (schema.maxLength === undefined && !schema.format && schema.minLength === undefined),
+          !!opts.multilineKeys ||
+          ((schema.maxLength === undefined || schema.maxLength >= 1000) &&
+            !schema.format &&
+            schema.minLength === undefined),
       };
     case "integer":
     case "number":
@@ -209,7 +213,9 @@ export function humanize(key: string): string {
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/[_-]+/g, " ")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    // acronyms stay in capitals ("Ga4 measurement id" reads as "GA4 measurement ID")
+    .replace(/\b(id|ga4|gtm|api|seo|url|sku|cod|vat|sms|html)\b/g, (w) => w.toUpperCase());
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

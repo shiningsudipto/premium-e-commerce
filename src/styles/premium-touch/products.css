@@ -46,6 +46,25 @@
     gap: var(--space-7) var(--space-5);
   }
 }
+/* page-builder grids with their own column count (src/blocks/cms/grid-layout.ts) */
+@media (min-width: 768px) {
+  .product-grid--sized {
+    grid-template-columns: repeat(var(--grid-cols-md, 3), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .product-grid--sized {
+    grid-template-columns: repeat(var(--grid-cols, 4), minmax(0, 1fr));
+  }
+}
+.block-grid__head {
+  margin-bottom: var(--space-5);
+}
+.block-grid__sub {
+  margin-top: var(--space-2);
+  color: var(--color-muted-foreground);
+  max-width: 60ch;
+}
 .card {
   position: relative;
   display: flex;

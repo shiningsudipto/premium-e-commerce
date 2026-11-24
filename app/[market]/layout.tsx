@@ -7,6 +7,7 @@ import { env } from "@/src/lib/env";
 import { FlagsProvider } from "@/src/lib/flags-client";
 import { allSegments, parseMarketSegment } from "@/src/lib/market";
 import { getMarketFlags, getMarkets, getStoreConfig, getTheme } from "@/src/lib/store-data";
+import { TrackingBodyEnd, TrackingBodyStart, TrackingHead } from "@/src/components/tracking/tracking-scripts";
 import { DEFAULT_FONT_STACKS, fontStackCss, googleFontsUrl, inlineCss, webFontFamilies } from "@/src/lib/theme";
 import "../globals.css";
 
@@ -55,12 +56,22 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: config.storeName, template: `%s · ${config.storeName}` },
     icons: theme?.faviconUrl ? [{ url: theme.faviconUrl }] : undefined,
     openGraph: { siteName: config.storeName, images: theme?.socialImageUrl ? [theme.socialImageUrl] : undefined },
+    // Search Console / Bing Webmaster ownership checks (Settings → Tracking)
+    verification: {
+      ...(config.tracking.googleVerification ? { google: config.tracking.googleVerification } : {}),
+      ...(config.tracking.bingVerification ? { other: { "msvalidate.01": config.tracking.bingVerification } } : {}),
+    },
   };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[market]">) {
   const ref = await currentMarket();
-  const [theme, flags, t] = await Promise.all([getTheme(), getMarketFlags(ref), getTranslations("common")]);
+  const [theme, flags, t, config] = await Promise.all([
+    getTheme(),
+    getMarketFlags(ref),
+    getTranslations("common"),
+    getStoreConfig(ref),
+  ]);
   const fonts = theme
     ? googleFontsUrl(webFontFamilies(theme.tokens.typography.fontBody, theme.tokens.typography.fontHeading))
     : null;
@@ -95,14 +106,17 @@ export default async function RootLayout({ children }: LayoutProps<"/[market]">)
         {theme?.customCss && (
           <style id="theme-custom" dangerouslySetInnerHTML={{ __html: inlineCss(theme.customCss) }} />
         )}
+        <TrackingHead tracking={config.tracking} />
       </head>
       <body className="pt flex min-h-dvh flex-col">
+        <TrackingBodyStart tracking={config.tracking} />
         <a className="skip-link" href="#main">
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
           <FlagsProvider flags={flags}>{children}</FlagsProvider>
         </NextIntlClientProvider>
+        <TrackingBodyEnd tracking={config.tracking} />
       </body>
     </html>
   );

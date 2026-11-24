@@ -120,7 +120,14 @@ export function SchemaField(props: SchemaFieldProps) {
         <Field data-invalid={invalid}>
           <FieldLabel htmlFor={id}>{label}</FieldLabel>
           {kind.multiline && !secret ? (
-            <Textarea {...common} rows={3} onChange={(e) => onChange(e.target.value)} />
+            <Textarea
+              {...common}
+              // very long fields hold code (Settings → Tracking → custom code): taller and monospaced
+              rows={(schema.maxLength ?? 0) >= 10_000 ? 10 : 3}
+              className={(schema.maxLength ?? 0) >= 10_000 ? "font-mono text-xs" : undefined}
+              spellCheck={(schema.maxLength ?? 0) >= 10_000 ? false : undefined}
+              onChange={(e) => onChange(e.target.value)}
+            />
           ) : (
             <Input
               {...common}

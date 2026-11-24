@@ -23,6 +23,7 @@ import { useCan } from "../../components/can";
 import { notifyError, notifySaved } from "../../lib/notify";
 import { IMAGE_ACCEPT, useMediaUpload } from "../media/use-media-upload";
 import { StackElementsEditor } from "./stack-editor";
+import { ProductGridFields } from "./product-grid-fields";
 import { SchemaField, type CustomFieldProps } from "../../components/json-schema-form/schema-field";
 import {
   fromLocalDateTime,
@@ -70,7 +71,15 @@ export function BlockInspector({ block, def, errors, readOnly, onChange }: Props
           <TabsTrigger value="settings">Visibility{settingsErrors ? " (errors)" : ""}</TabsTrigger>
         </TabsList>
         <TabsContent value="content" className="pt-3">
-          {def ? (
+          {def && block.type === "product_grid" ? (
+            <ProductGridFields
+              schema={blockSchema(def)}
+              props={block.props ?? {}}
+              errors={errors}
+              readOnly={readOnly}
+              onChange={(props) => onChange({ ...block, props })}
+            />
+          ) : def ? (
             <BlockPropsForm
               schema={blockSchema(def)}
               props={block.props ?? {}}

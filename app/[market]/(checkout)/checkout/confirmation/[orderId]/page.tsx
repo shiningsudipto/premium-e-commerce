@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { ApiError, unwrap } from "@/src/api/errors";
 import { requestContext, serverApi } from "@/src/api/server";
 import { Icon } from "@/src/components/storefront/icon";
+import { PurchaseEvent } from "@/src/features/analytics/purchase-event";
 import { formatAddress, isAddress } from "@/src/features/checkout/address";
 import { href } from "@/src/lib/links";
 import { formatMoney } from "@/src/lib/money";
@@ -43,6 +44,23 @@ async function Confirmation({ params }: { params: Params }) {
 
   return (
     <div className="confirm" data-testid="order-confirmation">
+      <PurchaseEvent
+        order={{
+          id: order.id,
+          number: order.number,
+          currency: order.currency,
+          totalMinor: order.totalMinor,
+          taxMinor: order.taxMinor,
+          shippingMinor: order.shippingMinor,
+          items: order.lines.map((l) => ({
+            id: l.sku || l.variantId || l.id,
+            name: l.title,
+            variant: l.variantTitle ?? undefined,
+            priceMinor: l.unitPriceMinor,
+            quantity: l.quantity,
+          })),
+        }}
+      />
       <span className="confirm__mark" aria-hidden="true">
         <Icon name="check" />
       </span>

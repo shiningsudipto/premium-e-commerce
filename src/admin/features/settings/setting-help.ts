@@ -121,6 +121,99 @@ export const SETTING_HELP: Record<string, SettingHelp> = {
     caution: "Needs MongoDB connected to the backend (`MONGODB_URI`), where the events are stored.",
   },
 
+  // ── Tracking & verification ────────────────────────────────────────────────
+  "tracking.ga4_measurement_id": {
+    what: "Your **Google Analytics 4** measurement ID, e.g. `G-AB12CD34EF`. Find it in Google Analytics → Admin → Data streams → your web stream.",
+    why: "Shows how many people visit, where they come from, which pages they read and how many buy.",
+    effects: [
+      "**Set:** Google's tag loads on every storefront page (never in the admin), after the page is ready so it doesn't slow it down.",
+      "Product views, adds to the bag and purchases are sent as GA4 e-commerce events (`view_item`, `add_to_cart`, `purchase`) with prices in taka.",
+      "**Empty:** Google Analytics is off.",
+      "Takes effect on the storefront within a minute of saving.",
+    ],
+    recommended:
+      "Paste only the ID, not Google's whole code snippet. Mention analytics cookies in your privacy policy.",
+    caution: "If you also use **Tag Manager** and add GA4 inside it, leave this empty, or visits are counted twice.",
+  },
+  "tracking.gtm_container_id": {
+    what: "Your **Google Tag Manager** container ID, e.g. `GTM-AB12CD3`, for managing several tags (ads, analytics, heatmaps) in one place.",
+    why: "Lets a marketer add or change tags in Tag Manager without changing the store.",
+    effects: [
+      "**Set:** the Tag Manager container loads on every storefront page, plus its no-JavaScript fallback.",
+      "E-commerce events (`view_item`, `add_to_cart`, `purchase`) are pushed to the data layer in GA4's format, ready for triggers.",
+      "**Empty:** Tag Manager is off.",
+    ],
+    recommended:
+      "Use **either** Tag Manager **or** the GA4 ID above for Google Analytics, not both. Most small shops only need the GA4 ID.",
+  },
+  "tracking.clarity_project_id": {
+    what: "Your **Microsoft Clarity** project ID (Clarity → Settings → Overview), e.g. `k9x2m4p7qa`.",
+    why: "Free heatmaps and session recordings show where shoppers click, scroll and get stuck.",
+    effects: [
+      "**Set:** Clarity's script loads on every storefront page.",
+      "Clarity masks typed text such as addresses and passwords by default.",
+      "**Empty:** Clarity is off.",
+    ],
+    recommended:
+      "Leave Clarity's masking on its default (balanced or strict). Mention session recording in your privacy policy.",
+  },
+  "tracking.meta_pixel_id": {
+    what: "Your **Meta (Facebook / Instagram) Pixel** ID, the number in Meta Events Manager → Data sources.",
+    why: "Measures which Facebook and Instagram ads lead to sales, and builds audiences for retargeting.",
+    effects: [
+      "**Set:** the pixel loads on every storefront page and reports page views, including moving between pages.",
+      "Product views (`ViewContent`), adds to the bag (`AddToCart`) and purchases (`Purchase`) are sent with prices in taka.",
+      "**Empty:** the pixel is off.",
+    ],
+    recommended: "Use the item SKU as the product ID in any Meta catalogue, so its products match these events.",
+  },
+  "tracking.google_site_verification": {
+    what: "The verification token from **Google Search Console** (HTML tag method): only the `content` value, e.g. `aBcD1234…`, not the whole `<meta>` tag.",
+    why: "Proves to Google that you own the site, so you can see search traffic and submit your sitemap.",
+    effects: [
+      "**Set:** a `google-site-verification` meta tag is added to the head of every storefront page.",
+      "Search Console can then verify the site; keep the token here afterwards, as Google re-checks it.",
+      "**Empty:** no tag.",
+    ],
+    recommended:
+      "Alternatively verify with a **DNS TXT record** at your domain provider, which covers all subdomains and needs nothing here.",
+  },
+  "tracking.bing_site_verification": {
+    what: "The verification token from **Bing Webmaster Tools** (meta tag method): the `content` value of its `msvalidate.01` tag.",
+    why: "Proves ownership to Bing, so you can see Bing search traffic and submit your sitemap.",
+    effects: [
+      "**Set:** an `msvalidate.01` meta tag is added to the head of every storefront page.",
+      "**Empty:** no tag.",
+    ],
+    recommended: "Bing can also import your site straight from Google Search Console, with no token needed.",
+  },
+  "tracking.custom_head_code": {
+    what: "Any HTML added to the `<head>` of every storefront page: script tags, meta tags, link tags. For services that don't have a field above.",
+    why: "Covers tools such as other ad pixels, chat widgets or font services without a new release of the store.",
+    effects: [
+      "Added on every storefront page (never in the admin) once the page has loaded; `<script>` tags in it run.",
+      "Scripts run in the order they're written, so put a library before the code that uses it.",
+      "Only staff who can manage secrets (`settings.secrets.write`) can change it, and each change is in the audit log.",
+      "**Empty:** nothing is added.",
+    ],
+    recommended:
+      "Prefer the ID fields above when a service has one. Paste code only from the service's own setup page, and test the storefront after saving.",
+    caution:
+      "This code runs on **every page, checkout included**. A broken script can stop pages working, and a malicious one could read what shoppers type. Never paste code you don't trust.",
+  },
+  "tracking.custom_body_code": {
+    what: "Any HTML added at the end of the `<body>` of every storefront page, for code a service says to place before `</body>` (chat widgets, some pixels).",
+    why: "Some tools must load after the page content.",
+    effects: [
+      "Added at the end of every storefront page (never in the admin); `<script>` tags in it run, in order.",
+      "Only staff who can manage secrets (`settings.secrets.write`) can change it, and each change is in the audit log.",
+      "**Empty:** nothing is added.",
+    ],
+    recommended:
+      'Use it only when a service\'s instructions say "before the closing body tag". Test the storefront after saving.',
+    caution: "This code runs on **every page, checkout included**. Never paste code you don't trust.",
+  },
+
   // ── Inventory ──────────────────────────────────────────────────────────────
   "inventory.low_stock_threshold": {
     what: "The stock level at which a product counts as running low, for products that don't set their own threshold.",

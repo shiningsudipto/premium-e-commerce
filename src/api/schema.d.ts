@@ -27917,6 +27917,16 @@ export interface operations {
                         supportEmail: string;
                         guestCheckout: boolean;
                         productActivity: boolean;
+                        tracking: {
+                            ga4: string;
+                            gtm: string;
+                            clarity: string;
+                            metaPixel: string;
+                            googleVerification: string;
+                            bingVerification: string;
+                            customHead: string;
+                            customBody: string;
+                        };
                         market: {
                             handle: string;
                             currency: string;

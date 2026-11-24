@@ -14,6 +14,7 @@ import type { MarketRef } from "../../lib/market";
 import { href as marketHref } from "../../lib/links";
 import { experimentOf, matchesAudience, matchesExperiment, personalAudience, type CmsBlock } from "./blocks";
 import { ExperimentExposure } from "./exposure";
+import { gridLayout, type GridLayout } from "./grid-layout";
 import { Carousel, Countdown, Tabs } from "./interactive";
 import { videoSource } from "./video";
 import { currentAssignments, currentVisitor } from "./visitor";
@@ -237,11 +238,13 @@ const RENDERERS: Record<string, Renderer> = {
   },
 
   product_grid: (p, ctx) => {
-    const limit = typeof p.limit === "number" ? Math.min(48, Math.max(1, p.limit)) : 8;
-    const title = str(p.title) && (
-      <h2 className="h3" style={{ marginBottom: "var(--space-5)" }}>
-        {str(p.title)}
-      </h2>
+    const layout = gridLayout(p);
+    const limit = layout.count;
+    const title = (str(p.title) || str(p.subtitle)) && (
+      <header className="block-grid__head">
+        {str(p.title) && <h2 className="h3">{str(p.title)}</h2>}
+        {str(p.subtitle) && <p className="block-grid__sub">{str(p.subtitle)}</p>}
+      </header>
     );
     if (p.source === "products") {
       // hand-picked, in the editor's order; pieces no longer on sale are simply skipped
@@ -253,7 +256,7 @@ const RENDERERS: Record<string, Renderer> = {
       return (
         <section className="section">
           {title}
-          <ul className="product-grid">
+          <ul className={layout.className} style={layout.style}>
             {picked.map((product, i) => (
               <ProductCard key={product.id} product={product} market={ctx.market} index={i} />
             ))}
@@ -268,7 +271,7 @@ const RENDERERS: Record<string, Renderer> = {
       <section className="section">
         {title}
         <Suspense fallback={<ProductGridSkeleton count={Math.min(limit, 8)} label="" />}>
-          <ProductGridBlock market={ctx.market} source={source} refHandle={ref} limit={limit} />
+          <ProductGridBlock market={ctx.market} source={source} refHandle={ref} limit={limit} layout={layout} />
         </Suspense>
       </section>
     );
@@ -443,16 +446,18 @@ async function ProductGridBlock({
   source,
   refHandle,
   limit,
+  layout,
 }: {
   market: MarketRef;
   source: "category" | "collection";
   refHandle: string;
   limit: number;
+  layout: GridLayout;
 }) {
   const listing = await listProducts(market, { [source]: refHandle, pageSize: limit, facets: "0" }).catch(() => null);
   if (!listing?.items.length) return null;
   return (
-    <ul className="product-grid">
+    <ul className={layout.className} style={layout.style}>
       {listing.items.map((product, i) => (
         <ProductCard key={product.id} product={product} market={market} index={i} />
       ))}

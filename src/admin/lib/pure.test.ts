@@ -78,6 +78,9 @@ describe("JSON Schema form helpers", () => {
   it("picks a control for every setting shape the API emits", () => {
     expect(fieldKind({ type: "string", minLength: 1 })).toMatchObject({ kind: "text", multiline: false });
     expect(fieldKind({ type: "string" })).toMatchObject({ kind: "text", multiline: true });
+    // an ID with a short limit is one line; long text such as custom code gets a text area
+    expect(fieldKind({ type: "string", maxLength: 20 })).toMatchObject({ multiline: false });
+    expect(fieldKind({ type: "string", maxLength: 20000 })).toMatchObject({ multiline: true });
     expect(fieldKind({ type: "string", format: "email" })).toMatchObject({ inputType: "email" });
     expect(fieldKind({ type: "string", enum: ["merge", "replace"] })).toEqual({
       kind: "enum",
@@ -114,6 +117,8 @@ describe("JSON Schema form helpers", () => {
     expect(humanize("affiliate.cookie_days")).toBe("Cookie days");
     expect(humanize("keep_customer")).toBe("Keep customer");
     expect(humanize("fontBody")).toBe("Font body");
+    expect(humanize("tracking.ga4_measurement_id")).toBe("GA4 measurement ID");
+    expect(humanize("tracking.custom_head_code")).toBe("Custom head code");
   });
 });
 

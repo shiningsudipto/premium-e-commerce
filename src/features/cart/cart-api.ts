@@ -9,6 +9,7 @@ import {
 import { useTranslations } from "next-intl";
 import type { paths } from "../../api/schema";
 import type { MarketRef } from "../../lib/market";
+import { marketingAddToCart } from "../analytics/marketing";
 import { trackAddToCart } from "../analytics/track";
 import type { Bag } from "./types";
 
@@ -184,7 +185,16 @@ export const bagApi = createApi({
           const bag = updated.data as Bag;
           // Product activity report (sent only while tracking is on)
           const line = bag.lines.find((l) => l.variantId === variant);
-          if (line) trackAddToCart((_api.extra as BagExtra).market, line.productId, variant, quantity);
+          if (line) {
+            trackAddToCart((_api.extra as BagExtra).market, line.productId, variant, quantity);
+            marketingAddToCart(bag.currency, {
+              id: line.sku || line.variantId,
+              name: line.title,
+              variant: line.variantTitle || undefined,
+              priceMinor: line.unitPriceMinor,
+              quantity,
+            });
+          }
           return { data: bag };
         }),
       onQueryStarted: (_arg, api) => settle(api),

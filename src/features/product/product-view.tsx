@@ -22,6 +22,7 @@ import {
   type Stock,
   type VariantLike,
 } from "./variants";
+import { marketingViewItem } from "../analytics/marketing";
 import { trackProductView } from "../analytics/track";
 
 type Price = { currency: string; amountMinor: number; compareAtMinor: number | null } | null;
@@ -82,6 +83,20 @@ export function ProductView({
   useEffect(() => {
     trackProductView(market, product.id);
   }, [market, product.id]);
+  // GA4 / Meta Pixel product view, when they're set up (once per product page)
+  const viewPrice = variant?.price;
+  const viewSku = variant?.sku;
+  useEffect(() => {
+    if (!viewPrice) return;
+    marketingViewItem(viewPrice.currency, {
+      id: viewSku || product.id,
+      name: product.title,
+      priceMinor: viewPrice.amountMinor,
+      quantity: 1,
+    });
+    // the first variant shown only; picking another variant isn't a new view
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   useEffect(() => {
     const controller = new AbortController();
