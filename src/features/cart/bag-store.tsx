@@ -16,11 +16,22 @@ import { bagApi, type BagExtra } from "./cart-api";
 // and Cache Components refuses Math.random() while the shop layout is being prerendered.
 const reducer = combineReducers({ [bagApi.reducerPath]: bagApi.reducer });
 
+// Redux Toolkit's development checks (immutability, serializability) time every action with
+// Date.now(), and RTK Query hooks dispatch while they first render, so in `next dev` a prerendered
+// header failed with "encountered the unstable value Date.now() in a Client Component". They're
+// left out of the store created during server rendering; the browser's store keeps them (and
+// production builds never run them).
+const devChecks = typeof window !== "undefined";
+
 export const makeBagStore = (market: MarketRef) =>
   configureStore({
     reducer,
     middleware: (getDefault) =>
-      getDefault({ thunk: { extraArgument: { market } satisfies BagExtra } }).concat(bagApi.middleware),
+      getDefault({
+        thunk: { extraArgument: { market } satisfies BagExtra },
+        immutableCheck: devChecks,
+        serializableCheck: devChecks,
+      }).concat(bagApi.middleware),
   });
 
 export type BagStore = ReturnType<typeof makeBagStore>;

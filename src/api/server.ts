@@ -11,23 +11,24 @@ export type ApiContext = { market: MarketRef; requestId?: string; token?: string
 
 // Typed client for Server Components and Server Functions. Types come only from the generated
 // OpenAPI schema (`npm run api:generate`).
+//
+// The context goes in as default headers rather than a middleware: openapi-fetch gives every
+// request through middleware a Math.random() ID, and Cache Components refuses randomness while
+// rendering ("encountered the unstable value Math.random() while prerendering").
 export function serverApi(ctx: ApiContext) {
-  const client = createClient<paths>({ baseUrl: env.API_URL });
-  client.use({
-    onRequest({ request }) {
-      const h = contextHeaders({
+  return createClient<paths>({
+    baseUrl: env.API_URL,
+    headers: {
+      ...contextHeaders({
         market: ctx.market,
         channel: env.CHANNEL,
-        // never generated here: this runs while rendering, where Cache Components refuses
-        // randomness (proxy.ts normally provides the ID; without one the API makes its own)
+        // never generated here, for the same reason (proxy.ts normally provides the ID; without
+        // one the API makes its own)
         requestId: ctx.requestId,
-      });
-      for (const [k, v] of Object.entries(h)) request.headers.set(k, v);
-      if (ctx.token) request.headers.set("authorization", `Bearer ${ctx.token}`);
-      return request;
+      }),
+      ...(ctx.token ? { authorization: `Bearer ${ctx.token}` } : {}),
     },
   });
-  return client;
 }
 
 // Per-request context: proxy.ts sets the market and correlation ID headers, and keeps the

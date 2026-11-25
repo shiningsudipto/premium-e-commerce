@@ -11,42 +11,77 @@ const reducedMotion = () =>
 
 export type Slide = { key: string; content: ReactNode; label: string };
 
-// Horizontal scroll-snap slides with previous/next buttons. Autoplay (if set) pauses on hover,
-// focus and for visitors who prefer reduced motion.
+// Horizontal scroll-snap slides with previous/next buttons. Touch screens swipe natively; with a
+// mouse the track can also be dragged. Autoplay (if set) pauses on hover, focus and for visitors
+// who prefer reduced motion. `slides` are wrapped in list items here; `items` are list items
+// already (product cards).
 export function Carousel({
   slides,
+  items,
+  count,
+  kind = "slides",
   autoplaySeconds,
   labels,
 }: {
-  slides: Slide[];
+  slides?: Slide[];
+  items?: ReactNode;
+  count?: number;
+  kind?: "slides" | "products";
   autoplaySeconds: number;
   labels: { region: string; previous: string; next: string };
 }) {
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // mouse drag: where it started, and whether it moved far enough to count as a drag (then the
+  // click that ends it mustn't follow a link)
+  const drag = useRef<{ x: number; left: number; moved: boolean; pointer: number } | null>(null);
+  const suppressClick = useRef(false);
+  const total = slides?.length ?? count ?? 0;
 
   const go = (next: number) => {
     const el = track.current;
-    if (!el || !slides.length) return;
-    const target = (next + slides.length) % slides.length;
-    el.children[target]?.scrollIntoView({
-      behavior: reducedMotion() ? "auto" : "smooth",
-      block: "nearest",
-      inline: "start",
-    });
+    if (!el || !total) return;
+    const target = (next + total) % total;
+    const child = el.children[target] as HTMLElement | undefined;
+    if (child) el.scrollTo({ left: child.offsetLeft, behavior: reducedMotion() ? "auto" : "smooth" });
     setIndex(target);
   };
 
+  // the slide nearest the start, after a swipe or drag
+  const nearest = () => {
+    const el = track.current;
+    if (!el) return 0;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(el.children).forEach((c, i) => {
+      const d = Math.abs((c as HTMLElement).offsetLeft - el.scrollLeft);
+      if (d < bestDist) [best, bestDist] = [i, d];
+    });
+    return best;
+  };
+
   useEffect(() => {
-    if (!autoplaySeconds || paused || reducedMotion() || slides.length < 2) return;
+    if (!autoplaySeconds || paused || reducedMotion() || total < 2) return;
     const timer = setInterval(() => go(index + 1), autoplaySeconds * 1000);
     return () => clearInterval(timer);
   });
 
+  const endDrag = () => {
+    const d = drag.current;
+    const el = track.current;
+    drag.current = null;
+    if (!d || !el) return;
+    delete el.dataset.dragging;
+    if (d.moved) {
+      suppressClick.current = true;
+      go(nearest());
+    }
+  };
+
   return (
     <section
-      className="cms-carousel"
+      className={`cms-carousel cms-carousel--${kind}`}
       aria-roledescription="carousel"
       aria-label={labels.region}
       onMouseEnter={() => setPaused(true)}
@@ -54,19 +89,51 @@ export function Carousel({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <ul className="cms-carousel__track" ref={track}>
-        {slides.map((s, i) => (
-          <li
-            key={s.key}
-            className="cms-carousel__slide"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} / ${slides.length}: ${s.label}`}
-          >
-            {s.content}
-          </li>
-        ))}
+      <ul
+        className="cms-carousel__track"
+        ref={track}
+        onScroll={() => !drag.current && setIndex(nearest())}
+        onDragStart={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse" || e.button !== 0 || !track.current) return;
+          drag.current = { x: e.clientX, left: track.current.scrollLeft, moved: false, pointer: e.pointerId };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          const el = track.current;
+          if (!d || !el) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved && Math.abs(dx) > 5) {
+            d.moved = true;
+            // capture only once it's a real drag, so a plain click still reaches the link
+            el.setPointerCapture(d.pointer);
+            el.dataset.dragging = "";
+          }
+          if (d.moved) el.scrollLeft = d.left - dx;
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={(e) => {
+          if (!suppressClick.current) return;
+          suppressClick.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        {slides
+          ? slides.map((s, i) => (
+              <li
+                key={s.key}
+                className="cms-carousel__slide"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} / ${slides.length}: ${s.label}`}
+              >
+                {s.content}
+              </li>
+            ))
+          : items}
       </ul>
-      {slides.length > 1 && (
+      {total > 1 && (
         <div className="cms-carousel__nav">
           <button type="button" className="icon-btn" aria-label={labels.previous} onClick={() => go(index - 1)}>
             ‹

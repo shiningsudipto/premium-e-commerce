@@ -162,7 +162,7 @@ function GridPreview({ columns, rows }: { columns: number; rows: number }) {
   );
 }
 
-function withMissing(items: DropdownItem[] | undefined, value: string): DropdownItem[] {
+export function withMissing(items: DropdownItem[] | undefined, value: string): DropdownItem[] {
   if (!items) return [];
   // a saved handle that's no longer in the list (deleted or renamed)
   return value && !items.some((i) => i.value === value)
@@ -170,7 +170,7 @@ function withMissing(items: DropdownItem[] | undefined, value: string): Dropdown
     : items;
 }
 
-function CategoryPicker({ value, error, disabled, onChange }: PickerProps) {
+export function CategoryPicker({ value, error, disabled, onChange }: PickerProps) {
   const categories = useGetV1AdminCategoriesQuery({});
   const byId = new Map(categories.data?.map((c) => [c.id, c]));
   const items = categories.data
@@ -194,7 +194,7 @@ function CategoryPicker({ value, error, disabled, onChange }: PickerProps) {
   );
 }
 
-function CollectionPicker({ value, error, disabled, onChange }: PickerProps) {
+export function CollectionPicker({ value, error, disabled, onChange }: PickerProps) {
   const collections = useGetV1AdminCollectionsQuery({});
   const items = collections.data
     ?.map((c) => ({ value: c.handle, label: c.title, description: `/collections/${c.handle}` }))
@@ -214,9 +214,9 @@ function CollectionPicker({ value, error, disabled, onChange }: PickerProps) {
   );
 }
 
-type PickerProps = { value: string; error?: string; disabled: boolean; onChange: (value: string | undefined) => void };
+export type PickerProps = { value: string; error?: string; disabled: boolean; onChange: (value: string | undefined) => void };
 
-function Picker({
+export function Picker({
   label,
   hint,
   items,
@@ -252,15 +252,18 @@ function Picker({
   );
 }
 
-function ProductPicker({
+export function ProductPicker({
   value,
   max,
+  cap = MAX_PRODUCTS,
   error,
   disabled,
   onChange,
 }: {
   value: string[];
   max: number;
+  // the most the block can hold at all
+  cap?: number;
   error?: string;
   disabled: boolean;
   onChange: (value: string[]) => void;
@@ -273,7 +276,7 @@ function ProductPicker({
     .filter((p) => p.status !== "ARCHIVED" && !value.includes(p.id))
     .sort((a, b) => Number(b.status === "ACTIVE") - Number(a.status === "ACTIVE") || a.title.localeCompare(b.title))
     .map((p) => ({ value: p.id, label: p.title, description: STATUS_NOTE[p.status] }));
-  const full = value.length >= MAX_PRODUCTS;
+  const full = value.length >= cap;
   const move = (from: number, to: number) => {
     const next = [...value];
     const [item] = next.splice(from, 1);

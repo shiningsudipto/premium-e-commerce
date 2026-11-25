@@ -21124,6 +21124,7 @@ export interface operations {
                 q?: string;
                 category?: string;
                 collection?: string;
+                productType?: string;
                 minPrice?: number;
                 maxPrice?: number;
                 vendor?: string | string[];
@@ -27398,6 +27399,7 @@ export interface operations {
                 q?: string;
                 category?: string;
                 collection?: string;
+                productType?: string;
                 minPrice?: number;
                 maxPrice?: number;
                 vendor?: string | string[];

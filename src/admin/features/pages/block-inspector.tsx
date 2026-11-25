@@ -24,6 +24,8 @@ import { notifyError, notifySaved } from "../../lib/notify";
 import { IMAGE_ACCEPT, useMediaUpload } from "../media/use-media-upload";
 import { StackElementsEditor } from "./stack-editor";
 import { ProductGridFields } from "./product-grid-fields";
+import { CarouselFields } from "./carousel-fields";
+import { BlockPreviewButton } from "./block-previews";
 import { SchemaField, type CustomFieldProps } from "../../components/json-schema-form/schema-field";
 import {
   fromLocalDateTime,
@@ -57,7 +59,14 @@ export function BlockInspector({ block, def, errors, readOnly, onChange }: Props
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-medium">{def?.label ?? block.type}</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="font-medium">{def?.label ?? block.type}</h2>
+          <BlockPreviewButton
+            type={block.type}
+            label={def?.label ?? block.type}
+            initial={previewKey(block)}
+          />
+        </div>
         <p className="font-mono text-[11px] text-muted-foreground">{block.type}</p>
       </div>
       {errors[""] && (
@@ -71,7 +80,16 @@ export function BlockInspector({ block, def, errors, readOnly, onChange }: Props
           <TabsTrigger value="settings">Visibility{settingsErrors ? " (errors)" : ""}</TabsTrigger>
         </TabsList>
         <TabsContent value="content" className="pt-3">
-          {def && block.type === "product_grid" ? (
+          {def && block.type === "carousel" ? (
+            <CarouselFields
+              schema={blockSchema(def)}
+              props={block.props ?? {}}
+              errors={errors}
+              readOnly={readOnly}
+              renderField={renderBlockField}
+              onChange={(props) => onChange({ ...block, props })}
+            />
+          ) : def && block.type === "product_grid" ? (
             <ProductGridFields
               schema={blockSchema(def)}
               props={block.props ?? {}}
@@ -144,6 +162,13 @@ function BlockPropsForm({
 // A schema with no type at all is the API's free-form value: rich text.
 const isFreeform = (schema: JsonSchema) =>
   !schema.type && !schema.enum && !schema.anyOf && !schema.oneOf && !schema.properties && schema.const === undefined;
+
+// The screenshot that matches the block's current style (carousels: motion and content).
+function previewKey(block: Block): string | undefined {
+  if (block.type !== "carousel") return undefined;
+  const p = block.props ?? {};
+  return `${p.motion === "scroll" ? "scroll" : "swipe"}-${p.content === "products" ? "products" : "slides"}`;
+}
 
 // Controls the generated form doesn't know about, chosen by field name and shape.
 function renderBlockField(field: CustomFieldProps) {

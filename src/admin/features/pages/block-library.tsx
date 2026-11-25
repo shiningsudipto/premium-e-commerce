@@ -1,6 +1,8 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { BlockPreviewButton, hasPreview } from "./block-previews";
 import type { BlockDef } from "./block-tree";
 
 const GROUPS: { key: BlockDef["group"]; label: string }[] = [
@@ -74,10 +76,13 @@ export function BlockLibraryDialog({
                 </h3>
                 <ul className="grid gap-2 sm:grid-cols-3">
                   {items.map((d) => (
-                    <li key={d.type}>
+                    <li key={d.type} className="relative">
                       <button
                         type="button"
-                        className="w-full rounded-md border p-3 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                        className={cn(
+                          "w-full rounded-md border p-3 text-left text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                          hasPreview(d.type) && "pr-9",
+                        )}
                         onClick={() => onPick(d)}
                       >
                         <span className="block font-medium">{d.label}</span>
@@ -86,6 +91,8 @@ export function BlockLibraryDialog({
                           {d.container ? " · each block inside is a column" : ""}
                         </span>
                       </button>
+                      {/* beside the card, not inside it: a button can't hold another button */}
+                      <BlockPreviewButton type={d.type} label={d.label} className="absolute top-2 right-2" />
                     </li>
                   ))}
                 </ul>

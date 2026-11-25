@@ -15,6 +15,7 @@ import { href as marketHref } from "../../lib/links";
 import { experimentOf, matchesAudience, matchesExperiment, personalAudience, type CmsBlock } from "./blocks";
 import { ExperimentExposure } from "./exposure";
 import { gridLayout, type GridLayout } from "./grid-layout";
+import { ScrollRail } from "./scroll-rail";
 import { Carousel, Countdown, Tabs } from "./interactive";
 import { videoSource } from "./video";
 import { currentAssignments, currentVisitor } from "./visitor";
@@ -211,19 +212,64 @@ const RENDERERS: Record<string, Renderer> = {
   },
 
   carousel: (p, ctx) => {
+    const motion = p.motion === "scroll" ? "scroll" : "swipe";
+    const head = blockHead(p);
+    const seconds = typeof p.autoplaySeconds === "number" ? Math.min(30, Math.max(0, p.autoplaySeconds)) : 0;
+
+    if (p.content === "products") {
+      const limit = typeof p.limit === "number" ? Math.min(24, Math.max(2, p.limit)) : 8;
+      const frame = { motion, head, seconds, ctx } as const;
+      if (p.source === "products") {
+        const picked = (Array.isArray(p.productIds) ? p.productIds : [])
+          .map((id) => (typeof id === "string" ? ctx.refs.products[id] : undefined))
+          .filter((x): x is ProductSummary => !!x)
+          .slice(0, limit);
+        return picked.length ? <ProductFrame {...frame} products={picked} /> : null;
+      }
+      const filter = { category: "category", collection: "collection", product_type: "productType" }[
+        typeof p.source === "string" ? p.source : "category"
+      ];
+      const ref = str(p.ref);
+      if (!filter || !ref) return null;
+      return (
+        <Suspense fallback={<ProductGridSkeleton count={4} label="" />}>
+          <ProductCarousel {...frame} filter={filter} refHandle={ref} limit={limit} />
+        </Suspense>
+      );
+    }
+
     const slides = items(p.slides).flatMap((s, i) => {
       const image = mediaOf(s.mediaId, ctx, s.heading);
       if (!image) return [];
       const heading = str(s.heading);
+      const body = str(s.body);
+      const linkLabel = str(s.linkLabel);
       const target = link(s.href, ctx);
       const content = (
         <div className="cms-carousel__card">
           <div className="cms-carousel__media">
-            <Media image={image} art="tote" alt={heading ?? image.alt ?? ""} sizes="(min-width: 1024px) 60vw, 90vw" />
+            <Media
+              image={image}
+              art="tote"
+              alt={heading ?? image.alt ?? ""}
+              sizes={motion === "scroll" ? "(min-width: 1024px) 30vw, 82vw" : "(min-width: 1024px) 60vw, 90vw"}
+            />
           </div>
-          {heading && <p className="cms-carousel__caption">{heading}</p>}
+          {(heading || body || (target && linkLabel)) && (
+            <div className="cms-carousel__text">
+              {heading && <h3 className="cms-carousel__caption">{heading}</h3>}
+              {body && <p className="muted">{body}</p>}
+              {target && linkLabel && (
+                <span className="link-arrow">
+                  {linkLabel}
+                  <Icon name="arrow" size="sm" />
+                </span>
+              )}
+            </div>
+          )}
         </div>
       );
+      // the whole card is the link; the link text (if any) is its visible cue
       return [
         {
           key: `${i}-${s.mediaId}`,
@@ -233,19 +279,34 @@ const RENDERERS: Record<string, Renderer> = {
       ];
     });
     if (!slides.length) return null;
-    const seconds = typeof p.autoplaySeconds === "number" ? Math.min(30, Math.max(0, p.autoplaySeconds)) : 0;
-    return <Carousel slides={slides} autoplaySeconds={seconds} labels={ctx.labels.carousel} />;
+    if (motion === "scroll") {
+      return (
+        <ScrollRail
+          head={head}
+          kind="slides"
+          count={slides.length}
+          label={str(p.title) ?? ctx.labels.carousel.region}
+          swipeHint={ctx.labels.carousel.swipe}
+          items={slides.map((s, i) => (
+            <li key={s.key} className="cms-carousel__slide" aria-label={`${i + 1} / ${slides.length}: ${s.label}`}>
+              {s.content}
+            </li>
+          ))}
+        />
+      );
+    }
+    return (
+      <div className="cms-carousel-block">
+        {head}
+        <Carousel slides={slides} autoplaySeconds={seconds} labels={ctx.labels.carousel} />
+      </div>
+    );
   },
 
   product_grid: (p, ctx) => {
     const layout = gridLayout(p);
     const limit = layout.count;
-    const title = (str(p.title) || str(p.subtitle)) && (
-      <header className="block-grid__head">
-        {str(p.title) && <h2 className="h3">{str(p.title)}</h2>}
-        {str(p.subtitle) && <p className="block-grid__sub">{str(p.subtitle)}</p>}
-      </header>
-    );
+    const title = blockHead(p);
     if (p.source === "products") {
       // hand-picked, in the editor's order; pieces no longer on sale are simply skipped
       const picked = (Array.isArray(p.productIds) ? p.productIds : [])
@@ -465,6 +526,59 @@ async function ProductGridBlock({
   );
 }
 
+// Title and subtitle above a commerce block.
+function blockHead(p: Record<string, unknown>) {
+  const title = str(p.title);
+  const subtitle = str(p.subtitle);
+  if (!title && !subtitle) return null;
+  return (
+    <header className="block-grid__head">
+      {title && <h2 className="h3">{title}</h2>}
+      {subtitle && <p className="block-grid__sub">{subtitle}</p>}
+    </header>
+  );
+}
+
+type FrameProps = { motion: "swipe" | "scroll"; head: ReactNode; seconds: number; ctx: Ctx };
+
+// Product cards in either carousel motion.
+function ProductFrame({ motion, head, seconds, ctx, products }: FrameProps & { products: ProductSummary[] }) {
+  const cards = products.map((product, i) => (
+    <ProductCard key={product.id} product={product} market={ctx.market} index={i} />
+  ));
+  if (motion === "scroll") {
+    return (
+      <ScrollRail
+        head={head}
+        kind="products"
+        count={products.length}
+        label={ctx.labels.carousel.region}
+        swipeHint={ctx.labels.carousel.swipe}
+        items={cards}
+      />
+    );
+  }
+  return (
+    <div className="cms-carousel-block">
+      {head}
+      <Carousel kind="products" items={cards} count={products.length} autoplaySeconds={seconds} labels={ctx.labels.carousel} />
+    </div>
+  );
+}
+
+async function ProductCarousel({
+  filter,
+  refHandle,
+  limit,
+  ...frame
+}: FrameProps & { filter: string; refHandle: string; limit: number }) {
+  const listing = await listProducts(frame.ctx.market, { [filter]: refHandle, pageSize: limit, facets: "0" }).catch(
+    () => null,
+  );
+  if (!listing?.items.length) return null;
+  return <ProductFrame {...frame} products={listing.items} />;
+}
+
 async function TrendingBlock({ market, title, limit }: { market: MarketRef; title: string; limit: number }) {
   const products = await getTrendingProducts(market, limit);
   if (!products.length) return null;
@@ -595,7 +709,7 @@ async function labelsFor() {
   const [t, r] = await Promise.all([getTranslations("cms"), getTranslations("recommendations")]);
   return {
     video: t("video"),
-    carousel: { region: t("carousel"), previous: t("previous"), next: t("next") },
+    carousel: { region: t("carousel"), previous: t("previous"), next: t("next"), swipe: t("swipe") },
     countdown: { days: t("days"), hours: t("hours"), minutes: t("minutes"), seconds: t("seconds"), ended: t("ended") },
     // filled in per block with the formatted end time
     countdownEnds: t.raw("endsOn") as string,
