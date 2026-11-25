@@ -1,6 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { adminProxy, isAdminPath } from "./src/admin/lib/session/proxy";
-import { clientIpOf, contextHeaders, newRequestId, proxyMarkets, proxyRedirects } from "./src/api/upstream";
+import { clientIpOf, contextHeaders, newRequestId, proxyDomains, proxyMarkets, proxyRedirects } from "./src/api/upstream";
 import { isVisitorId, newVisitorId, visitorCookie, VISITOR_COOKIE } from "./src/blocks/cms/visitor-id";
 import { affiliateRefRedirect } from "./src/features/affiliate/proxy-ref";
 import { env, isProduction } from "./src/lib/env";
@@ -26,6 +26,30 @@ const GEO_HEADERS = ["x-vercel-ip-country", "cf-ipcountry", "cloudfront-viewer-c
 // `event` is optional so the proxy can be called directly in tests
 export async function proxy(request: NextRequest, event?: NextFetchEvent) {
   if (isAdminPath(request.nextUrl.pathname)) return adminProxy(request);
+
+  // When a primary custom domain is active, redirect traffic from the platform subdomain or secondary addresses
+  const currentHost = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))
+    ?.toLowerCase()
+    .replace(/:\d+$/, "");
+  if (
+    currentHost &&
+    !currentHost.includes("localhost") &&
+    !currentHost.endsWith(".internal") &&
+    !currentHost.endsWith(".test")
+  ) {
+    const domains = await proxyDomains();
+    if (domains?.primaryUrl) {
+      try {
+        const primaryHost = new URL(domains.primaryUrl).hostname.toLowerCase();
+        if (primaryHost && primaryHost !== currentHost && domains.hosts.map((h) => h.toLowerCase()).includes(currentHost)) {
+          const target = new URL(request.nextUrl.pathname + request.nextUrl.search, domains.primaryUrl);
+          return NextResponse.redirect(target, 301);
+        }
+      } catch {
+        // malformed primary url, proceed to normal route handling
+      }
+    }
+  }
 
   const fallback = parseMarketSegment(env.DEFAULT_MARKET)!;
   const markets = await proxyMarkets(fallback);

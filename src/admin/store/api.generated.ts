@@ -12,6 +12,7 @@ export const addTagTypes = [
   "Newsletter",
   "Workflows",
   "AI",
+  "Domains",
   "Page builder",
   "Customers",
   "Import & export",
@@ -1152,6 +1153,77 @@ const injectedRtkApi = api
           },
         }),
         providesTags: ["AI"],
+      }),
+      getV1AdminDomains: build.query<
+        GetV1AdminDomainsApiResponse,
+        GetV1AdminDomainsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/domains`,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        providesTags: ["Domains"],
+      }),
+      postV1AdminDomains: build.mutation<
+        PostV1AdminDomainsApiResponse,
+        PostV1AdminDomainsApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/domains`,
+          method: "POST",
+          body: queryArg.body,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Domains"],
+      }),
+      postV1AdminDomainsIdCheck: build.mutation<
+        PostV1AdminDomainsIdCheckApiResponse,
+        PostV1AdminDomainsIdCheckApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/domains/${queryArg.id}/check`,
+          method: "POST",
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Domains"],
+      }),
+      putV1AdminDomainsPrimary: build.mutation<
+        PutV1AdminDomainsPrimaryApiResponse,
+        PutV1AdminDomainsPrimaryApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/domains/primary`,
+          method: "PUT",
+          body: queryArg.body,
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Domains"],
+      }),
+      deleteV1AdminDomainsId: build.mutation<
+        DeleteV1AdminDomainsIdApiResponse,
+        DeleteV1AdminDomainsIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/domains/${queryArg.id}`,
+          method: "DELETE",
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Domains"],
       }),
       getV1AdminAffiliates: build.query<
         GetV1AdminAffiliatesApiResponse,
@@ -5870,6 +5942,133 @@ export type GetV1AdminAiModelsApiResponse = /** status 200 OK */ {
   }[];
 };
 export type GetV1AdminAiModelsApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+};
+export type GetV1AdminDomainsApiResponse = /** status 200 OK */ {
+  platform: {
+    hostname: string;
+    url: string;
+    isPrimary: boolean;
+  } | null;
+  primaryUrl: string;
+  target: {
+    cname: string | null;
+    ips: string[];
+  };
+  canConnect: boolean;
+  domains: {
+    id: string;
+    hostname: string;
+    url: string;
+    status: "PENDING" | "ACTIVE";
+    isPrimary: boolean;
+    verifiedAt: string | null;
+    lastCheckedAt: string | null;
+    lastError: string | null;
+    createdAt: string;
+    records: {
+      purpose: "point" | "verify";
+      type: "CNAME" | "A" | "TXT";
+      name: string;
+      host: string;
+      value: string;
+    }[];
+  }[];
+};
+export type GetV1AdminDomainsApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+};
+export type PostV1AdminDomainsApiResponse = /** status 201 OK */ {
+  id: string;
+  hostname: string;
+  url: string;
+  status: "PENDING" | "ACTIVE";
+  isPrimary: boolean;
+  verifiedAt: string | null;
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+  records: {
+    purpose: "point" | "verify";
+    type: "CNAME" | "A" | "TXT";
+    name: string;
+    host: string;
+    value: string;
+  }[];
+};
+export type PostV1AdminDomainsApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+  body: {
+    hostname: string;
+  };
+};
+export type PostV1AdminDomainsIdCheckApiResponse = /** status 200 OK */ {
+  id: string;
+  hostname: string;
+  url: string;
+  status: "PENDING" | "ACTIVE";
+  isPrimary: boolean;
+  verifiedAt: string | null;
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+  records: {
+    purpose: "point" | "verify";
+    type: "CNAME" | "A" | "TXT";
+    name: string;
+    host: string;
+    value: string;
+  }[];
+};
+export type PostV1AdminDomainsIdCheckApiArg = {
+  id: string;
+  "x-market"?: string;
+  "x-locale"?: string;
+};
+export type PutV1AdminDomainsPrimaryApiResponse = /** status 200 OK */ {
+  platform: {
+    hostname: string;
+    url: string;
+    isPrimary: boolean;
+  } | null;
+  primaryUrl: string;
+  target: {
+    cname: string | null;
+    ips: string[];
+  };
+  canConnect: boolean;
+  domains: {
+    id: string;
+    hostname: string;
+    url: string;
+    status: "PENDING" | "ACTIVE";
+    isPrimary: boolean;
+    verifiedAt: string | null;
+    lastCheckedAt: string | null;
+    lastError: string | null;
+    createdAt: string;
+    records: {
+      purpose: "point" | "verify";
+      type: "CNAME" | "A" | "TXT";
+      name: string;
+      host: string;
+      value: string;
+    }[];
+  }[];
+};
+export type PutV1AdminDomainsPrimaryApiArg = {
+  "x-market"?: string;
+  "x-locale"?: string;
+  body: {
+    domainId: string | null;
+  };
+};
+export type DeleteV1AdminDomainsIdApiResponse = unknown;
+export type DeleteV1AdminDomainsIdApiArg = {
+  id: string;
   "x-market"?: string;
   "x-locale"?: string;
 };
@@ -15203,6 +15402,11 @@ export const {
   usePostV1AdminAiKeysMutation,
   useDeleteV1AdminAiKeysIdMutation,
   useGetV1AdminAiModelsQuery,
+  useGetV1AdminDomainsQuery,
+  usePostV1AdminDomainsMutation,
+  usePostV1AdminDomainsIdCheckMutation,
+  usePutV1AdminDomainsPrimaryMutation,
+  useDeleteV1AdminDomainsIdMutation,
   useGetV1AdminAffiliatesQuery,
   useGetV1AdminAffiliatesIdQuery,
   usePatchV1AdminAffiliatesIdMutation,

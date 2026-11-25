@@ -72,4 +72,24 @@ describe("proxy.ts (spec §3.3)", () => {
     expect(await location("/en-bd")).toBeNull();
     expect(await location("/")).toBe("http://shop.test/en-bd");
   });
+
+  it("redirects secondary domain visits to the primary domain when configured", async () => {
+    fetchMock.mockImplementation(async (url) => {
+      const u = String(url);
+      if (u.endsWith("/v1/store/markets")) return json(200, markets);
+      if (u.endsWith("/v1/store/domains")) {
+        return json(200, {
+          primaryUrl: "https://custombrand.com",
+          hosts: ["subdomain.platform.app", "custombrand.com"],
+        });
+      }
+      return json(404, {});
+    });
+    const req = new NextRequest("https://subdomain.platform.app/en-bd/products", {
+      headers: { host: "subdomain.platform.app" },
+    });
+    const res = await proxy(req);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://custombrand.com/en-bd/products");
+  });
 });

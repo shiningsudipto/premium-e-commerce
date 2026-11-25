@@ -86,3 +86,31 @@ export async function proxyRedirects(market: MarketRef): Promise<RedirectTable> 
     return table;
   }
 }
+
+// Store domains for proxy.ts, cached for 60 seconds so host canonicalization is fast
+export type DomainsInfo = { primaryUrl: string; hosts: string[] };
+type DomainsCache = { domains: DomainsInfo; fetchedAt: number };
+const DOMAINS_TTL_MS = 60_000;
+const domainsCache = globalThis as { __peDomains?: DomainsCache };
+
+export function clearDomainsCache() {
+  delete domainsCache.__peDomains;
+}
+
+export async function proxyDomains(): Promise<DomainsInfo | null> {
+  const cached = domainsCache.__peDomains;
+  if (cached && Date.now() - cached.fetchedAt < DOMAINS_TTL_MS) return cached.domains;
+  try {
+    const res = await fetch(`${env.API_URL}/v1/store/domains`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2_000),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const domains = (await res.json()) as DomainsInfo;
+    domainsCache.__peDomains = { domains, fetchedAt: Date.now() };
+    return domains;
+  } catch {
+    return cached?.domains ?? null;
+  }
+}
+

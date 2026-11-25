@@ -6,7 +6,7 @@ import { market } from "next/root-params";
 import { env } from "@/src/lib/env";
 import { FlagsProvider } from "@/src/lib/flags-client";
 import { allSegments, parseMarketSegment } from "@/src/lib/market";
-import { getMarketFlags, getMarkets, getStoreConfig, getTheme } from "@/src/lib/store-data";
+import { getMarketFlags, getMarkets, getStoreConfig, getTheme, primaryStoreUrl } from "@/src/lib/store-data";
 import { TrackingBodyEnd, TrackingBodyStart, TrackingHead } from "@/src/components/tracking/tracking-scripts";
 import { DEFAULT_FONT_STACKS, fontStackCss, googleFontsUrl, inlineCss, webFontFamilies } from "@/src/lib/theme";
 import "../globals.css";
@@ -50,9 +50,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const ref = await currentMarket();
-  const [config, theme] = await Promise.all([getStoreConfig(ref), getTheme()]);
+  const [config, theme, primaryUrl] = await Promise.all([getStoreConfig(ref), getTheme(), primaryStoreUrl()]);
   return {
-    metadataBase: new URL(env.SITE_URL),
+    metadataBase: new URL(primaryUrl),
     title: { default: config.storeName, template: `%s · ${config.storeName}` },
     icons: theme?.faviconUrl ? [{ url: theme.faviconUrl }] : undefined,
     openGraph: { siteName: config.storeName, images: theme?.socialImageUrl ? [theme.socialImageUrl] : undefined },

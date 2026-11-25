@@ -4,7 +4,7 @@ import { unwrap } from "@/src/api/errors";
 import { serverApi } from "@/src/api/server";
 import { env } from "@/src/lib/env";
 import { allSegments, parseMarketSegment } from "@/src/lib/market";
-import { getMarkets } from "@/src/lib/store-data";
+import { getMarkets, primaryStoreUrl } from "@/src/lib/store-data";
 
 type Kind = "products" | "categories" | "collections" | "pages";
 const PATHS: Record<Kind, string> = {
@@ -38,10 +38,13 @@ async function entries(kind: Kind) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const segments = await getMarkets()
-    .then(allSegments)
-    .catch(() => [env.DEFAULT_MARKET]);
-  const url = (segment: string, path: string) => new URL(`/${segment}${path}`, env.SITE_URL).toString();
+  const [segments, primaryUrl] = await Promise.all([
+    getMarkets()
+      .then(allSegments)
+      .catch(() => [env.DEFAULT_MARKET]),
+    primaryStoreUrl(),
+  ]);
+  const url = (segment: string, path: string) => new URL(`/${segment}${path}`, primaryUrl).toString();
   const alternates = (path: string) => ({
     languages: Object.fromEntries(segments.map((s) => [parseMarketSegment(s)?.locale ?? s, url(s, path)])),
   });

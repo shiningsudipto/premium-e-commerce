@@ -1312,6 +1312,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The store's addresses: platform subdomain, connected domains and the DNS records each needs */
+        get: operations["get__v1_admin_domains"];
+        put?: never;
+        /** Connect a domain (checked straight away; connected once its DNS records are found) */
+        post: operations["post__v1_admin_domains"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/domains/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up the domain's DNS records now */
+        post: operations["post__v1_admin_domains_id_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/domains/primary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the primary address (null = the platform subdomain); the others redirect to it */
+        put: operations["put__v1_admin_domains_primary"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/domains/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Disconnect a domain */
+        delete: operations["delete__v1_admin_domains_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/store/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The primary address and every host this store answers on */
+        get: operations["get__v1_store_domains"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/store/domains/tls-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** On-demand TLS ask: 200 when the host is one of this store's addresses, else 404 */
+        get: operations["get__v1_store_domains_tls_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/store/affiliate/apply": {
         parameters: {
             query?: never;
@@ -9939,6 +10042,362 @@ export interface operations {
                             last4: string;
                             failing: boolean;
                         }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get__v1_admin_domains: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        platform: {
+                            hostname: string;
+                            url: string;
+                            isPrimary: boolean;
+                        } | null;
+                        primaryUrl: string;
+                        target: {
+                            cname: string | null;
+                            ips: string[];
+                        };
+                        canConnect: boolean;
+                        domains: {
+                            id: string;
+                            hostname: string;
+                            url: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "ACTIVE";
+                            isPrimary: boolean;
+                            verifiedAt: string | null;
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            records: {
+                                /** @enum {string} */
+                                purpose: "point" | "verify";
+                                /** @enum {string} */
+                                type: "CNAME" | "A" | "TXT";
+                                name: string;
+                                host: string;
+                                value: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post__v1_admin_domains: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hostname: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        hostname: string;
+                        url: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "ACTIVE";
+                        isPrimary: boolean;
+                        verifiedAt: string | null;
+                        lastCheckedAt: string | null;
+                        lastError: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        records: {
+                            /** @enum {string} */
+                            purpose: "point" | "verify";
+                            /** @enum {string} */
+                            type: "CNAME" | "A" | "TXT";
+                            name: string;
+                            host: string;
+                            value: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post__v1_admin_domains_id_check: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        hostname: string;
+                        url: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "ACTIVE";
+                        isPrimary: boolean;
+                        verifiedAt: string | null;
+                        lastCheckedAt: string | null;
+                        lastError: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        records: {
+                            /** @enum {string} */
+                            purpose: "point" | "verify";
+                            /** @enum {string} */
+                            type: "CNAME" | "A" | "TXT";
+                            name: string;
+                            host: string;
+                            value: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    put__v1_admin_domains_primary: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    domainId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        platform: {
+                            hostname: string;
+                            url: string;
+                            isPrimary: boolean;
+                        } | null;
+                        primaryUrl: string;
+                        target: {
+                            cname: string | null;
+                            ips: string[];
+                        };
+                        canConnect: boolean;
+                        domains: {
+                            id: string;
+                            hostname: string;
+                            url: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "ACTIVE";
+                            isPrimary: boolean;
+                            verifiedAt: string | null;
+                            lastCheckedAt: string | null;
+                            lastError: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            records: {
+                                /** @enum {string} */
+                                purpose: "point" | "verify";
+                                /** @enum {string} */
+                                type: "CNAME" | "A" | "TXT";
+                                name: string;
+                                host: string;
+                                value: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delete__v1_admin_domains_id: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get__v1_store_domains: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        primaryUrl: string;
+                        hosts: string[];
+                    };
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    get__v1_store_domains_tls_check: {
+        parameters: {
+            query: {
+                domain: string;
+            };
+            header?: {
+                "x-market"?: string;
+                "x-locale"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
                     };
                 };
             };

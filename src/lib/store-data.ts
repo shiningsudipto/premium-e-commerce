@@ -48,3 +48,21 @@ export async function getTheme() {
 
 export type StoreConfig = Awaited<ReturnType<typeof getStoreConfig>>;
 export type Theme = NonNullable<Awaited<ReturnType<typeof getTheme>>>;
+
+// The store's active domains and primary canonical URL
+export async function getStoreDomains() {
+  "use cache";
+  cacheTag("domains", "config");
+  cacheLife("hours");
+  try {
+    return await unwrap(serverApi({ market: defaultMarket() }).GET("/v1/store/domains"));
+  } catch {
+    return { primaryUrl: env.SITE_URL, hosts: [] };
+  }
+}
+
+export async function primaryStoreUrl(): Promise<string> {
+  const domains = await getStoreDomains();
+  return domains.primaryUrl || env.SITE_URL;
+}
+

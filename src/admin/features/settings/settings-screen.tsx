@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { InfoIcon, LockIcon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react";
+import { GlobeIcon, InfoIcon, LockIcon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,15 @@ export function SettingsScreen() {
                 </button>
               ))}
         </nav>
+        <div className="pt-2 border-t text-xs">
+          <Link
+            href="/admin/domains"
+            className="flex items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <GlobeIcon className="h-4 w-4 text-primary" />
+            <span>Store Domains &rarr;</span>
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-4">

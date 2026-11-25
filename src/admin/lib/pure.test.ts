@@ -45,6 +45,7 @@ describe("permission gating", () => {
       "/admin/redirects",
       "/admin/notifications",
       "/admin/settings",
+      "/admin/domains",
       "/admin/shipping",
       "/admin/tax",
       "/admin/payments",

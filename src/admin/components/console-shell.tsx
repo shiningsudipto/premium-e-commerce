@@ -12,6 +12,7 @@ import {
   FileSpreadsheetIcon,
   FlagIcon,
   FolderTreeIcon,
+  GlobeIcon,
   HandshakeIcon,
   ImagesIcon,
   KeyRoundIcon,
@@ -138,6 +139,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
     heading: "Configuration",
     items: [
       { href: "/admin/settings", label: "Settings", icon: SlidersHorizontalIcon, permission: "settings.read" },
+      { href: "/admin/domains", label: "Domains", icon: GlobeIcon, permission: "settings.read" },
       { href: "/admin/shipping", label: "Shipping", icon: TruckIcon, permission: "settings.read" },
       { href: "/admin/tax", label: "Tax", icon: PercentIcon, permission: "settings.read" },
       { href: "/admin/payments", label: "Payments", icon: CreditCardIcon, permission: "settings.read" },
