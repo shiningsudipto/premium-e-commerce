@@ -23,9 +23,14 @@ import { refreshOnce } from "./src/lib/session/refresh";
 
 const GEO_HEADERS = ["x-vercel-ip-country", "cf-ipcountry", "cloudfront-viewer-country"];
 
+export function isPlatformPath(pathname: string): boolean {
+  return /^\/(signup|pricing|create-store|platform)($|\/)/.test(pathname);
+}
+
 // `event` is optional so the proxy can be called directly in tests
 export async function proxy(request: NextRequest, event?: NextFetchEvent) {
   if (isAdminPath(request.nextUrl.pathname)) return adminProxy(request);
+  if (isPlatformPath(request.nextUrl.pathname)) return NextResponse.next();
 
   // When a primary custom domain is active, redirect traffic from the platform subdomain or secondary addresses
   const currentHost = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))

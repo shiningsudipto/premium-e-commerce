@@ -92,4 +92,11 @@ describe("proxy.ts (spec §3.3)", () => {
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("https://custombrand.com/en-bd/products");
   });
+
+  it("passes platform signup and pricing paths directly without market redirects", async () => {
+    const signupRes = await proxy(new NextRequest("http://shop.test/signup"));
+    expect(signupRes.headers.get("location")).toBeNull();
+    const pricingRes = await proxy(new NextRequest("http://shop.test/pricing"));
+    expect(pricingRes.headers.get("location")).toBeNull();
+  });
 });

@@ -8,6 +8,7 @@ const schema = z.object({
   SITE_URL: z.url(),
   REVALIDATE_SECRET: z.string().min(32, "REVALIDATE_SECRET must be at least 32 characters"),
   DEFAULT_MARKET: z.string().regex(MARKET_SEGMENT, "DEFAULT_MARKET looks like en-bd: {locale}-{market handle}"),
+  PLATFORM_DOMAIN: z.string().optional(),
   CHANNEL: z.string().min(1).default("web"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });

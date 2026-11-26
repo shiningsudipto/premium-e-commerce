@@ -1,0 +1,54 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { StoreIcon } from "lucide-react";
+
+export const metadata = {
+  title: "Pricing Plans · Turnkey E-Commerce SaaS",
+  description: "Simple, transparent pricing for brands. Every plan includes a 14-day free trial with automated hosting.",
+};
+
+export default function PricingLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {/* Header */}
+      <header className="border-b bg-card/60 backdrop-blur sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight">
+            <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-sm">
+              <StoreIcon className="h-5 w-5" />
+            </div>
+            <span>ShopKit<span className="text-primary font-normal text-xs ml-1 bg-primary/10 px-1.5 py-0.5 rounded">SaaS</span></span>
+          </Link>
+
+          <div className="flex items-center gap-4 text-xs">
+            <Link href="/pricing" className="text-foreground font-semibold">
+              Pricing Plans
+            </Link>
+            <Link
+              href="/signup"
+              className="bg-primary text-primary-foreground px-3 py-1.5 rounded-md font-medium hover:bg-primary/90 transition-colors"
+            >
+              Start Free Trial
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 py-12">
+        {children}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t py-8 text-center text-xs text-muted-foreground bg-muted/20">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p>© {new Date().getFullYear()} ShopKit Platform. All rights reserved.</p>
+          <div className="flex gap-4">
+            <Link href="/pricing" className="hover:underline">Pricing</Link>
+            <Link href="/signup" className="hover:underline">Create Store</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
