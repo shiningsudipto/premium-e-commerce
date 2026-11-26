@@ -46,9 +46,14 @@ export async function SiteHeader({ market, config }: { market: MarketRef; config
   const [adminMenu, t] = await Promise.all([getMenu(market, "main"), getTranslations("header")]);
   // "Products" (the whole catalog) always leads the menu; skipped if the admin menu already has it
   const productsHref = href(market, "/products");
-  const menu = adminMenu.some((link) => link.href === productsHref)
+  const baseMenu = adminMenu.some((link) => link.href === productsHref)
     ? adminMenu
     : [{ label: t("products"), href: productsHref, children: [] }, ...adminMenu];
+  // "Pricing" link in storefront navbar
+  const pricingHref = href(market, "/pricing");
+  const menu = baseMenu.some((link) => link.href === pricingHref)
+    ? baseMenu
+    : [...baseMenu, { label: t("pricing"), href: pricingHref, children: [] }];
   const footerLinks = siteContent(market.locale).drawerLinks.map((l) => ({
     label: l.label,
     href: href(market, l.path),

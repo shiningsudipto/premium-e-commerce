@@ -17,6 +17,7 @@
     "mobileNav": "মোবাইল",
     "bag": "ব্যাগ, {count, plural, =0 {খালি} other {#টি পণ্য}}",
     "products": "পণ্য",
+    "pricing": "মূল্যতালিকা",
     "submenu": "{label}: আরও লিংক দেখুন"
   },
   "footer": {

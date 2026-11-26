@@ -24,7 +24,7 @@ import { refreshOnce } from "./src/lib/session/refresh";
 const GEO_HEADERS = ["x-vercel-ip-country", "cf-ipcountry", "cloudfront-viewer-country"];
 
 export function isPlatformPath(pathname: string): boolean {
-  return /^\/(signup|pricing|create-store|platform)($|\/)/.test(pathname);
+  return /^\/(signup|create-store|platform)($|\/)/.test(pathname);
 }
 
 // `event` is optional so the proxy can be called directly in tests

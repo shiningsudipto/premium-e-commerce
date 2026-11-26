@@ -8,6 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "cn";
 
+const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "shopkit.app";
+
 export function PricingView() {
   const [isAnnual, setIsAnnual] = useState(false);
   const [currency, setCurrency] = useState<"bdt" | "usd">("bdt");
@@ -24,7 +26,7 @@ export function PricingView() {
       features: [
         "1 Market & 1 Channel",
         "Up to 100 Products & Variants",
-        "Free Subdomain (*.shopkit.app)",
+        `Free Subdomain (*.${PLATFORM_DOMAIN})`,
         "bKash, Nagad & Cards Support",
         "Automated Order Notifications",
         "Standard SSL Certificate",
@@ -219,7 +221,7 @@ export function PricingView() {
                 <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-foreground">Free Platform Subdomain (*.shopkit.app)</td>
+                <td className="p-3 font-medium text-foreground">Free Platform Subdomain (*.{PLATFORM_DOMAIN})</td>
                 <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
                 <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
                 <td className="p-3 text-center text-emerald-600 font-bold">✓</td>

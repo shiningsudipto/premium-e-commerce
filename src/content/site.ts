@@ -40,6 +40,7 @@ export const footerColumns = [
     links: [
       { label: "Our craft", path: "/pages/our-craft" },
       { label: "Journal", path: "/pages/journal" },
+      { label: "Pricing", path: "/pricing" },
       { label: "Affiliate programme", path: "/affiliate-program" },
       { label: "Careers", path: "/pages/careers" },
     ],
