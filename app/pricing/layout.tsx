@@ -1,11 +1,17 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { StoreIcon } from "lucide-react";
 
 export const metadata = {
   title: "Pricing Plans · Turnkey E-Commerce SaaS",
   description: "Simple, transparent pricing for brands. Every plan includes a 14-day free trial with automated hosting.",
 };
+
+async function CurrentYear() {
+  await connection();
+  return <>{new Date().getFullYear()}</>;
+}
 
 export default function PricingLayout({ children }: { children: ReactNode }) {
   return (
@@ -42,7 +48,13 @@ export default function PricingLayout({ children }: { children: ReactNode }) {
       {/* Footer */}
       <footer className="border-t py-8 text-center text-xs text-muted-foreground bg-muted/20">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} ShopKit Platform. All rights reserved.</p>
+          <p>
+            ©{" "}
+            <Suspense fallback={<span>2026</span>}>
+              <CurrentYear />
+            </Suspense>{" "}
+            ShopKit Platform. All rights reserved.
+          </p>
           <div className="flex gap-4">
             <Link href="/pricing" className="hover:underline">Pricing</Link>
             <Link href="/signup" className="hover:underline">Create Store</Link>
