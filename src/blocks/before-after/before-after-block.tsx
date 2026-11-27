@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, Check, Copy, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BeforeAfterSlider, type BeforeAfterSliderProps } from "./before-after-slider";
 
@@ -117,20 +117,14 @@ export function BeforeAfterBlock({
                 type="button"
                 onClick={handleCopy}
                 className={cn(
-                  "inline-flex items-center gap-2 px-6 py-3 rounded-full font-medium text-sm transition-all duration-200",
+                  "inline-flex items-center justify-center px-6 py-3 rounded-full font-medium text-sm transition-all duration-200",
                   "border border-border/80 bg-background hover:bg-card/80 text-foreground active:scale-98 cursor-pointer shadow-2xs",
                 )}
               >
                 {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span className="text-emerald-700">Copied!</span>
-                  </>
+                  <span className="text-emerald-700 font-semibold">Copied!</span>
                 ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-muted-foreground" />
-                    <span>{secondaryCtaLabel}</span>
-                  </>
+                  <span>{secondaryCtaLabel}</span>
                 )}
               </button>
             </div>
