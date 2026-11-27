@@ -17,6 +17,7 @@ import { ExperimentExposure } from "./exposure";
 import { gridLayout, type GridLayout } from "./grid-layout";
 import { ScrollRail } from "./scroll-rail";
 import { Carousel, Countdown, Tabs } from "./interactive";
+import { BeforeAfterBlock } from "../before-after";
 import { videoSource } from "./video";
 import { currentAssignments, currentVisitor } from "./visitor";
 
@@ -494,6 +495,33 @@ const RENDERERS: Record<string, Renderer> = {
     if (!handle || ctx.depth > 2) return null;
     const blocks = (ctx.refs.sections[handle] ?? []).filter((b) => b.type !== "section_ref");
     return blocks.map((b, i) => <div key={b.id ?? i}>{renderBlock(b, { ...ctx, depth: ctx.depth + 1 })}</div>);
+  },
+
+  before_after: (p, ctx) => {
+    const beforeMedia = mediaOf(p.beforeImageMediaId, ctx, p.beforeAlt);
+    const afterMedia = mediaOf(p.afterImageMediaId, ctx, p.afterAlt);
+    return (
+      <BeforeAfterBlock
+        eyebrow={str(p.eyebrow)}
+        heading={str(p.heading)}
+        headingAccent={str(p.headingAccent)}
+        description={str(p.description)}
+        primaryCtaLabel={str(p.primaryCtaLabel)}
+        secondaryCtaLabel={str(p.secondaryCtaLabel)}
+        sliderProps={{
+          initialSplit: typeof p.initialSplit === "number" ? p.initialSplit : undefined,
+          "data-start":
+            typeof p.dataStart === "number" || typeof p.dataStart === "string" ? (p.dataStart as string) : undefined,
+          beforeLabel: str(p.beforeLabel),
+          afterLabel: str(p.afterLabel),
+          caption: str(p.caption),
+          beforeSrc: beforeMedia?.url ?? str(p.beforeImageUrl),
+          afterSrc: afterMedia?.url ?? str(p.afterImageUrl),
+          beforeAlt: beforeMedia?.alt ?? str(p.beforeAlt),
+          afterAlt: afterMedia?.alt ?? str(p.afterAlt),
+        }}
+      />
+    );
   },
 
   // Only staff with the dedicated `content.html.write` permission can save this block (the API
