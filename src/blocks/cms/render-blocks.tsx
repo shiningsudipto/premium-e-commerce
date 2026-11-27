@@ -18,6 +18,8 @@ import { gridLayout, type GridLayout } from "./grid-layout";
 import { ScrollRail } from "./scroll-rail";
 import { Carousel, Countdown, Tabs } from "./interactive";
 import { BeforeAfterBlock } from "../before-after";
+import { CustomerLogos } from "../customer-logos";
+import { VideoHero } from "../video-hero";
 import { videoSource } from "./video";
 import { currentAssignments, currentVisitor } from "./visitor";
 
@@ -520,6 +522,51 @@ const RENDERERS: Record<string, Renderer> = {
           beforeAlt: beforeMedia?.alt ?? str(p.beforeAlt),
           afterAlt: afterMedia?.alt ?? str(p.afterAlt),
         }}
+      />
+    );
+  },
+
+  customer_logos: (p, ctx) => {
+    const rawLogos = Array.isArray(p.logos) ? (p.logos as Array<Record<string, unknown>>) : [];
+    const logos = rawLogos.map((l, i) => {
+      const image = mediaOf(l.imageMediaId, ctx, l.name);
+      return {
+        id: str(l.id) ?? `logo-${i}`,
+        name: str(l.name) ?? `Partner ${i + 1}`,
+        imageUrl: image?.url ?? str(l.imageUrl),
+        href: link(l.href, ctx),
+      };
+    });
+    return (
+      <CustomerLogos
+        kicker={str(p.kicker)}
+        subline={str(p.subline)}
+        logos={logos.length > 0 ? logos : undefined}
+      />
+    );
+  },
+
+  video_hero: (p, ctx) => {
+    const posterMedia = mediaOf(p.posterMediaId, ctx);
+    const rawLinks = Array.isArray(p.navLinks) ? (p.navLinks as Array<Record<string, unknown>>) : [];
+    const navLinks = rawLinks.map((l) => ({
+      label: str(l.label) ?? "Link",
+      href: link(l.href, ctx) ?? "/",
+    }));
+    return (
+      <VideoHero
+        videoSrc={str(p.videoSrc) ?? str(p.videoUrl)}
+        posterSrc={posterMedia?.url ?? str(p.posterSrc) ?? str(p.posterImageUrl)}
+        heading={str(p.heading)}
+        subheading={str(p.subheading)}
+        primaryCtaLabel={str(p.primaryCtaLabel)}
+        primaryCtaHref={link(p.primaryCtaHref, ctx)}
+        secondaryCtaLabel={str(p.secondaryCtaLabel)}
+        secondaryCtaHref={link(p.secondaryCtaHref, ctx)}
+        align={p.align === "center" ? "center" : "left"}
+        brandName={str(p.brandName)}
+        navLinks={navLinks.length > 0 ? navLinks : undefined}
+        showNav={p.showNav !== false}
       />
     );
   },
