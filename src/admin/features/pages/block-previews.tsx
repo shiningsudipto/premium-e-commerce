@@ -39,6 +39,14 @@ export const BLOCK_PREVIEWS: Record<string, BlockPreview[]> = {
       src: "/block-previews/carousel-scroll-products.jpg",
     },
   ],
+  before_after: [
+    {
+      key: "comparison-slider",
+      label: "Comparison slider",
+      hint: "Side-by-side comparison slider stacking two layers with a draggable divider, corner badges, and full keyboard accessibility.",
+      src: "/block-previews/before-after.jpg",
+    },
+  ],
 };
 
 export const hasPreview = (type: string) => !!BLOCK_PREVIEWS[type]?.length;

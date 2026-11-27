@@ -86,6 +86,13 @@ describe("BeforeAfterBlock showcase", () => {
     expect(screen.getByText("0 deps")).toBeDefined();
     expect(screen.getByText("A11y")).toBeDefined();
     expect(screen.getByText("Drag to compare")).toBeDefined();
-    expect(screen.getByText("Copy the prompt")).toBeDefined();
+    expect(screen.getByText("Buy Now")).toBeDefined();
+  });
+
+  it("supports custom secondary action label and link", () => {
+    render(<BeforeAfterBlock secondaryCtaLabel="Copy the prompt" secondaryCtaHref="/products" />);
+    const link = screen.getByRole("link", { name: "Copy the prompt" });
+    expect(link).toBeDefined();
+    expect(link.getAttribute("href")).toBe("/products");
   });
 });

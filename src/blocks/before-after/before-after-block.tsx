@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowLeftRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BeforeAfterSlider, type BeforeAfterSliderProps } from "./before-after-slider";
@@ -11,7 +12,9 @@ export interface BeforeAfterBlockProps {
   headingAccent?: string;
   description?: string;
   primaryCtaLabel?: string;
+  primaryCtaHref?: string;
   secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
   promptToCopy?: string;
   sliderProps?: Partial<BeforeAfterSliderProps>;
   className?: string;
@@ -33,7 +36,9 @@ export function BeforeAfterBlock({
   headingAccent = "difference.",
   description = "A draggable before / after slider that puts two states of the same frame side by side. Drag the handle, and the second image wipes into view. One prompt, one component.",
   primaryCtaLabel = "Drag to compare",
-  secondaryCtaLabel = "Copy the prompt",
+  primaryCtaHref,
+  secondaryCtaLabel = "Buy Now",
+  secondaryCtaHref,
   promptToCopy = DEFAULT_PROMPT,
   sliderProps,
   className,
@@ -113,20 +118,32 @@ export function BeforeAfterBlock({
                 <ArrowLeftRight className="w-4 h-4 opacity-80" />
               </button>
 
-              <button
-                type="button"
-                onClick={handleCopy}
-                className={cn(
-                  "inline-flex items-center justify-center px-6 py-3 rounded-full font-medium text-sm transition-all duration-200",
-                  "border border-border/80 bg-background hover:bg-card/80 text-foreground active:scale-98 cursor-pointer shadow-2xs",
-                )}
-              >
-                {copied ? (
-                  <span className="text-emerald-700 font-semibold">Copied!</span>
-                ) : (
-                  <span>{secondaryCtaLabel}</span>
-                )}
-              </button>
+              {secondaryCtaHref ? (
+                <Link
+                  href={secondaryCtaHref}
+                  className={cn(
+                    "inline-flex items-center justify-center px-6 py-3 rounded-full font-medium text-sm transition-all duration-200",
+                    "border border-border/80 bg-background hover:bg-card/80 text-foreground active:scale-98 cursor-pointer shadow-2xs",
+                  )}
+                >
+                  {secondaryCtaLabel}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className={cn(
+                    "inline-flex items-center justify-center px-6 py-3 rounded-full font-medium text-sm transition-all duration-200",
+                    "border border-border/80 bg-background hover:bg-card/80 text-foreground active:scale-98 cursor-pointer shadow-2xs",
+                  )}
+                >
+                  {copied ? (
+                    <span className="text-emerald-700 font-semibold">Copied!</span>
+                  ) : (
+                    <span>{secondaryCtaLabel}</span>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Spec row */}
