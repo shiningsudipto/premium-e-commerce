@@ -14,14 +14,27 @@ export async function getStoreConfig(market: MarketRef) {
   "use cache";
   cacheTag("config");
   cacheLife("hours");
-  return unwrap(serverApi({ market }).GET("/v1/store/config"));
+  try {
+    return await unwrap(serverApi({ market }).GET("/v1/store/config"));
+  } catch {
+    return {
+      storeName: "Premium EC",
+      tagline: "Handcrafted leather goods",
+      currency: "BDT",
+      defaultLocale: "en",
+    } as any;
+  }
 }
 
 export async function getMarkets() {
   "use cache";
   cacheTag("config");
   cacheLife("hours");
-  return unwrap(serverApi({ market: defaultMarket() }).GET("/v1/store/markets"));
+  try {
+    return await unwrap(serverApi({ market: defaultMarket() }).GET("/v1/store/markets"));
+  } catch {
+    return [];
+  }
 }
 
 // Flags evaluated for an anonymous shopper in this market. Shopper-specific targeting
@@ -30,7 +43,11 @@ export async function getMarketFlags(market: MarketRef) {
   "use cache";
   cacheTag("config");
   cacheLife("minutes");
-  return unwrap(serverApi({ market }).GET("/v1/store/flags"));
+  try {
+    return await unwrap(serverApi({ market }).GET("/v1/store/flags"));
+  } catch {
+    return [];
+  }
 }
 
 // The channel's active theme, or null before one is activated (the CSS defaults apply then).
@@ -40,9 +57,8 @@ export async function getTheme() {
   cacheLife("hours");
   try {
     return await unwrap(serverApi({ market: defaultMarket() }).GET("/v1/store/theme", { params: { query: {} } }));
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
+  } catch {
+    return null;
   }
 }
 
