@@ -285,6 +285,13 @@ function UserMenu() {
 
 export function ConsoleShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const isPageEditor = pathname?.startsWith("/admin/pages/") && pathname !== "/admin/pages";
+
+  if (isPageEditor) {
+    return <div className="h-dvh w-screen overflow-hidden bg-background">{children}</div>;
+  }
+
   return (
     <div className="flex min-h-dvh">
       <a

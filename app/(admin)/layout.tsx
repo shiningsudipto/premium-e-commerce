@@ -22,8 +22,8 @@ async function RequestTime({ children }: { children: ReactNode }) {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} h-full`}>
-      <body className="min-h-full">
+    <html lang="en" className={`${sans.variable} ${mono.variable} h-full`} suppressHydrationWarning>
+      <body className="min-h-full" suppressHydrationWarning>
         <Suspense>
           <RequestTime>{children}</RequestTime>
         </Suspense>

@@ -84,6 +84,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[market]">)
       lang={ref.locale}
       data-market={ref.market}
       className={`${fraunces.variable} ${figtree.variable} ${notoBengali.variable}`}
+      suppressHydrationWarning
     >
       <head>
         {fonts && (
@@ -108,7 +109,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[market]">)
         )}
         <TrackingHead tracking={config.tracking} />
       </head>
-      <body className="pt flex min-h-dvh flex-col">
+      <body className="pt flex min-h-dvh flex-col" suppressHydrationWarning>
         <TrackingBodyStart tracking={config.tracking} />
         <a className="skip-link" href="#main">
           {t("skipToContent")}
