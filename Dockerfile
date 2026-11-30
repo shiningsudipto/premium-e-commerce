@@ -1,19 +1,18 @@
 # Multi-stage Dockerfile for Next.js storefront in standalone mode
 FROM node:22-alpine AS base
+RUN apk add --no-cache libc6-compat
 WORKDIR /app
-ENV NODE_ENV=production
 
 FROM base AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm install --legacy-peer-deps
 
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-# Dummy values for build-time validation
 ENV API_URL=http://localhost:4000
 ENV SITE_URL=http://localhost:3000
 ENV REVALIDATE_SECRET=01234567890123456789012345678901
@@ -23,6 +22,7 @@ RUN npm run build
 
 FROM base AS runner
 WORKDIR /app
+ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 ENV NEXT_TELEMETRY_DISABLED=1
