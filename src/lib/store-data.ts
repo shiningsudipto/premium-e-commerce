@@ -19,10 +19,28 @@ export async function getStoreConfig(market: MarketRef) {
   } catch {
     return {
       storeName: "Premium EC",
-      tagline: "Handcrafted leather goods",
-      currency: "BDT",
-      defaultLocale: "en",
-    } as any;
+      supportEmail: "support@premiumecom.shop",
+      guestCheckout: true,
+      productActivity: false,
+      tracking: {
+        ga4: "",
+        gtm: "",
+        clarity: "",
+        metaPixel: "",
+        googleVerification: "",
+        bingVerification: "",
+        customHead: "",
+        customBody: "",
+      },
+      market: {
+        handle: "bd",
+        currency: "BDT",
+        locales: ["en", "bn"],
+        defaultLocale: "en",
+        taxInclusive: true,
+      },
+      locale: "en",
+    };
   }
 }
 

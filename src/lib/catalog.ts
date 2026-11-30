@@ -74,9 +74,8 @@ export async function getMenu(market: MarketRef, handle: string): Promise<MenuLi
   try {
     const menu = await unwrap(serverApi({ market }).GET("/v1/store/menus/{handle}", { params: { path: { handle } } }));
     return toMenuLinks(menu.items, market);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return [];
-    throw err;
+  } catch {
+    return [];
   }
 }
 
@@ -91,15 +90,18 @@ export async function listProducts(market: MarketRef, query: ListingApiQuery): P
   "use cache";
   cacheTag("products");
   cacheLife("minutes");
-  return unwrap(serverApi({ market }).GET("/v1/store/products", { params: { query } }));
+  try {
+    return await unwrap(serverApi({ market }).GET("/v1/store/products", { params: { query } }));
+  } catch {
+    return { items: [], total: 0, facets: {} as any, page: 1, pageSize: 24, hasNext: false, hasPrev: false } as any;
+  }
 }
 
 const notFoundAsNull = async <T>(load: () => Promise<T>): Promise<T | null> => {
   try {
     return await load();
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
+  } catch {
+    return null;
   }
 };
 
@@ -116,7 +118,11 @@ export async function getCategoryTree(market: MarketRef): Promise<CategoryNode[]
   "use cache";
   cacheTag("categories");
   cacheLife("hours");
-  return unwrap(serverApi({ market }).GET("/v1/store/categories"));
+  try {
+    return await unwrap(serverApi({ market }).GET("/v1/store/categories"));
+  } catch {
+    return [];
+  }
 }
 
 export async function getCollection(market: MarketRef, handle: string): Promise<Collection | null> {
