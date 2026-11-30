@@ -28,8 +28,12 @@ export async function getProducts(market: MarketRef, sort: ProductSort, pageSize
   "use cache";
   cacheTag("products");
   cacheLife("hours");
-  const page = await unwrap(serverApi({ market }).GET("/v1/store/products", { params: { query: { sort, pageSize } } }));
-  return page.items;
+  try {
+    const page = await unwrap(serverApi({ market }).GET("/v1/store/products", { params: { query: { sort, pageSize } } }));
+    return page.items;
+  } catch {
+    return [];
+  }
 }
 
 export async function getProduct(market: MarketRef, handle: string): Promise<ProductDetail | null> {
@@ -38,9 +42,8 @@ export async function getProduct(market: MarketRef, handle: string): Promise<Pro
   cacheLife("hours");
   try {
     return await unwrap(serverApi({ market }).GET("/v1/store/products/{handle}", { params: { path: { handle } } }));
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
+  } catch {
+    return null;
   }
 }
 

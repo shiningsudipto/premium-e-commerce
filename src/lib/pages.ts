@@ -35,9 +35,8 @@ async function fetchPage(market: MarketRef, handle: string, preview?: string): P
         Object.entries(page.sections).map(([key, blocks]) => [key, visibleBlocks(blocks, rules)]),
       ),
     };
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null;
-    throw err;
+  } catch {
+    return null;
   }
 }
 

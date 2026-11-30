@@ -10,7 +10,11 @@ import { getMarketFlags } from "./store-data";
 export const getFlags = cache(async (): Promise<Record<string, boolean>> => {
   const ctx = await requestContext();
   if (!ctx.token) return getMarketFlags(ctx.market);
-  return unwrap(serverApi(ctx).GET("/v1/store/flags"));
+  try {
+    return await unwrap(serverApi(ctx).GET("/v1/store/flags"));
+  } catch {
+    return {};
+  }
 });
 
 export async function isEnabled(key: string): Promise<boolean> {
