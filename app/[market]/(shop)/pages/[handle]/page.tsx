@@ -3,10 +3,12 @@ import { cookies, draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { visibleBlocks } from "@/src/blocks/cms/blocks";
 import { RenderBlocks } from "@/src/blocks/cms/render-blocks";
 import { Breadcrumbs } from "@/src/components/storefront/breadcrumbs";
 import { currentMarket } from "@/src/lib/current-market";
 import { href } from "@/src/lib/links";
+import { getLivePreviewDraft } from "@/src/lib/live-preview-drafts";
 import { getPage, getPagePreview, pageSeo, type CmsPage } from "@/src/lib/pages";
 import { PREVIEW_COOKIE } from "@/src/lib/preview";
 
@@ -42,7 +44,21 @@ async function PageBody({ params }: Pick<Props, "params">) {
   if (draft.isEnabled) {
     const token = (await cookies()).get(PREVIEW_COOKIE)?.value;
     const page = token ? await getPagePreview(market, handle, token) : null;
-    if (page) return <PageContent page={page} />;
+    if (page && token) {
+      const unsaved = getLivePreviewDraft(token);
+      if (unsaved) {
+        return (
+          <PageContent
+            page={{
+              ...page,
+              title: unsaved.title || page.title,
+              blocks: visibleBlocks(unsaved.blocks, { market: market.market, now: new Date() }),
+            }}
+          />
+        );
+      }
+      return <PageContent page={page} />;
+    }
   }
   const page = await getPage(market, handle);
   if (!page) notFound();

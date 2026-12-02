@@ -32,6 +32,14 @@ export async function getStoreConfig(market: MarketRef) {
         customHead: "",
         customBody: "",
       },
+      footer: {
+        logoUrl: "",
+        brandBlurb: "",
+        brandTagline: "",
+        address: "",
+        paymentMarks: [],
+        socials: [],
+      },
       market: {
         handle: "bd",
         currency: "BDT",

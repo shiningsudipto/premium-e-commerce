@@ -28636,6 +28636,19 @@ export interface operations {
                             customHead: string;
                             customBody: string;
                         };
+                        footer: {
+                            logoUrl: string;
+                            brandBlurb: string;
+                            brandTagline: string;
+                            address: string;
+                            paymentMarks: string[];
+                            socials: {
+                                label: string;
+                                /** @enum {string} */
+                                icon: "camera" | "chat" | "play" | "globe";
+                                url: string;
+                            }[];
+                        };
                         market: {
                             handle: string;
                             currency: string;

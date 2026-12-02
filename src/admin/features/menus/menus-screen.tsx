@@ -72,6 +72,55 @@ const TYPE_LABELS: Record<MenuItemType, string> = {
 
 const HANDLE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+const DEFAULT_FOOTER_ITEMS: MenuItem[] = [
+  {
+    label: "Shop",
+    type: "url",
+    url: "/products",
+    children: [
+      { label: "Bags", type: "category", ref: "bags" },
+      { label: "Wallets", type: "category", ref: "wallets" },
+      { label: "Belts", type: "category", ref: "belts" },
+      { label: "Travel", type: "category", ref: "travel-bags" },
+      { label: "Gift cards", type: "page", ref: "gift-cards" },
+    ],
+  },
+  {
+    label: "Help",
+    type: "url",
+    url: "/pages/contact",
+    children: [
+      { label: "Shipping", type: "page", ref: "shipping" },
+      { label: "Returns", type: "page", ref: "returns" },
+      { label: "Warranty", type: "page", ref: "warranty" },
+      { label: "Leather care", type: "page", ref: "leather-care" },
+      { label: "Contact us", type: "page", ref: "contact" },
+    ],
+  },
+  {
+    label: "Company",
+    type: "url",
+    url: "/pages/our-craft",
+    children: [
+      { label: "Our craft", type: "page", ref: "our-craft" },
+      { label: "Journal", type: "page", ref: "journal" },
+      { label: "Pricing", type: "url", url: "/pricing" },
+      { label: "Affiliate programme", type: "url", url: "/affiliate-program" },
+      { label: "Careers", type: "page", ref: "careers" },
+    ],
+  },
+  {
+    label: "Legal",
+    type: "url",
+    url: "/pages/terms-of-service",
+    children: [
+      { label: "Terms of service", type: "page", ref: "terms-of-service" },
+      { label: "Privacy policy", type: "page", ref: "privacy-policy" },
+      { label: "Refund policy", type: "page", ref: "refund-policy" },
+    ],
+  },
+];
+
 // Navigation menus (spec §9.3): the storefront reads a menu by handle (e.g. main, footer).
 // Linked items store the category, collection, page or product *handle* in `ref`, as the seed
 // data and storefront do; links store a `url`.
@@ -91,13 +140,27 @@ export function MenusScreen() {
         title="Menus"
         description="Header, footer and mobile navigation. Drag items to reorder them, indent to nest. The storefront picks up a saved menu within seconds."
         actions={
-          <NewMenuDialog
-            existing={all.map((m) => m.handle)}
-            onCreate={(draft) => {
-              setCreated(draft);
-              setSelected(draft.handle);
-            }}
-          />
+          <div className="flex items-center gap-2">
+            {!all.some((m) => m.handle === "footer") && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setCreated({ handle: "footer", name: "Footer", items: DEFAULT_FOOTER_ITEMS });
+                  setSelected("footer");
+                }}
+              >
+                <PlusIcon /> Set up Footer menu
+              </Button>
+            )}
+            <NewMenuDialog
+              existing={all.map((m) => m.handle)}
+              onCreate={(draft) => {
+                setCreated(draft);
+                setSelected(draft.handle);
+              }}
+            />
+          </div>
         }
       />
       {menus.error ? (

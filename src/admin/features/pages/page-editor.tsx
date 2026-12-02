@@ -178,6 +178,21 @@ const BLOCK_CATALOG_META: Record<
     category: "Content & Structure",
     description: "Flexible multi-column container for side-by-side content blocks",
   },
+  section: {
+    icon: LayoutGridIcon,
+    category: "Content & Structure",
+    description: "Full-width section wrapper with background, padding, and width controls",
+  },
+  column: {
+    icon: Columns3Icon,
+    category: "Content & Structure",
+    description: "Vertical column container to stack images, text, and buttons inside Columns",
+  },
+  button: {
+    icon: ExternalLinkIcon,
+    category: "Content & Structure",
+    description: "Standalone button or link with alignment and style options",
+  },
   rich_text: {
     icon: TypeIcon,
     category: "Content & Structure",
@@ -298,6 +313,34 @@ function PageEditor({
   const [previewToken, setPreviewToken] = useState<{ handle: string; token: string } | null>(null);
   const [previewKey, setPreviewKey] = useState(() => Date.now());
   const [frameLoading, setFrameLoading] = useState(true);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const syncSelectionToPreview = useCallback((blockId: string | null) => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: "cms:select-block", blockId },
+        window.location.origin,
+      );
+    } catch {
+      // ignore cross-origin or detached iframe errors
+    }
+  }, []);
+
+  useEffect(() => {
+    syncSelectionToPreview(selectedId);
+  }, [selectedId, syncSelectionToPreview]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      const data = event.data as { type?: string } | null;
+      if (data?.type === "cms:preview-ready") {
+        syncSelectionToPreview(selectedId);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [selectedId, syncSelectionToPreview]);
 
   // Search & block library
   const [blockSearch, setBlockSearch] = useState("");
@@ -415,6 +458,9 @@ function PageEditor({
         currentVersionRef.current = res.version;
         setInitial(snapshot(title, handle, seo, sentBlocks));
         setApiErrors(NO_ERRORS);
+        if (previewToken?.token) {
+          void fetch(`/api/preview-draft?token=${encodeURIComponent(previewToken.token)}`, { method: "DELETE" });
+        }
         // Refresh live preview with a fresh timestamp
         setPreviewKey(Date.now());
         setFrameLoading(true);
@@ -444,8 +490,32 @@ function PageEditor({
     [defs, handle, page.id, page.kind, savePage, seo, title],
   );
 
-  // Debounce ref for live text and property typing
+  // Debounce ref for instant live preview without saving to DB
   const debouncedSaveRef = useRef<NodeJS.Timeout | null>(null);
+
+  const syncLivePreview = useCallback(
+    async (nextBlocks: Block[], nextTitle: string = title) => {
+      if (!previewToken?.token) return;
+      try {
+        await fetch("/api/preview-draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: previewToken.token,
+            title: nextTitle,
+            blocks: toApiBlocks(nextBlocks, defs),
+          }),
+        });
+        iframeRef.current?.contentWindow?.postMessage(
+          { type: "cms:refresh-preview" },
+          window.location.origin,
+        );
+      } catch {
+        // ignore transient preview sync errors
+      }
+    },
+    [defs, previewToken?.token, title],
+  );
 
   async function saveDraft(extra: { publishAt?: string | null } = {}, quiet = false): Promise<boolean> {
     setShowErrors(true);
@@ -521,7 +591,7 @@ function PageEditor({
       setBlocks(next);
       const loc = findBlock(next, id);
       if (loc) setAnnouncement(`${labelOf(loc.block)} moved to position ${loc.index + 1} of ${loc.siblings}`);
-      void saveDraftQuietly(next);
+      void syncLivePreview(next);
     },
     moveTo: (id: string, parentId: string | null, index: number) => {
       const moving = findBlock(blocks, id);
@@ -544,15 +614,15 @@ function PageEditor({
           }`,
         );
       }
-      void saveDraftQuietly(next);
+      void syncLivePreview(next);
     },
     duplicate: (id: string) => {
       const { tree, id: copy } = duplicateBlock(blocks, id);
       setBlocks(tree);
       if (copy) {
         setSelectedId(copy);
-        void saveDraftQuietly(tree);
-        toast.success("Block duplicated & saved to preview");
+        void syncLivePreview(tree);
+        toast.success("Block duplicated in preview");
       }
     },
     remove: (id: string) => {
@@ -565,13 +635,13 @@ function PageEditor({
         setActiveTab("layers");
       }
       clearBlockErrors(id);
-      void saveDraftQuietly(next);
+      void syncLivePreview(next);
       toast(`${label} removed`, {
         action: {
           label: "Undo",
           onClick: () => {
             setBlocks(before);
-            void saveDraftQuietly(before);
+            void syncLivePreview(before);
           },
         },
       });
@@ -585,7 +655,19 @@ function PageEditor({
   function addBlock(def: BlockDef, targetParentId: string | null = libraryParentId) {
     const parentId = targetParentId ?? null;
     const block: Block = { id: newBlockId(), type: def.type, props: defaultProps(def) };
-    if (def.container) block.children = [];
+    if (def.container) {
+      if (def.type === "columns") {
+        const colDef = allowedDefs.find((d) => d.type === "column");
+        block.children = colDef
+          ? [
+              { id: newBlockId(), type: "column", props: defaultProps(colDef), children: [] },
+              { id: newBlockId(), type: "column", props: defaultProps(colDef), children: [] },
+            ]
+          : [];
+      } else {
+        block.children = [];
+      }
+    }
     const list = parentId ? (findBlock(blocks, parentId)?.block.children ?? []) : blocks;
     const next = insertBlock(blocks, parentId, list.length, block);
     setBlocks(next);
@@ -593,8 +675,8 @@ function PageEditor({
     setLibraryParentId(null);
     setLibraryDialogOpen(false);
     setAnnouncement(`${def.label} added`);
-    void saveDraftQuietly(next);
-    toast.success(`${def.label} added to page & preview updated`);
+    void syncLivePreview(next);
+    toast.success(`${def.label} added to preview`);
   }
 
   // Ready-made layouts / template sections
@@ -602,6 +684,10 @@ function PageEditor({
     const cols = allowedDefs.find((d) => d.type === "columns");
     const stack = allowedDefs.find((d) => d.type === "content_stack");
     const image = allowedDefs.find((d) => d.type === "image");
+    const secDef = allowedDefs.find((d) => d.type === "section");
+    const colDef = allowedDefs.find((d) => d.type === "column");
+    const headingDef = allowedDefs.find((d) => d.type === "heading_text");
+    const btnDef = allowedDefs.find((d) => d.type === "button");
     if (!cols || !stack || !image) return [];
     const section = (elements: unknown[], background = "none"): Block => ({
       id: newBlockId(),
@@ -619,10 +705,80 @@ function PageEditor({
       setBlocks(next);
       selectBlock(select.id!, true);
       setAnnouncement(message);
-      void saveDraftQuietly(next);
+      void syncLivePreview(next);
       toast.success(message);
     };
     return [
+      ...(secDef && colDef && headingDef && btnDef
+        ? [
+            {
+              key: "section-2-cols",
+              label: "2-Column Section",
+              hint: "Section with 2 columns ready for images, titles, text & buttons",
+              onPick: () => {
+                const makeCol = (heading: string, body: string): Block => ({
+                  id: newBlockId(),
+                  type: "column",
+                  props: defaultProps(colDef),
+                  children: [
+                    {
+                      id: newBlockId(),
+                      type: "heading_text",
+                      props: {
+                        ...defaultProps(headingDef),
+                        eyebrow: "Subtitle",
+                        heading,
+                        body,
+                        size: "medium",
+                      },
+                    },
+                    { id: newBlockId(), type: "button", props: defaultProps(btnDef) },
+                  ],
+                });
+                const secBlock: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: defaultProps(secDef),
+                  children: [columns([makeCol("Column 1 title", "Add body text, images, or buttons."), makeCol("Column 2 title", "Add body text, images, or buttons.")])],
+                };
+                add(secBlock, secBlock, "2-Column Section added");
+              },
+            },
+            {
+              key: "section-3-cols",
+              label: "3-Column Section",
+              hint: "Section with 3 columns ready for images, titles, text & buttons",
+              onPick: () => {
+                const makeCol = (heading: string): Block => ({
+                  id: newBlockId(),
+                  type: "column",
+                  props: defaultProps(colDef),
+                  children: [
+                    {
+                      id: newBlockId(),
+                      type: "heading_text",
+                      props: {
+                        ...defaultProps(headingDef),
+                        eyebrow: "Subtitle",
+                        heading,
+                        body: "Short description for this column.",
+                        size: "medium",
+                      },
+                    },
+                    { id: newBlockId(), type: "button", props: defaultProps(btnDef) },
+                  ],
+                });
+                const secBlock: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: defaultProps(secDef),
+                  children: [columns([makeCol("Column 1"), makeCol("Column 2"), makeCol("Column 3")])],
+                };
+                add(secBlock, secBlock, "3-Column Section added");
+              },
+            },
+          ]
+        : []),
       {
         key: "text-image",
         label: "Text + image",
@@ -820,8 +976,8 @@ function PageEditor({
               const next = moveBlock(blocks, draggingId, toLoc.parentId, targetIndex);
               setBlocks(next);
               setSelectedId(draggingId);
-              void saveDraftQuietly(next);
-              toast.success("Block moved & preview updated");
+              void syncLivePreview(next);
+              toast.success("Block moved in preview");
             }
             setDraggingId(null);
             setDragTarget(null);
@@ -854,7 +1010,12 @@ function PageEditor({
                 wasDraggingRef.current = false;
               }, 150);
             }}
-            className="cursor-grab active:cursor-grabbing p-1 -m-1 text-muted-foreground/50 hover:text-foreground shrink-0"
+            className={cn(
+              "cursor-grab active:cursor-grabbing p-1 -m-1 shrink-0",
+              isSelected
+                ? "text-accent-foreground/80 hover:text-accent-foreground"
+                : "text-muted-foreground/50 hover:text-foreground",
+            )}
             title="Drag to reorder block"
           >
             <GripVerticalIcon className="size-3.5" />
@@ -863,7 +1024,7 @@ function PageEditor({
           <div
             className={cn(
               "size-7 rounded-md flex items-center justify-center shrink-0",
-              isSelected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+              isSelected ? "bg-accent-foreground/15 text-accent-foreground" : "bg-muted text-muted-foreground",
             )}
           >
             <IconComp className="size-3.5" />
@@ -874,11 +1035,20 @@ function PageEditor({
               <span className="font-medium text-xs truncate">{def?.label ?? block.type}</span>
               {hasError && <span className="size-1.5 rounded-full bg-destructive shrink-0" />}
             </div>
-            {summary && <p className="text-[10px] text-muted-foreground truncate leading-normal">{summary}</p>}
+            {summary && (
+              <p
+                className={cn(
+                  "text-[10px] truncate leading-normal",
+                  isSelected ? "text-accent-foreground/80" : "text-muted-foreground",
+                )}
+              >
+                {summary}
+              </p>
+            )}
           </div>
 
           {/* Quick row actions */}
-          <div className="flex items-center gap-0.5 shrink-0 opacity-80 group-hover:opacity-100">
+          <div className="flex items-center gap-0.5 shrink-0 opacity-90 group-hover:opacity-100">
             <Button
               type="button"
               size="icon-xs"
@@ -889,7 +1059,12 @@ function PageEditor({
                 actions.moveBy(block.id!, -1);
               }}
               title="Move up"
-              className="size-6 text-muted-foreground hover:text-foreground"
+              className={cn(
+                "size-5.5",
+                isSelected
+                  ? "text-accent-foreground/85 hover:text-accent-foreground hover:bg-accent-foreground/15"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
               <ChevronUpIcon className="size-3" />
             </Button>
@@ -903,7 +1078,12 @@ function PageEditor({
                 actions.moveBy(block.id!, 1);
               }}
               title="Move down"
-              className="size-6 text-muted-foreground hover:text-foreground"
+              className={cn(
+                "size-5.5",
+                isSelected
+                  ? "text-accent-foreground/85 hover:text-accent-foreground hover:bg-accent-foreground/15"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
               <ChevronDownIcon className="size-3" />
             </Button>
@@ -917,7 +1097,12 @@ function PageEditor({
                 selectBlock(block.id!, true);
               }}
               title="Edit block settings"
-              className="size-6 text-muted-foreground hover:text-foreground hover:bg-primary/10 hover:text-primary"
+              className={cn(
+                "size-5.5",
+                isSelected
+                  ? "text-accent-foreground/85 hover:text-accent-foreground hover:bg-accent-foreground/15"
+                  : "text-muted-foreground hover:bg-primary/10 hover:text-primary",
+              )}
             >
               <SlidersHorizontalIcon className="size-3" />
             </Button>
@@ -931,7 +1116,12 @@ function PageEditor({
                 actions.duplicate(block.id!);
               }}
               title="Duplicate block"
-              className="size-6 text-muted-foreground hover:text-foreground"
+              className={cn(
+                "size-5.5",
+                isSelected
+                  ? "text-accent-foreground/85 hover:text-accent-foreground hover:bg-accent-foreground/15"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
               <CopyIcon className="size-3" />
             </Button>
@@ -945,17 +1135,36 @@ function PageEditor({
                 actions.remove(block.id!);
               }}
               title="Delete block"
-              className="size-6 text-destructive/70 hover:text-destructive"
+              className={cn(
+                "size-5.5",
+                isSelected
+                  ? "text-red-200 hover:text-white hover:bg-red-500/25"
+                  : "text-destructive/70 hover:text-destructive",
+              )}
             >
               <Trash2Icon className="size-3" />
             </Button>
           </div>
         </div>
 
-        {/* Nested container children (e.g. Columns) */}
-        {block.children && block.children.length > 0 && (
-          <div className="pl-4 ml-3 my-1 border-l-2 border-primary/20 space-y-1.5">
-            {block.children.map((child, childIdx) => renderLayerRow(child, childIdx, block.children!, block.id!))}
+        {/* Nested container children (e.g. Section, Columns, Column) */}
+        {(def?.container || (block.children && block.children.length > 0)) && (
+          <div className="pl-2.5 ml-2 my-1 border-l-2 border-primary/20 space-y-1.5">
+            {block.children?.map((child, childIdx) => renderLayerRow(child, childIdx, block.children!, block.id!))}
+            {def?.container && !readOnly && hasRoom(blocks, block.id!) && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLibraryParentId(block.id!);
+                  setLibraryDialogOpen(true);
+                }}
+                className="flex w-full items-center gap-1.5 rounded-md border border-dashed border-border/80 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:bg-accent/50 hover:text-foreground transition-colors"
+              >
+                <PlusIcon className="size-3" />
+                <span>Add block to {def.label}</span>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -1370,8 +1579,8 @@ function PageEditor({
                             const next = moveBlock(blocks, draggingId, null, blocks.length);
                             setBlocks(next);
                             setSelectedId(draggingId);
-                            void saveDraftQuietly(next);
-                            toast.success("Block moved to end & preview updated");
+                            void syncLivePreview(next);
+                            toast.success("Block moved to end in preview");
                           }
                           setDraggingId(null);
                           setDragTarget(null);
@@ -1461,11 +1670,11 @@ function PageEditor({
                         setBlocks(nextTree);
                         clearBlockErrors(next.id!);
 
-                        // Debounce auto-save for field typing
+                        // Fast debounced live preview without saving to DB
                         if (debouncedSaveRef.current) clearTimeout(debouncedSaveRef.current);
                         debouncedSaveRef.current = setTimeout(() => {
-                          void saveDraftQuietly(nextTree);
-                        }, 1200);
+                          void syncLivePreview(nextTree);
+                        }, 200);
                       }}
                     />
                   </div>
@@ -1771,10 +1980,14 @@ function PageEditor({
                 )}
 
                 <iframe
+                  ref={iframeRef}
                   key={`${previewKey}:${previewUrl}`}
                   src={previewUrl}
                   title={`${title}: live draft preview`}
-                  onLoad={() => setFrameLoading(false)}
+                  onLoad={() => {
+                    setFrameLoading(false);
+                    syncSelectionToPreview(selectedId);
+                  }}
                   className="w-full h-full border-0 bg-background"
                 />
               </div>

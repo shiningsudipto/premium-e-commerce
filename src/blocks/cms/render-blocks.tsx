@@ -15,6 +15,7 @@ import { href as marketHref } from "../../lib/links";
 import { experimentOf, matchesAudience, matchesExperiment, personalAudience, type CmsBlock } from "./blocks";
 import { ExperimentExposure } from "./exposure";
 import { gridLayout, type GridLayout } from "./grid-layout";
+import { PreviewBlockHighlight } from "./preview-highlight";
 import { ScrollRail } from "./scroll-rail";
 import { Carousel, Countdown, Tabs } from "./interactive";
 import { BeforeAfterBlock } from "../before-after";
@@ -141,6 +142,14 @@ const RENDERERS: Record<string, Renderer> = {
   },
 
   image: (p, ctx) => {
+    const customMax = typeof p.maxWidth === "number" && p.maxWidth > 0 ? `${p.maxWidth}px` : undefined;
+    const sizeMax = { full: "100%", lg: "480px", md: "360px", sm: "240px", xs: "160px" }[String(p.size)] ?? "100%";
+    const maxWidth = customMax ?? sizeMax;
+    const marginInline =
+      p.align === "center" ? "auto" : p.align === "right" ? "auto 0" : undefined;
+    const figureStyle = { width: "100%", maxWidth, ...(marginInline ? { marginInline } : {}) };
+    const fitClass = p.fit === "contain" ? " [&_img]:object-contain" : "";
+
     const image = mediaOf(p.mediaId, ctx, p.alt) ?? (str(p.url) ? { url: str(p.url)!, alt: str(p.alt) ?? null } : null);
     if (!image) {
       // no image chosen yet: the design's line-art placeholder in the chosen shape, so a new
@@ -148,8 +157,8 @@ const RENDERERS: Record<string, Renderer> = {
       if (!p.shape || p.shape === "original") return null;
       const shapeRatio = { portrait: "4 / 5", square: "1 / 1", landscape: "16 / 9" }[String(p.shape)] ?? "4 / 5";
       return (
-        <figure className="cms-figure">
-          <div className="cms-image" style={{ aspectRatio: shapeRatio }}>
+        <figure className="cms-figure" style={figureStyle}>
+          <div className={`cms-image${fitClass}`} style={{ aspectRatio: shapeRatio }}>
             <Media
               art={artFor(str(p.alt) ?? "", str(p.caption) ?? "")}
               tone="warm"
@@ -167,13 +176,13 @@ const RENDERERS: Record<string, Renderer> = {
     const caption = str(p.caption);
     const overlay = p.captionStyle === "overlay" && caption;
     const img = (
-      <div className="cms-image" style={{ aspectRatio: ratio }}>
+      <div className={`cms-image${fitClass}`} style={{ aspectRatio: ratio }}>
         <Media image={image} art="tote" alt={image.alt ?? ""} sizes="(min-width: 1024px) 50vw, 100vw" />
         {overlay && <span className="cms-image__caption">{caption}</span>}
       </div>
     );
     return (
-      <figure className="cms-figure">
+      <figure className="cms-figure" style={figureStyle}>
         {target ? <Link href={target}>{img}</Link> : img}
         {caption && !overlay && <figcaption className="muted">{caption}</figcaption>}
       </figure>
@@ -485,6 +494,84 @@ const RENDERERS: Record<string, Renderer> = {
     );
   },
 
+  section: (p, ctx, children) => {
+    const pad =
+      { none: "0", sm: "var(--space-4)", md: "var(--space-7)", lg: "var(--space-9)" }[String(p.padding)] ??
+      "var(--space-7)";
+    const gap =
+      { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.gap)] ??
+      "var(--space-5)";
+    const bgClass =
+      p.background === "dark"
+        ? " on-dark bg-neutral-900 text-neutral-50"
+        : p.background === "tinted"
+          ? " bg-muted/50"
+          : p.background === "light"
+            ? " bg-card"
+            : "";
+    const innerClass =
+      p.maxWidth === "full"
+        ? "w-full"
+        : p.maxWidth === "wide"
+          ? "mx-auto w-full max-w-7xl px-4 sm:px-6"
+          : "pt-container";
+    return (
+      <section className={`cms-section${bgClass}`} style={{ paddingBlock: pad }}>
+        <div className={innerClass} style={{ display: "flex", flexDirection: "column", gap }}>
+          {children.map((child, i) => (
+            <div key={child.id ?? i}>{renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}</div>
+          ))}
+        </div>
+      </section>
+    );
+  },
+
+  column: (p, ctx, children) => {
+    const gap =
+      { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.gap)] ??
+      "var(--space-3)";
+    const pad =
+      { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.padding)] ?? "0";
+    const align = p.align === "center" ? "center" : p.align === "right" ? "end" : "start";
+    const textAlign = p.align === "center" ? "center" : p.align === "right" ? "right" : "left";
+    const bgClass =
+      p.background === "tinted"
+        ? " rounded-lg bg-muted/50"
+        : p.background === "light"
+          ? " rounded-lg bg-card border"
+          : "";
+    return (
+      <div
+        className={`cms-column${bgClass}`}
+        style={{ display: "flex", flexDirection: "column", gap, padding: pad, alignItems: align, textAlign }}
+      >
+        {children.map((child, i) => (
+          <div key={child.id ?? i} style={{ width: "100%" }}>
+            {renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}
+          </div>
+        ))}
+      </div>
+    );
+  },
+
+  button: (p, ctx) => {
+    const target = link(p.href, ctx);
+    const label = str(p.label);
+    if (!target || !label) return null;
+    const cls =
+      p.style === "link"
+        ? "cms-stack__link"
+        : `btn ${p.style === "secondary" ? "btn--secondary" : "btn--primary"}${p.size === "lg" ? " btn--lg" : ""}`;
+    const justify = p.align === "center" ? "center" : p.align === "right" ? "flex-end" : "flex-start";
+    return (
+      <div style={{ display: "flex", justifyContent: justify }}>
+        <Link className={cls} href={target}>
+          {label} <Icon name="arrow" size="sm" />
+        </Link>
+      </div>
+    );
+  },
+
   spacer: (p) => {
     const size = ["sm", "md", "lg", "xl"].includes(String(p.size)) ? String(p.size) : "md";
     return <div className={`spacer-${size}`} aria-hidden="true" />;
@@ -764,8 +851,15 @@ function draw(block: CmsBlock, ctx: Ctx): ReactNode {
   if (!render) return null;
   const hide = block.settings?.hideOn ?? [];
   const content = render(block.props ?? {}, ctx, block.children ?? []);
-  if (!hide.length) return content;
-  return <div className={hide.map((h) => `hide-on-${h}`).join(" ")}>{content}</div>;
+  if (!block.id && !hide.length) return content;
+  return (
+    <div
+      data-cms-block-id={block.id}
+      className={hide.length ? hide.map((h) => `hide-on-${h}`).join(" ") : undefined}
+    >
+      {content}
+    </div>
+  );
 }
 
 function renderBlock(block: CmsBlock, ctx: Ctx): ReactNode {
@@ -806,6 +900,7 @@ export async function RenderBlocks({
   const ctx: Ctx = { market, refs, labels: await labelsFor(), depth: 0 };
   return (
     <>
+      <PreviewBlockHighlight />
       {blocks.map((block, i) => (
         <div key={block.id ?? i}>{renderBlock(block, ctx)}</div>
       ))}

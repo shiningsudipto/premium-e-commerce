@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { GlobeIcon, InfoIcon, LockIcon, RotateCcwIcon, SearchIcon, XIcon } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { GlobeIcon, InfoIcon, LockIcon, RotateCcwIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,12 @@ import {
   useGetV1AdminChannelsQuery,
   useGetV1AdminMarketsQuery,
   useGetV1AdminSettingsQuery,
+  usePostV1AdminMediaUploadMutation,
   usePutV1AdminSettingsKeyMutation,
   type GetV1AdminSettingsApiResponse,
+  type PostV1AdminMediaUploadApiArg,
 } from "../../store/api.generated";
-import { useMe } from "../../components/can";
+import { useCan, useMe } from "../../components/can";
 import { SchemaField } from "../../components/json-schema-form/schema-field";
 import { humanize, validate, type JsonSchema } from "../../components/json-schema-form/schema";
 import { formatDateTime } from "../../lib/format";
@@ -266,16 +268,25 @@ export function SettingCard({
             }, onError);
         }}
       >
-        <SchemaField
-          schema={setting.schema as JsonSchema}
-          value={value}
-          onChange={(next) => setDraft({ key: draftKey, value: next })}
-          label="Value"
-          description={setting.secret ? SECRET_MASK_HINT : undefined}
-          errors={errors}
-          disabled={!writable || save.isLoading}
-          secret={setting.secret}
-        />
+        {setting.key === "footer.logo_url" ? (
+          <LogoUrlField
+            value={typeof value === "string" ? value : ""}
+            onChange={(next) => setDraft({ key: draftKey, value: next })}
+            error={errors[""]}
+            disabled={!writable || save.isLoading}
+          />
+        ) : (
+          <SchemaField
+            schema={setting.schema as JsonSchema}
+            value={value}
+            onChange={(next) => setDraft({ key: draftKey, value: next })}
+            label="Value"
+            description={setting.secret ? SECRET_MASK_HINT : undefined}
+            errors={errors}
+            disabled={!writable || save.isLoading}
+            secret={setting.secret}
+          />
+        )}
 
         <footer className="flex flex-wrap items-center gap-3 border-t pt-4 text-xs text-muted-foreground">
           <span className={cn(stored && "text-foreground")}>
@@ -317,5 +328,87 @@ export function SettingCard({
         </footer>
       </form>
     </section>
+  );
+}
+
+function LogoUrlField({
+  value,
+  onChange,
+  error,
+  disabled,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  error?: string;
+  disabled?: boolean;
+}) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploadMedia, upload] = usePostV1AdminMediaUploadMutation();
+  const canUpload = useCan("media.write");
+
+  async function handleFile(file: File) {
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const media = await uploadMedia({ body: form as unknown as PostV1AdminMediaUploadApiArg["body"] }).unwrap();
+      onChange(media.url);
+      notifySaved(`${file.name} uploaded. Click Save to apply it to the footer.`);
+    } catch (err) {
+      notifyError(err instanceof Error ? { data: { code: "UPLOAD", message: `${file.name}: ${err.message}` } } : err);
+    } finally {
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          aria-label="Logo URL"
+          placeholder="https://... or upload an image"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled || upload.isLoading}
+          className="min-w-[14rem] flex-1"
+        />
+        {canUpload && (
+          <>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+              className="hidden"
+              disabled={disabled || upload.isLoading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleFile(file);
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled || upload.isLoading}
+              onClick={() => fileInput.current?.click()}
+            >
+              <UploadIcon className="size-4" />
+              {upload.isLoading ? "Uploading…" : "Upload logo"}
+            </Button>
+          </>
+        )}
+        {value && !disabled && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange("")}>
+            Clear
+          </Button>
+        )}
+      </div>
+      {value && (
+        <div className="inline-flex items-center gap-3 rounded-md border bg-neutral-900 px-3 py-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo URL may be external */}
+          <img src={value} alt="Footer logo preview" className="h-9 w-auto max-w-[12rem] object-contain" />
+        </div>
+      )}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </div>
   );
 }

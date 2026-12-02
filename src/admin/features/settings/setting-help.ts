@@ -531,4 +531,42 @@ export const SETTING_HELP: Record<string, SettingHelp> = {
     ],
     recommended: "**15.**",
   },
+
+  // ── Footer ─────────────────────────────────────────────────────────────────
+  "footer.logo_url": {
+    what: "An optional image URL for the footer logo.",
+    why: "Use your own brand mark instead of the generated circle monogram.",
+    effects: ["Shown at the top-left of the footer. Leave empty to keep the default mark."],
+    recommended: "A transparent SVG or PNG URL (ideally light/white for the dark footer).",
+  },
+  "footer.brand_blurb": {
+    what: "Short brand description shown under the footer logo.",
+    why: "Summarises what your store makes or sells.",
+    effects: ["Replaces the default blurb in the footer. Leave empty for the built-in default."],
+    recommended: "1–2 concise sentences.",
+  },
+  "footer.brand_tagline": {
+    what: "Short tagline shown beside the copyright notice at the bottom of the footer.",
+    why: "Adds a signature line next to `© Year Store Name`.",
+    effects: ["Replaces the default tagline. Leave empty for the built-in default."],
+    recommended: "e.g. “Handcrafted in Bangladesh.”",
+  },
+  "footer.address": {
+    what: "Your store's physical address or contact line.",
+    why: "Builds trust and helps local customers find your office, studio or pickup point.",
+    effects: ["Shown under the brand description in the footer when filled in."],
+    recommended: "Street address, city and phone/hours if helpful.",
+  },
+  "footer.payment_marks": {
+    what: "Payment method labels shown at the bottom of the footer.",
+    why: "Lets shoppers see supported payment options at a glance.",
+    effects: ["Replaces the default payment badges when non-empty."],
+    recommended: "e.g. `Cash on delivery`, `bKash`, `Visa`, `Mastercard`.",
+  },
+  "footer.socials": {
+    what: "Social media icon links shown in the footer.",
+    why: "Links visitors to your Instagram, Facebook, YouTube or website.",
+    effects: ["Replaces the default social links when non-empty."],
+    recommended: "Add each profile with its label, icon (`camera`, `chat`, `play`, `globe`) and full `https://` URL.",
+  },
 };
