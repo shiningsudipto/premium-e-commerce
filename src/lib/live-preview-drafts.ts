@@ -1,8 +1,11 @@
 import type { CmsBlock } from "../blocks/cms/blocks";
 
+export type PreviewMediaEntry = { url: string; alt: string | null; width: number | null; height: number | null };
+
 type DraftEntry = {
   title: string;
   blocks: CmsBlock[];
+  media?: Record<string, PreviewMediaEntry>;
   expiresAt: number;
 };
 
@@ -21,19 +24,24 @@ function prune() {
   }
 }
 
-export function setLivePreviewDraft(token: string, data: { title: string; blocks: CmsBlock[] }) {
+export function setLivePreviewDraft(
+  token: string,
+  data: { title: string; blocks: CmsBlock[]; media?: Record<string, PreviewMediaEntry> },
+) {
   prune();
   drafts.set(token, { ...data, expiresAt: Date.now() + TTL_MS });
 }
 
-export function getLivePreviewDraft(token: string): { title: string; blocks: CmsBlock[] } | null {
+export function getLivePreviewDraft(
+  token: string,
+): { title: string; blocks: CmsBlock[]; media?: Record<string, PreviewMediaEntry> } | null {
   prune();
   const entry = drafts.get(token);
   if (!entry || entry.expiresAt <= Date.now()) {
     drafts.delete(token);
     return null;
   }
-  return { title: entry.title, blocks: entry.blocks };
+  return { title: entry.title, blocks: entry.blocks, media: entry.media };
 }
 
 export function clearLivePreviewDraft(token: string) {

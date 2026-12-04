@@ -53,6 +53,7 @@ async function PageBody({ params }: Pick<Props, "params">) {
               ...page,
               title: unsaved.title || page.title,
               blocks: visibleBlocks(unsaved.blocks, { market: market.market, now: new Date() }),
+              media: { ...page.media, ...(unsaved.media ?? {}) },
             }}
           />
         );

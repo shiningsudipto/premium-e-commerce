@@ -1564,3 +1564,49 @@
 .stream-area {
   min-height: 80dvh;
 }
+
+/* Standalone CMS Button block (supports Stitch variants + custom radius, colors, borders & hover) */
+.cms-btn,
+a.cms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  background-color: var(--btn-bg, #4d0f28);
+  color: var(--btn-fg, #ffffff) !important;
+  border-width: var(--btn-border-width, 0px);
+  border-style: var(--btn-border-style, solid);
+  border-color: var(--btn-border-color, transparent);
+  border-radius: var(--btn-radius, 8px);
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.cms-btn:hover,
+a.cms-btn:hover {
+  background-color: var(--btn-hover-bg, var(--btn-bg, #3d021c));
+  color: var(--btn-hover-fg, var(--btn-fg, #ffffff)) !important;
+  border-color: var(--btn-hover-border-color, var(--btn-border-color, transparent));
+}
+.cms-btn--sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+}
+.cms-btn--md {
+  padding: 0.75rem 1.5rem;
+}
+.cms-btn--lg {
+  padding: 0.9375rem 2rem;
+  font-size: 0.9375rem;
+}
+.cms-btn--underline {
+  padding-inline: 0;
+  border-top-width: 0 !important;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+  border-radius: 0 !important;
+}

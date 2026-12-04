@@ -47,6 +47,14 @@ export const BLOCK_PREVIEWS: Record<string, BlockPreview[]> = {
       src: "/block-previews/before-after.jpg",
     },
   ],
+  blog_grid: [
+    {
+      key: "variations",
+      label: "6 Card Variations",
+      hint: "01 Classic Editorial · 02 Tinted Digest · 03 Frameless Editorial · 04 Editorial Overlay · 05 Typographic Essay · 06 Headline-First.",
+      src: "/block-previews/6-blogs-variation-ui-preview.png",
+    },
+  ],
 };
 
 export const hasPreview = (type: string) => !!BLOCK_PREVIEWS[type]?.length;

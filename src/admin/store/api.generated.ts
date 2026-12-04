@@ -5889,6 +5889,7 @@ export type PostV1AdminWorkflowsTestApiArg = {
 export type GetV1AdminAiKeysApiResponse = /** status 200 OK */ {
   keys: {
     id: string;
+    provider: string;
     name: string;
     last4: string;
     lastUsedAt: string | null;
@@ -5917,6 +5918,7 @@ export type PostV1AdminAiKeysApiArg = {
   "x-market"?: string;
   "x-locale"?: string;
   body: {
+    provider?: "gemini" | "tokenharbor";
     name: string;
     key: string;
   };

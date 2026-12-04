@@ -9,6 +9,7 @@ import { Media, type MediaImage } from "../../components/storefront/media";
 import { RichText } from "../../components/storefront/rich-text";
 import { Stars } from "../../components/storefront/primitives";
 import { RecentlyViewed } from "../../features/recommendations/recently-viewed";
+import { listBlogPosts } from "../../lib/blog";
 import { getCollection, getTrendingProducts, listProducts, type ProductSummary } from "../../lib/catalog";
 import type { MarketRef } from "../../lib/market";
 import { href as marketHref } from "../../lib/links";
@@ -87,7 +88,7 @@ const RENDERERS: Record<string, Renderer> = {
     );
   },
 
-  rich_text: (p) => <RichText value={p.document} />,
+  rich_text: (p) => <RichText value={p.document} className="prose max-w-none" />,
 
   // A text section from a list of elements: eyebrow, heading (*accent* words, line breaks), text,
   // quote, details rows and buttons, optionally on a tinted or light card.
@@ -350,6 +351,65 @@ const RENDERERS: Record<string, Renderer> = {
     );
   },
 
+  blog_grid: (p, ctx) => {
+    const columns = Math.min(4, Math.max(1, Number(p.columns) || 3));
+    const rows = Math.min(8, Math.max(1, Number(p.rows) || 1));
+    const count = Math.min(24, columns * rows);
+    const source = p.source === "category" || p.source === "all" ? p.source : "latest";
+    const cardStyle =
+      typeof p.cardStyle === "string" &&
+      ["editorial", "tinted", "frameless", "overlay", "typographic", "headline_first"].includes(p.cardStyle)
+        ? (p.cardStyle as BlogCardStyle)
+        : "editorial";
+    const category = source === "category" ? str(p.category) : undefined;
+    const showViewAll = p.showViewAll !== false && source !== "all";
+    const title = str(p.title);
+    const subtitle = str(p.subtitle);
+    const safeColor = (v: unknown) =>
+      typeof v === "string" && /^(#[0-9a-f]{3,8}|rgb\([^)]+\))$/i.test(v.trim()) ? v.trim() : undefined;
+    const titleColor = safeColor(p.titleColor);
+    const cardTitleColor = safeColor(p.cardTitleColor);
+    const cardTitleSize = p.cardTitleSize === "sm" || p.cardTitleSize === "lg" ? p.cardTitleSize : "md";
+
+    return (
+      <section className="section">
+        {(title || subtitle || showViewAll) && (
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              {title && (
+                <h2 className="h3" style={titleColor ? { color: titleColor } : undefined}>
+                  {title}
+                </h2>
+              )}
+              {subtitle && <p className="muted text-sm">{subtitle}</p>}
+            </div>
+            {showViewAll && (
+              <Link href={marketHref(ctx.market, "/blog")} className="cms-stack__link text-sm">
+                View all <Icon name="arrow" size="sm" />
+              </Link>
+            )}
+          </div>
+        )}
+        <Suspense fallback={null}>
+          <BlogGridBlock
+            market={ctx.market}
+            category={category}
+            cardStyle={cardStyle}
+            columns={columns}
+            count={count}
+            showExcerpt={p.showExcerpt !== false}
+            showDate={p.showDate !== false}
+            showAuthor={p.showAuthor !== false}
+            showCategory={p.showCategory !== false}
+            showReadMore={p.showReadMore !== false}
+            cardTitleColor={cardTitleColor}
+            cardTitleSize={cardTitleSize}
+          />
+        </Suspense>
+      </section>
+    );
+  },
+
   collection_list: (p, ctx) => {
     const handles = (Array.isArray(p.collectionHandles) ? p.collectionHandles : [])
       .filter((h): h is string => typeof h === "string" && !!h)
@@ -515,9 +575,26 @@ const RENDERERS: Record<string, Renderer> = {
         : p.maxWidth === "wide"
           ? "mx-auto w-full max-w-7xl px-4 sm:px-6"
           : "pt-container";
+    const unit = p.contentWidthUnit === "%" ? "%" : "px";
+    const customWidth = typeof p.contentWidth === "number" && p.contentWidth > 0 ? `${p.contentWidth}${unit}` : undefined;
+    const marginInline = customWidth
+      ? p.align === "left"
+        ? "0 auto 0 0"
+        : p.align === "right"
+          ? "0 0 0 auto"
+          : "auto"
+      : undefined;
     return (
       <section className={`cms-section${bgClass}`} style={{ paddingBlock: pad }}>
-        <div className={innerClass} style={{ display: "flex", flexDirection: "column", gap }}>
+        <div
+          className={customWidth ? "w-full px-4 sm:px-6" : innerClass}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap,
+            ...(customWidth ? { maxWidth: customWidth, marginInline } : {}),
+          }}
+        >
           {children.map((child, i) => (
             <div key={child.id ?? i}>{renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}</div>
           ))}
@@ -558,15 +635,65 @@ const RENDERERS: Record<string, Renderer> = {
     const target = link(p.href, ctx);
     const label = str(p.label);
     if (!target || !label) return null;
-    const cls =
-      p.style === "link"
-        ? "cms-stack__link"
-        : `btn ${p.style === "secondary" ? "btn--secondary" : "btn--primary"}${p.size === "lg" ? " btn--lg" : ""}`;
+
+    const variantPresets: Record<
+      string,
+      { bg: string; fg: string; hoverBg: string; hoverFg: string; borderW: number; borderC: string; hoverBorderC: string; radius?: string }
+    > = {
+      primary: { bg: "#4D0F28", fg: "#FFFFFF", hoverBg: "#3D021C", hoverFg: "#FFFFFF", borderW: 0, borderC: "transparent", hoverBorderC: "transparent" },
+      secondary: { bg: "#FFFFFF", fg: "#1F1A17", hoverBg: "#FFFFFF", hoverFg: "#4D0F28", borderW: 1, borderC: "#E6DFD5", hoverBorderC: "#4D0F28" },
+      tonal: { bg: "#F2ECE4", fg: "#4D0F28", hoverBg: "#FFECEF", hoverFg: "#4D0F28", borderW: 0, borderC: "transparent", hoverBorderC: "transparent" },
+      ghost: { bg: "transparent", fg: "#4D0F28", hoverBg: "#F2ECE4", hoverFg: "#3D021C", borderW: 0, borderC: "transparent", hoverBorderC: "transparent" },
+      pill: { bg: "#4D0F28", fg: "#FFFFFF", hoverBg: "#3D021C", hoverFg: "#FFFFFF", borderW: 0, borderC: "transparent", hoverBorderC: "transparent", radius: "9999px" },
+      underline: { bg: "transparent", fg: "#4D0F28", hoverBg: "transparent", hoverFg: "#3D021C", borderW: 1, borderC: "#4D0F28", hoverBorderC: "#3D021C", radius: "0px" },
+      charcoal: { bg: "#1F1A17", fg: "#FAF7F2", hoverBg: "#4D0F28", hoverFg: "#FFFFFF", borderW: 0, borderC: "transparent", hoverBorderC: "transparent" },
+      custom: { bg: "#4D0F28", fg: "#FFFFFF", hoverBg: "#3D021C", hoverFg: "#FFFFFF", borderW: 0, borderC: "#4D0F28", hoverBorderC: "#3D021C" },
+    };
+
+    const variantKey = typeof p.variant === "string" && variantPresets[p.variant] ? p.variant : p.style === "secondary" ? "secondary" : p.style === "link" ? "underline" : "primary";
+    const preset = variantPresets[variantKey]!;
+
+    const radiusMap: Record<string, string> = { none: "0px", sm: "4px", md: "8px", lg: "16px", full: "9999px" };
+    const radius =
+      p.radius === "custom" && typeof p.customRadiusPx === "number"
+        ? `${p.customRadiusPx}px`
+        : typeof p.radius === "string" && radiusMap[p.radius]
+          ? radiusMap[p.radius]!
+          : preset.radius ?? "8px";
+
+    const safeColor = (v: unknown) => (typeof v === "string" && /^(#[0-9a-f]{3,8}|rgb\([^)]+\)|transparent)$/i.test(v.trim()) ? v.trim() : undefined);
+    const bg = safeColor(p.bgColor) ?? preset.bg;
+    const fg = safeColor(p.textColor) ?? preset.fg;
+    const hoverBg = safeColor(p.hoverBgColor) ?? (safeColor(p.bgColor) ? bg : preset.hoverBg);
+    const hoverFg = safeColor(p.hoverTextColor) ?? (safeColor(p.textColor) ? fg : preset.hoverFg);
+    const borderW = typeof p.borderWidth === "number" ? `${p.borderWidth}px` : `${preset.borderW}px`;
+    const borderStyle = p.borderStyle === "dashed" || p.borderStyle === "none" ? p.borderStyle : "solid";
+    const borderC = safeColor(p.borderColor) ?? preset.borderC;
+    const hoverBorderC = safeColor(p.hoverBorderColor) ?? (safeColor(p.borderColor) ? borderC : preset.hoverBorderC);
+
+    const sizeClass = p.size === "sm" ? "cms-btn--sm" : p.size === "lg" ? "cms-btn--lg" : "cms-btn--md";
     const justify = p.align === "center" ? "center" : p.align === "right" ? "flex-end" : "flex-start";
+    const showArrow = p.showArrow !== false;
+
     return (
       <div style={{ display: "flex", justifyContent: justify }}>
-        <Link className={cls} href={target}>
-          {label} <Icon name="arrow" size="sm" />
+        <Link
+          href={target}
+          className={`cms-btn ${sizeClass}${variantKey === "underline" ? " cms-btn--underline" : ""}`}
+          style={{
+            ["--btn-bg" as string]: bg,
+            ["--btn-fg" as string]: fg,
+            ["--btn-hover-bg" as string]: hoverBg,
+            ["--btn-hover-fg" as string]: hoverFg,
+            ["--btn-border-width" as string]: borderW,
+            ["--btn-border-style" as string]: borderStyle,
+            ["--btn-border-color" as string]: borderC,
+            ["--btn-hover-border-color" as string]: hoverBorderC,
+            ["--btn-radius" as string]: variantKey === "pill" && p.radius === "md" ? "9999px" : radius,
+          }}
+        >
+          <span>{label}</span>
+          {showArrow && <Icon name="arrow" size="sm" />}
         </Link>
       </div>
     );
@@ -575,6 +702,32 @@ const RENDERERS: Record<string, Renderer> = {
   spacer: (p) => {
     const size = ["sm", "md", "lg", "xl"].includes(String(p.size)) ? String(p.size) : "md";
     return <div className={`spacer-${size}`} aria-hidden="true" />;
+  },
+
+  divider: (p) => {
+    const style = p.style === "dashed" || p.style === "dotted" ? p.style : "solid";
+    const thickness = typeof p.thickness === "number" ? Math.min(12, Math.max(1, p.thickness)) : 1;
+    const width = ["100%", "75%", "50%", "25%"].includes(String(p.width)) ? String(p.width) : "100%";
+    const marginInline = p.align === "left" ? "0 auto 0 0" : p.align === "right" ? "0 0 0 auto" : "auto";
+    const marginBlock =
+      { none: "0", sm: "var(--space-2)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.spacing)] ??
+      "var(--space-5)";
+    const color =
+      typeof p.color === "string" && /^(#[0-9a-f]{3,8}|rgb\([^)]+\))$/i.test(p.color.trim())
+        ? p.color.trim()
+        : "var(--color-border, #e6dfd5)";
+    return (
+      <hr
+        aria-hidden="true"
+        style={{
+          border: 0,
+          borderTop: `${thickness}px ${style} ${color}`,
+          width,
+          marginInline,
+          marginBlock,
+        }}
+      />
+    );
   },
 
   // Global sections are published SECTION pages, resolved with the page and already filtered by
@@ -755,6 +908,419 @@ async function TrendingBlock({ market, title, limit }: { market: MarketRef; titl
         ))}
       </ul>
     </section>
+  );
+}
+
+type BlogCardStyle = "editorial" | "tinted" | "frameless" | "overlay" | "typographic" | "headline_first";
+
+const BLOG_GRID_COLS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 sm:grid-cols-2",
+  3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+};
+
+async function BlogGridBlock({
+  market,
+  category,
+  cardStyle = "editorial",
+  columns,
+  count,
+  showExcerpt,
+  showDate,
+  showAuthor,
+  showCategory,
+  showReadMore,
+  cardTitleColor,
+  cardTitleSize = "md",
+}: {
+  market: MarketRef;
+  category?: string;
+  cardStyle?: BlogCardStyle;
+  columns: number;
+  count: number;
+  showExcerpt: boolean;
+  showDate: boolean;
+  showAuthor: boolean;
+  showCategory: boolean;
+  showReadMore: boolean;
+  cardTitleColor?: string;
+  cardTitleSize?: "sm" | "md" | "lg";
+}) {
+  const data = await listBlogPosts(market, {
+    page: 1,
+    pageSize: count,
+    ...(category ? { category } : {}),
+  });
+  if (!data.items.length) return null;
+
+  const titleSizeStyle =
+    cardTitleSize === "sm"
+      ? { fontSize: "1.125rem", lineHeight: "1.5rem" }
+      : cardTitleSize === "lg"
+        ? { fontSize: "1.625rem", lineHeight: "2.125rem" }
+        : undefined;
+  const headingStyle = (fallbackColor: string) => ({
+    color: cardTitleColor ?? fallbackColor,
+    ...titleSizeStyle,
+  });
+
+  const formatDate = (iso: string | null) =>
+    iso
+      ? new Intl.DateTimeFormat(market.locale === "bn" ? "bn-BD" : "en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }).format(new Date(iso))
+      : null;
+
+  return (
+    <div className={`grid gap-8 items-stretch ${BLOG_GRID_COLS[columns] ?? BLOG_GRID_COLS[3]}`}>
+      {data.items.map((post) => {
+        const postUrl = marketHref(market, `/blog/${post.slug}`);
+        const catUrl = `${marketHref(market, "/blog")}?category=${encodeURIComponent(post.category)}`;
+        const dateStr = showDate ? formatDate(post.publishedAt ?? post.createdAt) : null;
+        const author = post.authorName || "Editorial Team";
+
+        if (cardStyle === "tinted") {
+          return (
+            <article
+              key={post.id}
+              className="flex flex-col flex-1 justify-between bg-[#F2ECE4] border border-[#E6DFD5] rounded-xl p-5 gap-5"
+            >
+              <div className="flex flex-col gap-4">
+                <Link
+                  href={postUrl}
+                  className="block aspect-[16/10] w-full overflow-hidden rounded-lg bg-white border border-[#E6DFD5]"
+                >
+                  {post.coverImage?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- media URL from storage
+                    <img
+                      src={post.coverImage.url}
+                      alt={post.coverImage.alt ?? post.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[#6B625C]">
+                      {post.category || "Article"}
+                    </div>
+                  )}
+                </Link>
+                {(showCategory || showDate) && (
+                  <div className="flex items-center justify-between gap-2">
+                    {showCategory && post.category ? (
+                      <Link
+                        href={catUrl}
+                        className="px-3 py-1 rounded-full bg-white border border-[#E6DFD5] text-xs font-semibold uppercase tracking-wider text-[#4D0F28]"
+                      >
+                        {post.category}
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-xs text-[#6B625C] tabular-nums">{post.readingTimeMinutes} min read</span>
+                  </div>
+                )}
+                <div className="flex flex-col gap-2">
+                  <h3 className="h4 leading-snug" style={headingStyle("#1F1A17")}>
+                    <Link href={postUrl} className="hover:underline" style={{ color: "inherit" }}>
+                      {post.title}
+                    </Link>
+                  </h3>
+                  {showExcerpt && post.excerpt && (
+                    <p className="text-sm text-[#6B625C] line-clamp-2">{post.excerpt}</p>
+                  )}
+                </div>
+              </div>
+              {(showAuthor || showReadMore) && (
+                <footer className="flex items-center justify-between gap-3 pt-2">
+                  <span className="text-sm text-[#6B625C]">{showAuthor ? author : ""}</span>
+                  {showReadMore && (
+                    <Link
+                      href={postUrl}
+                      className="inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:border-[#4D0F28] hover:text-[#4D0F28]"
+                    >
+                      Read Story →
+                    </Link>
+                  )}
+                </footer>
+              )}
+            </article>
+          );
+        }
+
+        if (cardStyle === "frameless") {
+          return (
+            <article key={post.id} className="group flex flex-col flex-1 justify-between gap-5">
+              <div className="flex flex-col gap-4">
+                <Link
+                  href={postUrl}
+                  className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[#E6DFD5] bg-[#F2ECE4]"
+                >
+                  {post.coverImage?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- media URL from storage
+                    <img
+                      src={post.coverImage.url}
+                      alt={post.coverImage.alt ?? post.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[#6B625C]">
+                      {post.category || "Article"}
+                    </div>
+                  )}
+                  {showCategory && post.category && (
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-white border border-[#E6DFD5] text-xs font-semibold uppercase tracking-wider text-[#4D0F28]">
+                      {post.category}
+                    </span>
+                  )}
+                </Link>
+                <div className="flex flex-col gap-2">
+                  {showDate && (
+                    <div className="flex items-center gap-2 text-xs text-[#6B625C]">
+                      {dateStr && <time dateTime={post.publishedAt ?? post.createdAt}>{dateStr}</time>}
+                      {dateStr && <span aria-hidden="true">·</span>}
+                      <span className="tabular-nums">{post.readingTimeMinutes} min read</span>
+                    </div>
+                  )}
+                  <h3 className="h4 leading-snug transition-colors" style={headingStyle("#1F1A17")}>
+                    <Link href={postUrl} className="hover:text-[#4D0F28]" style={{ color: "inherit" }}>
+                      {post.title}
+                    </Link>
+                  </h3>
+                  {showExcerpt && post.excerpt && (
+                    <p className="text-sm text-[#6B625C] line-clamp-2">{post.excerpt}</p>
+                  )}
+                </div>
+              </div>
+              {(showAuthor || showReadMore) && (
+                <footer className="flex items-center justify-between pt-3 border-t border-[#E6DFD5]">
+                  <span className="text-sm text-[#6B625C]">{showAuthor ? author : ""}</span>
+                  {showReadMore && (
+                    <Link
+                      href={postUrl}
+                      className="text-sm font-semibold text-[#4D0F28] border-b border-[#4D0F28] pb-0.5 hover:text-[#3D021C] hover:border-[#3D021C] transition-colors"
+                    >
+                      Read Essay
+                    </Link>
+                  )}
+                </footer>
+              )}
+            </article>
+          );
+        }
+
+        if (cardStyle === "overlay") {
+          return (
+            <article
+              key={post.id}
+              className="relative flex flex-col flex-1 justify-end min-h-80 rounded-xl overflow-hidden border border-[#E6DFD5] bg-[#1F1A17]"
+            >
+              {post.coverImage?.url && (
+                // eslint-disable-next-line @next/next/no-img-element -- media URL from storage
+                <img
+                  src={post.coverImage.url}
+                  alt={post.coverImage.alt ?? post.title}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              )}
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#1F1A17]/95 via-[#1F1A17]/70 to-transparent"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex flex-col gap-3 p-6">
+                <div className="flex items-center gap-2 text-xs">
+                  {showCategory && post.category && (
+                    <span className="font-semibold uppercase tracking-wider text-[#FFECEF]">{post.category}</span>
+                  )}
+                  {showCategory && post.category && <span className="text-white" aria-hidden="true">·</span>}
+                  <span className="text-white/90 tabular-nums">{post.readingTimeMinutes} min read</span>
+                </div>
+                <h3 className="h4 leading-snug" style={headingStyle("#FFFFFF")}>
+                  <Link href={postUrl} className="hover:underline" style={{ color: "inherit" }}>
+                    {post.title}
+                  </Link>
+                </h3>
+                {showReadMore && (
+                  <div className="pt-1">
+                    <Link
+                      href={postUrl}
+                      className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:bg-[#4D0F28] hover:text-white"
+                    >
+                      Read Story →
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        }
+
+        if (cardStyle === "typographic") {
+          return (
+            <article
+              key={post.id}
+              className="flex flex-col flex-1 justify-between bg-white border border-[#E6DFD5] rounded-xl p-6 gap-6"
+            >
+              <div className="flex flex-col gap-3">
+                {(showCategory || showDate) && (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    {showCategory && post.category ? (
+                      <Link href={catUrl} className="font-semibold uppercase tracking-wider text-[#4D0F28] hover:underline">
+                        {post.category}
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-[#6B625C] tabular-nums">{post.readingTimeMinutes} min read</span>
+                  </div>
+                )}
+                <h3 className="h3 leading-snug" style={headingStyle("#1F1A17")}>
+                  <Link href={postUrl} className="hover:underline" style={{ color: "inherit" }}>
+                    {post.title}
+                  </Link>
+                </h3>
+                {showExcerpt && post.excerpt && <p className="text-sm text-[#6B625C]">{post.excerpt}</p>}
+              </div>
+              {(showAuthor || showDate || showReadMore) && (
+                <footer className="flex items-center justify-between pt-4 border-t border-[#E6DFD5]">
+                  <div className="flex flex-col">
+                    {showAuthor && <span className="text-sm text-[#1F1A17]">{author}</span>}
+                    {dateStr && (
+                      <time dateTime={post.publishedAt ?? post.createdAt} className="text-xs text-[#6B625C]">
+                        {dateStr}
+                      </time>
+                    )}
+                  </div>
+                  {showReadMore && (
+                    <Link href={postUrl} className="text-sm font-semibold text-[#4D0F28] hover:text-[#3D021C]">
+                      Read →
+                    </Link>
+                  )}
+                </footer>
+              )}
+            </article>
+          );
+        }
+
+        if (cardStyle === "headline_first") {
+          return (
+            <article
+              key={post.id}
+              className="flex flex-col flex-1 justify-between bg-white border border-[#E6DFD5] rounded-xl p-5 gap-4"
+            >
+              <div className="flex flex-col gap-2">
+                {(showCategory || showDate) && (
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    {showCategory && post.category ? (
+                      <Link href={catUrl} className="font-semibold uppercase tracking-wider text-[#4D0F28] hover:underline">
+                        {post.category}
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
+                    <span className="text-[#6B625C] tabular-nums">{post.readingTimeMinutes} min read</span>
+                  </div>
+                )}
+                <h3 className="h4 leading-snug" style={headingStyle("#1F1A17")}>
+                  <Link href={postUrl} className="hover:underline" style={{ color: "inherit" }}>
+                    {post.title}
+                  </Link>
+                </h3>
+              </div>
+              <Link
+                href={postUrl}
+                className="block aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F2ECE4] border border-[#E6DFD5]"
+              >
+                {post.coverImage?.url ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- media URL from storage
+                  <img
+                    src={post.coverImage.url}
+                    alt={post.coverImage.alt ?? post.title}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[#6B625C]">
+                    {post.category || "Article"}
+                  </div>
+                )}
+              </Link>
+              <div className="flex flex-col gap-4">
+                {showExcerpt && post.excerpt && (
+                  <p className="text-sm text-[#6B625C] line-clamp-2">{post.excerpt}</p>
+                )}
+                {showReadMore && (
+                  <Link
+                    href={postUrl}
+                    className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C]"
+                  >
+                    Read Full Article
+                  </Link>
+                )}
+              </div>
+            </article>
+          );
+        }
+
+        // Default: Variation 1 (editorial)
+        return (
+          <article
+            key={post.id}
+            className="flex flex-col flex-1 bg-white border border-[#E6DFD5] rounded-xl overflow-hidden"
+          >
+            <Link href={postUrl} className="block aspect-[16/10] w-full overflow-hidden bg-[#F2ECE4]">
+              {post.coverImage?.url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- media URL from storage
+                <img
+                  src={post.coverImage.url}
+                  alt={post.coverImage.alt ?? post.title}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs uppercase tracking-widest text-[#6B625C]">
+                  {post.category || "Article"}
+                </div>
+              )}
+            </Link>
+            <div className="flex flex-col flex-1 justify-between p-6 gap-5">
+              <div className="flex flex-col gap-3">
+                {(showCategory || showDate) && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#6B625C]">
+                    {showCategory && post.category && (
+                      <Link href={catUrl} className="font-semibold uppercase tracking-wider text-[#4D0F28] hover:underline">
+                        {post.category}
+                      </Link>
+                    )}
+                    {showCategory && post.category && dateStr && <span aria-hidden="true">·</span>}
+                    {dateStr && <time dateTime={post.publishedAt ?? post.createdAt}>{dateStr}</time>}
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{post.readingTimeMinutes} min read</span>
+                  </div>
+                )}
+                <h3 className="h4 leading-snug" style={headingStyle("#1F1A17")}>
+                  <Link href={postUrl} className="hover:underline" style={{ color: "inherit" }}>
+                    {post.title}
+                  </Link>
+                </h3>
+                {showExcerpt && post.excerpt && (
+                  <p className="text-sm text-[#6B625C] line-clamp-2">{post.excerpt}</p>
+                )}
+              </div>
+              {(showAuthor || showReadMore) && (
+                <footer className="flex items-center justify-between pt-4 border-t border-[#E6DFD5]">
+                  <span className="text-sm text-[#6B625C]">{showAuthor ? author : ""}</span>
+                  {showReadMore && (
+                    <Link href={postUrl} className="text-sm font-semibold text-[#4D0F28] hover:text-[#3D021C]">
+                      Read more →
+                    </Link>
+                  )}
+                </footer>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
   );
 }
 

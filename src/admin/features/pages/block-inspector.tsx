@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "../../components/can";
+import { RichTextEditor } from "../../components/rich-text-editor";
 import { notifyError, notifySaved } from "../../lib/notify";
 import { IMAGE_ACCEPT, useMediaUpload } from "../media/use-media-upload";
 import { StackElementsEditor } from "./stack-editor";
@@ -151,7 +152,7 @@ function BlockPropsForm({
           path={key}
           errors={errors}
           disabled={readOnly}
-          renderField={renderBlockField}
+          renderField={(field) => renderBlockField(field, props, (patch) => onChange({ ...props, ...patch }))}
           onChange={(next) => onChange({ ...props, [key]: next })}
         />
       ))}
@@ -171,16 +172,160 @@ function previewKey(block: Block): string | undefined {
 }
 
 // Controls the generated form doesn't know about, chosen by field name and shape.
-function renderBlockField(field: CustomFieldProps) {
+function renderBlockField(
+  field: CustomFieldProps,
+  allProps?: Record<string, unknown>,
+  patchProps?: (patch: Record<string, unknown>) => void,
+) {
   const { schema, name } = field;
+  if (name === "contentWidthUnit") return <span className="hidden" />;
   if (schema.type === "string" && (name === "mediaId" || name.endsWith("MediaId"))) return <MediaField {...field} />;
   if (schema.type === "string" && name === "sectionHandle") return <SectionHandleField {...field} />;
+  if (schema.type === "string" && (name === "color" || name === "titleColor" || name === "cardTitleColor" || name === "bgColor" || name === "textColor" || name === "hoverBgColor" || name === "hoverTextColor" || name === "borderColor" || name === "hoverBorderColor"))
+    return <ColorPickerField {...field} />;
+  if ((schema.type === "integer" || schema.type === "number") && name === "contentWidth") {
+    const unit = allProps?.contentWidthUnit === "%" ? "%" : "px";
+    return (
+      <RangeWidthField
+        {...field}
+        unit={unit}
+        onUnitChange={(nextUnit) => {
+          const currentVal = typeof field.value === "number" ? field.value : undefined;
+          const nextVal =
+            nextUnit === "%"
+              ? currentVal && currentVal <= 100
+                ? currentVal
+                : 65
+              : currentVal && currentVal >= 320
+                ? currentVal
+                : 760;
+          patchProps?.({ contentWidthUnit: nextUnit, contentWidth: nextVal });
+        }}
+      />
+    );
+  }
   if (schema.type === "array" && name === "elements") return <StackElementsEditor {...field} />;
-  if (isFreeform(schema) && (field.value === null || field.value === undefined || typeof field.value === "string"))
-    return <RichTextField {...field} />;
+  if (isFreeform(schema)) return <RichTextField {...field} />;
   if (schema.type === "string" && !schema.enum && !schema.format && (schema.maxLength ?? 0) >= 500)
     return <LongTextField {...field} code={name === "html"} />;
   return null;
+}
+
+function RangeWidthField({
+  value,
+  onChange,
+  label,
+  error,
+  disabled,
+  schema,
+  unit = "px",
+  onUnitChange,
+}: CustomFieldProps & { unit?: "px" | "%"; onUnitChange?: (next: "px" | "%") => void }) {
+  const id = useId();
+  const min = unit === "%" ? 10 : 320;
+  const max = unit === "%" ? 100 : 1600;
+  const step = unit === "%" ? 5 : 20;
+  const hasValue = typeof value === "number" && !Number.isNaN(value);
+  const current = hasValue ? Math.min(max, Math.max(min, value)) : unit === "%" ? 65 : 760;
+
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <div className="flex items-center gap-1.5">
+          <div className="inline-flex rounded-md border bg-muted/40 p-0.5 text-[11px]">
+            {(["px", "%"] as const).map((u) => (
+              <button
+                key={u}
+                type="button"
+                disabled={disabled}
+                onClick={() => onUnitChange?.(u)}
+                className={`rounded px-1.5 py-0.5 font-mono transition-colors ${
+                  unit === u ? "bg-background font-semibold text-foreground shadow-2xs" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-xs text-muted-foreground min-w-12 text-right">
+            {hasValue ? `${current}${unit}` : "Auto"}
+          </span>
+          {hasValue && !disabled && (
+            <Button type="button" size="sm" variant="ghost" className="h-6 px-1.5 text-[11px]" onClick={() => onChange(undefined)}>
+              Reset
+            </Button>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={current}
+          disabled={disabled}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="h-2 flex-1 cursor-pointer accent-primary"
+        />
+        <Input
+          type="number"
+          min={min}
+          max={max}
+          value={hasValue ? current : ""}
+          placeholder="Auto"
+          disabled={disabled}
+          onChange={(e) => {
+            const raw = e.target.value.trim();
+            if (!raw) return onChange(undefined);
+            const n = Number(raw);
+            if (!Number.isNaN(n)) onChange(Math.min(max, Math.max(min, Math.round(n))));
+          }}
+          className="h-8 w-20 font-mono text-xs"
+        />
+      </div>
+      {schema.description && <FieldDescription>{schema.description}</FieldDescription>}
+      <FieldError>{error}</FieldError>
+    </Field>
+  );
+}
+
+function ColorPickerField({ value, onChange, label, error, disabled, schema }: CustomFieldProps) {
+  const id = useId();
+  const strVal = typeof value === "string" ? value : "";
+  const hexVal = /^#[0-9a-f]{6}$/i.test(strVal) ? strVal : "#4D0F28";
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          aria-label={`${label} picker`}
+          value={hexVal}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-input bg-background p-0.5"
+        />
+        <Input
+          id={id}
+          value={strVal}
+          disabled={disabled}
+          placeholder="#4D0F28 or transparent"
+          className="font-mono text-xs"
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {strVal && !disabled && (
+          <Button type="button" size="sm" variant="ghost" onClick={() => onChange("")}>
+            Clear
+          </Button>
+        )}
+      </div>
+      {schema.description && <FieldDescription>{schema.description}</FieldDescription>}
+      <FieldError>{error}</FieldError>
+    </Field>
+  );
 }
 
 function LongTextField({
@@ -217,15 +362,13 @@ function RichTextField({ value, onChange, label, error, disabled }: CustomFieldP
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Textarea
+      <RichTextEditor
         id={id}
-        rows={6}
-        value={typeof value === "string" ? value : ""}
+        value={value}
+        onChange={(doc) => onChange(doc)}
         disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)}
+        placeholder="Write rich text, headings, lists, links, or insert images…"
       />
-      <FieldDescription>Plain text. Leave a blank line between paragraphs.</FieldDescription>
       <FieldError>{error}</FieldError>
     </Field>
   );

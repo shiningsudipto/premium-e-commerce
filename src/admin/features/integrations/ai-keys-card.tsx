@@ -61,6 +61,7 @@ function keyState(k: Key): {
 
 function AddKeyPopover() {
   const [open, setOpen] = useState(false);
+  const [provider, setProvider] = useState<"gemini" | "tokenharbor">("tokenharbor");
   const [addKey, state] = usePostV1AdminAiKeysMutation();
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
@@ -69,7 +70,11 @@ function AddKeyPopover() {
     const form = new FormData(e.currentTarget);
     try {
       const key = await addKey({
-        body: { name: String(form.get("name") ?? "").trim(), key: String(form.get("key") ?? "").trim() },
+        body: {
+          provider,
+          name: String(form.get("name") ?? "").trim(),
+          key: String(form.get("key") ?? "").trim(),
+        },
       }).unwrap();
       notifySaved(`Key "${key.name}" added`);
       setErrors({});
@@ -91,23 +96,47 @@ function AddKeyPopover() {
       <PopoverTrigger
         render={
           <Button size="sm">
-            <PlusIcon /> Add Gemini API key
+            <PlusIcon /> Add AI API key
           </Button>
         }
       />
       <PopoverContent align="end" className="w-80">
         <form onSubmit={submit} className="space-y-3">
           <PopoverHeader>
-            <PopoverTitle>Add a Gemini API key</PopoverTitle>
+            <PopoverTitle>Add an AI API key</PopoverTitle>
             <PopoverDescription>
-              Create one at{" "}
-              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline">
-                aistudio.google.com/apikey
-              </a>
-              . It&apos;s checked with Google, then stored encrypted.
+              {provider === "tokenharbor" ? (
+                <>
+                  Uses{" "}
+                  <a href="https://tokenharbor.ai" target="_blank" rel="noreferrer" className="underline">
+                    tokenharbor.ai/v1
+                  </a>{" "}
+                  (supports DeepSeek &amp; free models). Checked with TokenHarbor, then stored encrypted.
+                </>
+              ) : (
+                <>
+                  Create one at{" "}
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline">
+                    aistudio.google.com/apikey
+                  </a>
+                  . It&apos;s checked with Google, then stored encrypted.
+                </>
+              )}
             </PopoverDescription>
           </PopoverHeader>
           <FieldGroup className="gap-3">
+            <Field>
+              <FieldLabel htmlFor="ai-key-provider">Provider</FieldLabel>
+              <select
+                id="ai-key-provider"
+                value={provider}
+                onChange={(e) => setProvider(e.target.value as "gemini" | "tokenharbor")}
+                className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="tokenharbor">TokenHarbor (tokenharbor.ai)</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+            </Field>
             <Field data-invalid={errors.name ? true : undefined}>
               <FieldLabel htmlFor="ai-key-name">Name</FieldLabel>
               <Input
@@ -115,7 +144,7 @@ function AddKeyPopover() {
                 name="name"
                 required
                 maxLength={60}
-                placeholder="e.g. Main key, Backup key"
+                placeholder={provider === "tokenharbor" ? "e.g. TokenHarbor Free" : "e.g. Main key, Backup key"}
                 autoComplete="off"
               />
               <FieldError>{errors.name?.[0]}</FieldError>
@@ -127,9 +156,9 @@ function AddKeyPopover() {
                 name="key"
                 type="password"
                 required
-                minLength={20}
+                minLength={10}
                 maxLength={200}
-                placeholder="AIza…"
+                placeholder={provider === "tokenharbor" ? "th-… / sk-…" : "AIza…"}
                 autoComplete="off"
                 spellCheck={false}
                 className="font-mono"
@@ -191,13 +220,13 @@ export function AiKeysCard() {
           <div className="space-y-1">
             <CardTitle id="ai-card-title" className="flex items-center gap-2">
               <status.Icon className={`size-4 shrink-0 ${status.tone}`} aria-hidden />
-              AI (Google Gemini)
+              AI (Gemini &amp; TokenHarbor)
               <Badge variant={status.variant}>{status.label}</Badge>
             </CardTitle>
             <CardDescription className="max-w-2xl">
-              Writes product titles, descriptions and search snippets (
-              <SparklesIcon className="inline size-3" aria-hidden /> Suggest with AI). Add more than one key: when a key
-              reaches its free limit, the next one is used automatically.
+              Writes product copy and blog articles (
+              <SparklesIcon className="inline size-3" aria-hidden /> Suggest / Write with AI). Add Gemini or TokenHarbor keys: when one
+              reaches its quota, the next one is used automatically.
             </CardDescription>
           </div>
           {canManage && <AddKeyPopover />}
@@ -222,6 +251,7 @@ export function AiKeysCard() {
                 <li key={k.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2">
                   <KeyRoundIcon className={`size-3.5 shrink-0 ${s.tone}`} aria-hidden />
                   <span className="min-w-28 font-medium">{k.name}</span>
+                  <Badge variant="outline">{k.provider === "tokenharbor" ? "TokenHarbor" : "Gemini"}</Badge>
                   <span className="font-mono text-muted-foreground">••••{k.last4}</span>
                   <Badge variant={s.variant}>{s.label}</Badge>
                   <span className="text-muted-foreground">

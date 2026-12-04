@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import {
   ActivityIcon,
   BanknoteIcon,
+  BookOpenIcon,
   ChartColumnIcon,
   ContactIcon,
   CreditCardIcon,
@@ -110,6 +111,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
     heading: "Content",
     items: [
       { href: "/admin/pages", label: "Pages", icon: PanelsTopLeftIcon, permission: "content.pages.write" },
+      { href: "/admin/blog", label: "Blog", icon: BookOpenIcon, permission: "content.pages.write" },
       { href: "/admin/theme", label: "Theme", icon: PaletteIcon, permission: "theme.write" },
       {
         href: "/admin/translations",

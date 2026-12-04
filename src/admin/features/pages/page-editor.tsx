@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArchiveIcon,
   ArrowLeftIcon,
+  BookOpenIcon,
   CheckCircle2Icon,
   ChevronDownIcon,
   ChevronUpIcon,
@@ -28,6 +29,7 @@ import {
   ListCollapseIcon,
   Loader2Icon,
   MailIcon,
+  MinusIcon,
   MonitorIcon,
   PlusIcon,
   RefreshCwIcon,
@@ -63,6 +65,7 @@ import { formatDateTime } from "../../lib/format";
 import { notifyError, notifySaved } from "../../lib/notify";
 import { can } from "../../lib/permissions";
 import { errorCode, errorMessage } from "../../store/api-errors";
+import { API_URL } from "../../store/base-api";
 import {
   useGetV1AdminBlocksQuery,
   useGetV1AdminMarketsQuery,
@@ -163,6 +166,11 @@ const BLOCK_CATALOG_META: Record<
     category: "Commerce",
     description: "Grid of featured products, best sellers, or hand-picked collections",
   },
+  blog_grid: {
+    icon: BookOpenIcon,
+    category: "Content & Structure",
+    description: "Grid of latest, category-filtered, or all blog posts (1–4 per row)",
+  },
   collection: {
     icon: LayersIcon,
     category: "Commerce",
@@ -192,6 +200,11 @@ const BLOCK_CATALOG_META: Record<
     icon: ExternalLinkIcon,
     category: "Content & Structure",
     description: "Standalone button or link with alignment and style options",
+  },
+  divider: {
+    icon: MinusIcon,
+    category: "Content & Structure",
+    description: "Horizontal divider line with thickness, width, style, and color",
   },
   rich_text: {
     icon: TypeIcon,
@@ -492,11 +505,37 @@ function PageEditor({
 
   // Debounce ref for instant live preview without saving to DB
   const debouncedSaveRef = useRef<NodeJS.Timeout | null>(null);
+  const mediaCacheRef = useRef<Record<string, { url: string; alt: string | null; width: number | null; height: number | null }>>({});
 
   const syncLivePreview = useCallback(
     async (nextBlocks: Block[], nextTitle: string = title) => {
       if (!previewToken?.token) return;
       try {
+        // Collect any mediaIds referenced in unsaved blocks so newly uploaded/picked images render immediately
+        const neededIds = new Set<string>();
+        const walkMedia = (list: Block[]) => {
+          for (const b of list) {
+            const p = (b.props ?? {}) as Record<string, unknown>;
+            for (const k of ["mediaId", "imageMediaId", "posterMediaId", "beforeImageMediaId", "afterImageMediaId"]) {
+              if (typeof p[k] === "string" && p[k]) neededIds.add(p[k] as string);
+            }
+            if (b.children?.length) walkMedia(b.children);
+          }
+        };
+        walkMedia(nextBlocks);
+        const missing = [...neededIds].some((id) => !mediaCacheRef.current[id]);
+        if (missing) {
+          const res = await fetch(`${API_URL}/v1/admin/media?limit=50`, { credentials: "include" });
+          if (res.ok) {
+            const data = (await res.json()) as {
+              items?: { id: string; url: string; alt: string | null; width: number | null; height: number | null }[];
+            };
+            for (const m of data.items ?? []) {
+              mediaCacheRef.current[m.id] = { url: m.url, alt: m.alt, width: m.width, height: m.height };
+            }
+          }
+        }
+
         await fetch("/api/preview-draft", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -504,6 +543,7 @@ function PageEditor({
             token: previewToken.token,
             title: nextTitle,
             blocks: toApiBlocks(nextBlocks, defs),
+            media: mediaCacheRef.current,
           }),
         });
         iframeRef.current?.contentWindow?.postMessage(
@@ -1157,7 +1197,7 @@ function PageEditor({
                 onClick={(e) => {
                   e.stopPropagation();
                   setLibraryParentId(block.id!);
-                  setLibraryDialogOpen(true);
+                  setActiveTab("elements");
                 }}
                 className="flex w-full items-center gap-1.5 rounded-md border border-dashed border-border/80 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:bg-accent/50 hover:text-foreground transition-colors"
               >
@@ -1403,6 +1443,23 @@ function PageEditor({
             {/* TAB 1: ELEMENTS (Widget Library) */}
             {activeTab === "elements" && (
               <div className="space-y-5">
+                {libraryParentId && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+                    <span className="truncate font-medium text-foreground">
+                      Adding into:{" "}
+                      <span className="text-primary">
+                        {labelOf(findBlock(blocks, libraryParentId)?.block)}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLibraryParentId(null)}
+                      className="shrink-0 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      × Root
+                    </button>
+                  </div>
+                )}
                 {/* Search */}
                 <div className="relative">
                   <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
@@ -1437,12 +1494,12 @@ function PageEditor({
                           type="button"
                           disabled={readOnly}
                           onClick={s.onPick}
-                          className="rounded-lg border border-dashed p-2.5 text-left transition-all hover:bg-accent hover:border-primary/50 group focus-visible:ring-1 focus-visible:ring-ring"
+                          className="rounded-lg border border-dashed p-2.5 text-left transition-all hover:bg-accent hover:border-accent group focus-visible:ring-1 focus-visible:ring-ring"
                         >
-                          <span className="block font-medium text-xs text-foreground group-hover:text-primary">
+                          <span className="block font-medium text-xs text-foreground group-hover:text-accent-foreground">
                             {s.label}
                           </span>
-                          <span className="block text-[10px] text-muted-foreground line-clamp-2 mt-0.5 leading-snug">
+                          <span className="block text-[10px] text-muted-foreground group-hover:text-accent-foreground/80 line-clamp-2 mt-0.5 leading-snug">
                             {s.hint}
                           </span>
                         </button>
@@ -1466,7 +1523,7 @@ function PageEditor({
                           return (
                             <div
                               key={d.type}
-                              className="group relative flex items-center gap-2.5 rounded-lg border bg-card/60 p-2 text-left transition-all hover:bg-accent/70 hover:border-border hover:shadow-2xs"
+                              className="group relative flex items-center gap-2.5 rounded-lg border bg-card/60 p-2 text-left transition-all hover:bg-accent hover:border-accent hover:shadow-2xs"
                             >
                               <button
                                 type="button"
@@ -1474,19 +1531,19 @@ function PageEditor({
                                 onClick={() => addBlock(d)}
                                 className="flex flex-1 items-center gap-2.5 min-w-0 text-left outline-none"
                               >
-                                <div className="size-8 rounded-md bg-muted/80 flex items-center justify-center shrink-0 text-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                                <div className="size-8 rounded-md bg-muted/80 flex items-center justify-center shrink-0 text-foreground group-hover:bg-accent-foreground/15 group-hover:text-accent-foreground transition-colors">
                                   <IconComp className="size-4" />
                                 </div>
                                 <div className="flex-1 min-w-0 pr-6">
                                   <div className="flex items-center gap-1.5">
-                                    <span className="font-medium text-xs text-foreground truncate">{d.label}</span>
+                                    <span className="font-medium text-xs text-foreground group-hover:text-accent-foreground truncate">{d.label}</span>
                                     {meta?.badge && (
-                                      <Badge variant="secondary" className="text-[9px] px-1 py-0 h-3.5 bg-primary/10 text-primary">
+                                      <Badge variant="secondary" className="text-[9px] px-1 py-0 h-3.5 bg-primary/10 text-primary group-hover:bg-accent-foreground/20 group-hover:text-accent-foreground">
                                         {meta.badge}
                                       </Badge>
                                     )}
                                   </div>
-                                  <p className="text-[10px] text-muted-foreground truncate leading-normal">
+                                  <p className="text-[10px] text-muted-foreground group-hover:text-accent-foreground/80 truncate leading-normal">
                                     {meta?.description ?? d.type}
                                   </p>
                                 </div>
@@ -1527,7 +1584,10 @@ function PageEditor({
                       size="sm"
                       variant="outline"
                       disabled={!hasRoom(blocks, null)}
-                      onClick={() => setActiveTab("elements")}
+                      onClick={() => {
+                        setLibraryParentId(null);
+                        setActiveTab("elements");
+                      }}
                       className="h-7 text-xs gap-1"
                     >
                       <PlusIcon className="size-3" /> Add Block
@@ -1907,8 +1967,8 @@ function PageEditor({
               <span className="text-muted-foreground/30">|</span>
               {page.kind === "PAGE" ? (
                 previewToken ? (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
+                    <span className="size-1.5 rounded-full bg-emerald-700 dark:bg-emerald-400 animate-pulse" />
                     <span>{isAutoSaving ? "Syncing preview…" : "Live Preview Connected"}</span>
                   </span>
                 ) : (

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 // ProseMirror-style JSON document. Only known node types become elements and nothing is
 // injected as HTML, so merchant content can't run script. Links are limited to safe schemes.
 
-type Mark = { type: string; attrs?: { href?: unknown } };
+type Mark = { type: string; attrs?: { href?: unknown; color?: unknown; fontSize?: unknown } };
 export type RichNode = {
   type?: string;
   text?: string;
@@ -15,6 +15,17 @@ export type RichNode = {
 };
 
 const SAFE_HREF = /^(https?:\/\/|mailto:|tel:|\/(?!\/)|#)/i;
+const SAFE_IMG_SRC = /^(https?:\/\/|\/(?!\/))/i;
+const VALID_ALIGN = new Set(["left", "center", "right", "justify"]);
+const IMAGE_WIDTH_CSS: Record<string, string> = {
+  full: "100%",
+  lg: "75%",
+  md: "50%",
+  sm: "33%",
+};
+
+const SAFE_COLOR = /^(#[0-9a-f]{3,8}|rgb\([^)]+\)|var\(--[a-z0-9-]+\))$/i;
+const SAFE_FONT_SIZE = /^\d+(\.\d+)?(px|rem|em)$/;
 
 function applyMarks(text: ReactNode, marks: Mark[] = [], key: string): ReactNode {
   return marks.reduce<ReactNode>((node, mark, i) => {
@@ -22,6 +33,17 @@ function applyMarks(text: ReactNode, marks: Mark[] = [], key: string): ReactNode
     if (mark.type === "bold" || mark.type === "strong") return <strong key={k}>{node}</strong>;
     if (mark.type === "italic" || mark.type === "em") return <em key={k}>{node}</em>;
     if (mark.type === "underline") return <u key={k}>{node}</u>;
+    if (mark.type === "textStyle") {
+      const color = typeof mark.attrs?.color === "string" && SAFE_COLOR.test(mark.attrs.color.trim()) ? mark.attrs.color.trim() : undefined;
+      const fontSize = typeof mark.attrs?.fontSize === "string" && SAFE_FONT_SIZE.test(mark.attrs.fontSize.trim()) ? mark.attrs.fontSize.trim() : undefined;
+      if (color || fontSize) {
+        return (
+          <span key={k} style={{ ...(color ? { color } : {}), ...(fontSize ? { fontSize } : {}) }}>
+            {node}
+          </span>
+        );
+      }
+    }
     if (mark.type === "link" && typeof mark.attrs?.href === "string" && SAFE_HREF.test(mark.attrs.href)) {
       const href = mark.attrs.href;
       return href.startsWith("/") ? (
@@ -38,17 +60,49 @@ function applyMarks(text: ReactNode, marks: Mark[] = [], key: string): ReactNode
   }, text);
 }
 
+function alignStyle(attrs?: Record<string, unknown>) {
+  const align = typeof attrs?.textAlign === "string" && VALID_ALIGN.has(attrs.textAlign) ? attrs.textAlign : undefined;
+  return align && align !== "left" ? { textAlign: align as "center" | "right" | "justify" } : undefined;
+}
+
 function renderNode(node: RichNode, key: string): ReactNode {
   const children = node.content?.map((child, i) => renderNode(child, `${key}-${i}`));
   switch (node.type) {
     case "text":
       return applyMarks(node.text ?? "", node.marks, key);
     case "paragraph":
-      return <p key={key}>{children}</p>;
+      return (
+        <p key={key} style={alignStyle(node.attrs)}>
+          {children}
+        </p>
+      );
     case "heading": {
       const level = Number(node.attrs?.level);
+      const style = alignStyle(node.attrs);
       // headings inside content start at h2: the page title is the h1
-      return level >= 3 ? <h3 key={key}>{children}</h3> : <h2 key={key}>{children}</h2>;
+      return level >= 3 ? (
+        <h3 key={key} style={style}>
+          {children}
+        </h3>
+      ) : (
+        <h2 key={key} style={style}>
+          {children}
+        </h2>
+      );
+    }
+    case "image": {
+      const src = typeof node.attrs?.src === "string" && SAFE_IMG_SRC.test(node.attrs.src) ? node.attrs.src : null;
+      if (!src) return null;
+      const alt = typeof node.attrs?.alt === "string" ? node.attrs.alt : "";
+      const align = typeof node.attrs?.align === "string" ? node.attrs.align : "center";
+      const width = typeof node.attrs?.width === "string" ? (IMAGE_WIDTH_CSS[node.attrs.width] ?? "100%") : "100%";
+      const margin = align === "center" ? "1rem auto" : align === "right" ? "1rem 0 1rem auto" : "1rem auto 1rem 0";
+      return (
+        <figure key={key} style={{ maxWidth: width, margin }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- media URL from storage or external */}
+          <img src={src} alt={alt} style={{ width: "100%", height: "auto", borderRadius: "0.5rem", display: "block" }} />
+        </figure>
+      );
     }
     case "bulletList":
       return <ul key={key}>{children}</ul>;
