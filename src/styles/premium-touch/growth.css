@@ -571,6 +571,362 @@
   letter-spacing: 0.08em;
   color: var(--color-muted-foreground);
 }
+
+/* ---------- Countdown Block Variations (boxed / tinted / burgundy / arc_rings / dotted_rings) ---------- */
+.cd-v {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-radius: var(--radius-md, 12px);
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+}
+.cd-v__eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.cd-v__heading {
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  line-height: 1.36;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+.cd-v__status {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+  text-align: center;
+  padding-block: 0.75rem;
+}
+.cd-v__cta {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-sm, 4px);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+}
+.cd-v__cta--primary {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+.cd-v__cta--primary:hover {
+  background-color: var(--color-primary-hover);
+}
+.cd-v__cta--secondary {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface, #ffffff);
+  color: var(--color-foreground);
+}
+.cd-v__cta--secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.cd-v__cta--light {
+  background-color: var(--color-background, #faf7f2);
+  color: var(--color-foreground, #1f1a17);
+}
+.cd-v__cta--light:hover {
+  background-color: var(--color-muted, #f2ece4);
+}
+
+/* 01 · Boxed Tiles */
+.cd-v--boxed {
+  background-color: var(--color-surface, #ffffff);
+}
+.cd-v--boxed .cd-v__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+.cd-v--boxed .cd-v__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.cd-v--boxed .cd-v__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.5rem;
+  border-radius: var(--radius-sm, 6px);
+  background-color: var(--color-background, #faf7f2);
+  border: 1px solid var(--color-border);
+  gap: 0.25rem;
+}
+.cd-v--boxed .cd-v__val {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cd-v--boxed .cd-v__tile:last-child .cd-v__val {
+  color: var(--color-primary);
+}
+.cd-v--boxed .cd-v__lbl {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* 02 · Minimalist Tinted */
+.cd-v--tinted {
+  background-color: var(--color-muted);
+}
+.cd-v--tinted .cd-v__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.cd-v--tinted .cd-v__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+.cd-v--tinted .cd-v__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+.cd-v--tinted .cd-v__val {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.3rem + 1vw, 2.25rem);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cd-v--tinted .cd-v__unit--secs .cd-v__val {
+  color: var(--color-primary);
+}
+.cd-v--tinted .cd-v__lbl {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+}
+.cd-v--tinted .cd-v__sep {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--color-muted-foreground);
+}
+
+/* 03 · Deep Burgundy */
+.cd-v--burgundy {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  border-color: var(--color-primary);
+}
+.cd-v--burgundy .cd-v__eyebrow {
+  color: #ffecef;
+}
+.cd-v--burgundy .cd-v__heading {
+  color: var(--color-primary-foreground);
+}
+.cd-v--burgundy .cd-v__status {
+  color: #ffecef;
+}
+.cd-v--burgundy .cd-v__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.cd-v--burgundy .cd-v__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+.cd-v--burgundy .cd-v__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.5rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  gap: 0.25rem;
+}
+.cd-v--burgundy .cd-v__val {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--color-primary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cd-v--burgundy .cd-v__lbl {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #ffecef;
+}
+
+/* 04 · Circular Arc Rings */
+.cd-v--arc_rings {
+  background-color: var(--color-surface, #ffffff);
+}
+.cd-v--arc_rings .cd-v__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cd-v--arc_rings .cd-v__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.cd-v--arc_rings .cd-v__top-link {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+.cd-v--arc_rings .cd-v__top-link:hover {
+  color: var(--color-primary-hover);
+}
+.cd-v--arc_rings .cd-v__rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.cd-v--arc_rings .cd-v__ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+}
+.cd-v--arc_rings .cd-v__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.cd-v--arc_rings .cd-v__track {
+  color: var(--color-border);
+}
+.cd-v--arc_rings .cd-v__arc {
+  color: var(--color-primary);
+  transition: stroke-dashoffset 300ms ease-out;
+}
+.cd-v--arc_rings .cd-v__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cd-v--arc_rings .cd-v__val {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 0.8rem + 0.6vw, 1.375rem);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.cd-v--arc_rings .cd-v__ring:last-child .cd-v__val {
+  color: var(--color-primary);
+}
+.cd-v--arc_rings .cd-v__lbl {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+}
+
+/* 05 · Dotted Ring Dial */
+.cd-v--dotted_rings {
+  background-color: var(--color-foreground, #1f1a17);
+  color: var(--color-background, #faf7f2);
+  border-color: var(--color-foreground, #1f1a17);
+}
+.cd-v--dotted_rings .cd-v__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cd-v--dotted_rings .cd-v__eyebrow {
+  color: #ffecef;
+  letter-spacing: 0.14em;
+}
+.cd-v--dotted_rings .cd-v__sub {
+  font-size: 0.875rem;
+  color: #f2ece4;
+}
+.cd-v--dotted_rings .cd-v__status {
+  color: #f2ece4;
+}
+.cd-v--dotted_rings .cd-v__dials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.cd-v--dotted_rings .cd-v__dial-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cd-v--dotted_rings .cd-v__dial {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.cd-v--dotted_rings .cd-v__val {
+  position: absolute;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 0.8rem + 0.6vw, 1.375rem);
+  font-weight: 600;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.cd-v--dotted_rings .cd-v__lbl {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #ffecef;
+}
+.cd-v--dotted_rings .cd-v__dot--on {
+  color: #ffecef;
+  opacity: 1;
+}
+.cd-v--dotted_rings .cd-v__dot--off {
+  color: var(--color-muted-foreground);
+  opacity: 0.35;
+}
 .cms-tabs__list {
   display: flex;
   flex-wrap: wrap;
@@ -851,6 +1207,35 @@
   align-items: center;
   text-align: center;
   margin-inline: auto;
+}
+.cms-stack--right {
+  align-items: flex-end;
+  text-align: right;
+  margin-left: auto;
+}
+.cms-stack--w-narrow {
+  max-width: 28rem;
+}
+.cms-stack--w-medium {
+  max-width: 40rem;
+}
+.cms-stack--w-wide {
+  max-width: 56rem;
+}
+.cms-stack--w-full {
+  max-width: 100%;
+}
+.cms-stack--font-serif {
+  font-family: var(--font-heading);
+}
+.cms-stack--font-sans {
+  font-family: var(--font-body);
+}
+.cms-stack--font-italic {
+  font-style: italic;
+}
+.cms-stack--font-mono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 }
 .cms-stack .display,
 .cms-stack .h2,

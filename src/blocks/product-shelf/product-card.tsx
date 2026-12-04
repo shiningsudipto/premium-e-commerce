@@ -36,16 +36,26 @@ export function badgeFor(product: ProductSummary, labels: BadgeLabels): Badge | 
   return null;
 }
 
-// A product card: second angle on hover, badge, quick add, title, colours and price. The whole
-// card is one link (the title's ::after covers it), with quick add above it.
+export type ProductCardStyle =
+  | "default"
+  | "editorial"
+  | "framed"
+  | "merchandising"
+  | "quick_select"
+  | "tinted_pill"
+  | "overlay";
+
+// A product card: second angle on hover (default) or one of the 6 editorial variations.
 export async function ProductCard({
   product,
   market,
   index,
+  cardStyle = "default",
 }: {
   product: ProductSummary;
   market: MarketRef;
   index: number;
+  cardStyle?: ProductCardStyle;
 }) {
   const t = await getTranslations("product");
   const productHref = href(market, `/products/${product.handle}`);
@@ -64,6 +74,249 @@ export async function ProductCard({
   const alt = colour
     ? t("cardAltColour", { title: product.title, colour: colour.toLowerCase() })
     : t("cardAlt", { title: product.title });
+  const quickLabels = {
+    add: t("quickAdd"),
+    added: t("added"),
+    soldOut: t("soldOut"),
+    addAria: t("quickAddAria", { title: product.title }),
+    soldOutAria: t("soldOutAria", { title: product.title }),
+  };
+
+  // Variation 1: Classic Editorial
+  if (cardStyle === "editorial") {
+    return (
+      <li className="flex flex-col flex-1 bg-white border border-[#E6DFD5] rounded-xl overflow-hidden">
+        <Link href={productHref} className="block aspect-[4/3] w-full overflow-hidden bg-[#F2ECE4] relative">
+          <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+          {badge && <span className={`badge badge--${badge.kind}`}>{badge.label}</span>}
+        </Link>
+        <div className="flex flex-col flex-1 justify-between p-6 gap-5">
+          <div className="flex flex-col gap-2">
+            {product.tags[0] && (
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#4D0F28]">{product.tags[0]}</span>
+            )}
+            <h3 className="h4 leading-snug text-[#1F1A17]">
+              <Link href={productHref} className="hover:underline" style={{ color: "inherit" }}>
+                {product.title}
+              </Link>
+            </h3>
+          </div>
+          <footer className="flex items-center justify-between pt-4 border-t border-[#E6DFD5] gap-4">
+            {amount && (
+              <span className="text-base font-semibold text-[#1F1A17] tabular-nums">
+                {amount}
+                {onSale && (
+                  <s className="ml-2 text-xs font-normal text-[#6B625C]">{fmt(price!.compareAtMinor!)}</s>
+                )}
+              </span>
+            )}
+            <QuickAdd
+              handle={product.handle}
+              title={product.title}
+              productHref={productHref}
+              soldOut={!product.availableForSale}
+              labels={quickLabels}
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] whitespace-nowrap disabled:opacity-50"
+            />
+          </footer>
+        </div>
+      </li>
+    );
+  }
+
+  // Variation 2: Atelier Framed
+  if (cardStyle === "framed") {
+    return (
+      <li className="flex flex-col flex-1 justify-between bg-white border border-[#E6DFD5] rounded-xl p-4 gap-5">
+        <div className="flex flex-col gap-4">
+          <Link
+            href={productHref}
+            className="block aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#F2ECE4] border border-[#E6DFD5] relative"
+          >
+            <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+            {badge && <span className={`badge badge--${badge.kind}`}>{badge.label}</span>}
+          </Link>
+          <div className="flex flex-col gap-1.5 px-1">
+            {product.tags[0] && (
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#4D0F28]">{product.tags[0]}</span>
+            )}
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="h4 leading-snug text-[#1F1A17]">
+                <Link href={productHref} className="hover:underline" style={{ color: "inherit" }}>
+                  {product.title}
+                </Link>
+              </h3>
+              {amount && (
+                <span className="text-base font-semibold text-[#1F1A17] tabular-nums whitespace-nowrap">{amount}</span>
+              )}
+            </div>
+          </div>
+        </div>
+        <QuickAdd
+          handle={product.handle}
+          title={product.title}
+          productHref={productHref}
+          soldOut={!product.availableForSale}
+          labels={quickLabels}
+          className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] disabled:opacity-50"
+        />
+      </li>
+    );
+  }
+
+  // Variation 3: Merchandising + Swatches
+  if (cardStyle === "merchandising") {
+    return (
+      <li className="flex flex-col flex-1 bg-white border border-[#E6DFD5] rounded-xl overflow-hidden">
+        <Link href={productHref} className="relative block aspect-[4/3] w-full overflow-hidden bg-[#F2ECE4]">
+          <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+          {badge && (
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-white border border-[#E6DFD5] text-xs font-semibold uppercase tracking-wider text-[#4D0F28]">
+              {badge.label}
+            </span>
+          )}
+        </Link>
+        <div className="flex flex-col flex-1 justify-between p-6 gap-5">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="h4 leading-snug text-[#1F1A17]">
+                <Link href={productHref} className="hover:underline" style={{ color: "inherit" }}>
+                  {product.title}
+                </Link>
+              </h3>
+              {amount && (
+                <span className="text-base font-semibold text-[#1F1A17] tabular-nums whitespace-nowrap">{amount}</span>
+              )}
+            </div>
+            <Swatches colours={product.swatches} />
+          </div>
+          <footer className="grid grid-cols-2 gap-3 pt-4 border-t border-[#E6DFD5]">
+            <Link
+              href={productHref}
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:border-[#4D0F28] hover:text-[#4D0F28] whitespace-nowrap"
+              style={{ color: "#1F1A17" }}
+            >
+              Details
+            </Link>
+            <QuickAdd
+              handle={product.handle}
+              title={product.title}
+              productHref={productHref}
+              soldOut={!product.availableForSale}
+              labels={quickLabels}
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] whitespace-nowrap disabled:opacity-50"
+            />
+          </footer>
+        </div>
+      </li>
+    );
+  }
+
+  // Variation 4: Quick-Action
+  if (cardStyle === "quick_select") {
+    return (
+      <li className="flex flex-col flex-1 bg-white border border-[#E6DFD5] rounded-xl overflow-hidden">
+        <Link href={productHref} className="block aspect-[4/3] w-full overflow-hidden bg-[#F2ECE4] relative">
+          <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+          {badge && <span className={`badge badge--${badge.kind}`}>{badge.label}</span>}
+        </Link>
+        <div className="flex flex-col flex-1 justify-between p-6 gap-5">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="h4 leading-snug text-[#1F1A17]">
+                <Link href={productHref} className="hover:underline" style={{ color: "inherit" }}>
+                  {product.title}
+                </Link>
+              </h3>
+              {amount && (
+                <span className="text-base font-semibold text-[#1F1A17] tabular-nums whitespace-nowrap">{amount}</span>
+              )}
+            </div>
+            <Swatches colours={product.swatches} />
+          </div>
+          <QuickAdd
+            handle={product.handle}
+            title={product.title}
+            productHref={productHref}
+            soldOut={!product.availableForSale}
+            labels={quickLabels}
+            className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:border-[#4D0F28] hover:text-[#4D0F28] disabled:opacity-50"
+          />
+        </div>
+      </li>
+    );
+  }
+
+  // Variation 5: Tinted Surface + Pill
+  if (cardStyle === "tinted_pill") {
+    return (
+      <li className="flex flex-col flex-1 justify-between bg-[#F2ECE4] border border-[#E6DFD5] rounded-xl p-5 gap-5">
+        <div className="flex flex-col gap-4 text-center items-center">
+          <Link
+            href={productHref}
+            className="block aspect-[4/3] w-full overflow-hidden rounded-lg bg-white border border-[#E6DFD5] relative"
+          >
+            <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+            {badge && <span className={`badge badge--${badge.kind}`}>{badge.label}</span>}
+          </Link>
+          <div className="flex flex-col gap-1 items-center">
+            <h3 className="h4 leading-snug text-[#1F1A17]">
+              <Link href={productHref} className="hover:underline" style={{ color: "inherit" }}>
+                {product.title}
+              </Link>
+            </h3>
+            {amount && <span className="text-base font-semibold text-[#4D0F28] tabular-nums pt-1">{amount}</span>}
+          </div>
+        </div>
+        <Link
+          href={productHref}
+          className="w-full inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C]"
+          style={{ color: "#FFFFFF" }}
+        >
+          Shop Now
+        </Link>
+      </li>
+    );
+  }
+
+  // Variation 6: Editorial Overlay
+  if (cardStyle === "overlay") {
+    return (
+      <li className="relative flex flex-col flex-1 justify-end min-h-80 rounded-xl overflow-hidden border border-[#E6DFD5] bg-[#1F1A17]">
+        <div className="absolute inset-0">
+          <Media image={product.images[0]} art={art} tone={tone} alt={alt} sizes="(min-width: 1024px) 25vw, 50vw" />
+        </div>
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#1F1A17]/90 via-[#1F1A17]/35 to-transparent"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col gap-3 p-6">
+          <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              {(badge?.label || product.tags[0]) && (
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#FFECEF]">
+                  {badge?.label ?? product.tags[0]}
+                </span>
+              )}
+              <h3 className="h4 leading-snug text-white">
+                <Link href={productHref} className="hover:underline" style={{ color: "#FFFFFF" }}>
+                  {product.title}
+                </Link>
+              </h3>
+            </div>
+            {amount && <span className="text-base font-semibold text-white tabular-nums whitespace-nowrap">{amount}</span>}
+          </div>
+          <Link
+            href={productHref}
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:bg-[#4D0F28] hover:text-white"
+            style={{ color: "#1F1A17" }}
+          >
+            Quick View →
+          </Link>
+        </div>
+      </li>
+    );
+  }
 
   return (
     <li className="card">

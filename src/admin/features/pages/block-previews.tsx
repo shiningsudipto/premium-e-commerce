@@ -55,6 +55,46 @@ export const BLOCK_PREVIEWS: Record<string, BlockPreview[]> = {
       src: "/block-previews/6-blogs-variation-ui-preview.png",
     },
   ],
+  product_grid: [
+    {
+      key: "variations",
+      label: "6 Product Card Variations",
+      hint: "01 Classic Editorial · 02 Atelier Framed · 03 Merchandising + Swatches · 04 Quick-Action · 05 Tinted Surface + Pill · 06 Editorial Overlay.",
+      src: "/block-previews/6-products-variation-ui-preview.png",
+    },
+  ],
+  button: [
+    {
+      key: "variations",
+      label: "Button Variations",
+      hint: "Primary, Secondary, Tonal, Ghost, Pill, With Arrow, Underline, and Charcoal—plus custom radius, colors, borders, and hover states.",
+      src: "/block-previews/6-buttons-variation-ui-preview.png",
+    },
+  ],
+  hero: [
+    {
+      key: "variations",
+      label: "6 Hero Variations",
+      hint: "01 Editorial Split · 02 Full-Bleed Overlay · 03 Tinted Centered · 04 Bento Grid · 05 Asymmetric Spotlight · 06 Architectural 50/50.",
+      src: "/block-previews/6-hero-preview (1).png",
+    },
+  ],
+  accordion: [
+    {
+      key: "variations",
+      label: "3 Accordion Variations",
+      hint: "01 Minimalist Hairline (+/−) · 02 Carded Separated (Outlined) · 03 Tinted Numbered (01, 02, 03).",
+      src: "/block-previews/3-accordion-preview.png",
+    },
+  ],
+  countdown: [
+    {
+      key: "variations",
+      label: "5 Countdown Variations",
+      hint: "01 Boxed Tiles · 02 Minimalist Tinted · 03 Deep Burgundy · 04 Circular Arc Rings · 05 Dotted Ring Dial.",
+      src: "/block-previews/5-countdown-preview.png",
+    },
+  ],
 };
 
 export const hasPreview = (type: string) => !!BLOCK_PREVIEWS[type]?.length;
@@ -95,7 +135,7 @@ export function BlockPreviewButton({
         <EyeIcon />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-4xl">
+        <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{label}: how it looks</DialogTitle>
             <DialogDescription>{current.hint}</DialogDescription>
@@ -116,7 +156,7 @@ export function BlockPreviewButton({
               ))}
             </div>
           )}
-          <div className="overflow-hidden rounded-md border bg-muted/40">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-md border bg-muted/40">
             {/* eslint-disable-next-line @next/next/no-img-element -- static screenshots, shown at their own size */}
             <img src={current.src} alt={`${label}, ${current.label}`} className="block h-auto w-full" />
           </div>

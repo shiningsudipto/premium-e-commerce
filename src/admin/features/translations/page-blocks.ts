@@ -37,9 +37,14 @@ type PropSpec = { path: string; label: string; kind: FieldKind; max?: number; it
 // links, handles, media, enums, numbers, switches, custom HTML and settings aren't translated.
 const BLOCK_TEXT: Record<string, PropSpec[]> = {
   hero: [
+    { path: "eyebrow", label: "Eyebrow", kind: "text", max: 80 },
+    { path: "badge", label: "Badge", kind: "text", max: 60 },
     { path: "heading", label: "Heading", kind: "text", max: 200 },
     { path: "subheading", label: "Subheading", kind: "long", max: 500 },
     { path: "ctaLabel", label: "Button label", kind: "text", max: 60 },
+    { path: "secondaryCtaLabel", label: "Secondary button label", kind: "text", max: 60 },
+    { path: "highlights[].value", label: "Highlight value", kind: "text", max: 40, item: "Highlight" },
+    { path: "highlights[].label", label: "Highlight label", kind: "text", max: 80, item: "Highlight" },
   ],
   rich_text: [{ path: "document", label: "Text", kind: "rich" }],
   image: [
@@ -69,7 +74,11 @@ const BLOCK_TEXT: Record<string, PropSpec[]> = {
     { path: "items[].question", label: "Question", kind: "text", max: 300, item: "Item" },
     { path: "items[].answer", label: "Answer", kind: "rich", item: "Item" },
   ],
-  countdown: [{ path: "heading", label: "Heading", kind: "text", max: 200 }],
+  countdown: [
+    { path: "eyebrow", label: "Eyebrow", kind: "text", max: 80 },
+    { path: "heading", label: "Heading", kind: "text", max: 200 },
+    { path: "ctaLabel", label: "Button label", kind: "text", max: 60 },
+  ],
   newsletter: [
     { path: "heading", label: "Heading", kind: "text", max: 200 },
     { path: "body", label: "Text", kind: "long", max: 500 },
@@ -80,6 +89,7 @@ const BLOCK_TEXT: Record<string, PropSpec[]> = {
     { path: "items[].content", label: "Content", kind: "rich", item: "Tab" },
   ],
   accordion: [
+    { path: "title", label: "Title", kind: "text", max: 200 },
     { path: "items[].title", label: "Title", kind: "text", max: 200, item: "Item" },
     { path: "items[].content", label: "Content", kind: "rich", item: "Item" },
   ],

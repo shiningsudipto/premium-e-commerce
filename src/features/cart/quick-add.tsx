@@ -15,12 +15,14 @@ export function QuickAdd({
   productHref,
   soldOut,
   labels,
+  className,
 }: {
   handle: string;
   title: string;
   productHref: string;
   soldOut: boolean;
   labels: { add: string; added: string; soldOut: string; addAria: string; soldOutAria: string };
+  className?: string;
 }) {
   const t = useTranslations("product");
   const bagErrorMessage = useBagErrorMessage();
@@ -47,7 +49,7 @@ export function QuickAdd({
   return (
     <>
       <button
-        className={buttonClass("primary", "card__quick")}
+        className={className ?? buttonClass("primary", "card__quick")}
         type="button"
         disabled={soldOut || pending}
         aria-label={soldOut ? labels.soldOutAria : labels.addAria}

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { ProductCard, ProductGridSkeleton } from "../product-shelf/product-card";
+import { ProductCard, ProductGridSkeleton, type ProductCardStyle } from "../product-shelf/product-card";
 import { NewsletterForm } from "../letters/newsletter-form";
 import { artFor } from "../../components/storefront/art";
 import { Icon } from "../../components/storefront/icon";
@@ -56,9 +56,230 @@ const items = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[
 
 const RENDERERS: Record<string, Renderer> = {
   hero: (p, ctx) => {
-    const align = p.align === "left" || p.align === "right" ? p.align : "center";
+    const style = str(p.style) ?? "classic";
+    const eyebrow = str(p.eyebrow);
+    const badge = str(p.badge);
+    const heading = str(p.heading);
+    const subheading = str(p.subheading);
     const cta = link(p.ctaHref, ctx);
+    const ctaLabel = str(p.ctaLabel);
+    const secondaryCta = link(p.secondaryCtaHref, ctx);
+    const secondaryCtaLabel = str(p.secondaryCtaLabel);
     const image = mediaOf(p.imageMediaId, ctx);
+    const art = artFor(heading ?? "");
+    const highlights = items(p.highlights)
+      .map((h) => ({ value: str(h.value), label: str(h.label) }))
+      .filter((h) => h.value || h.label);
+
+    if (style === "split") {
+      return (
+        <section className="hero-v hero-v--split" data-component-variant="split">
+          <div className="hero-v__grid">
+            <div className="hero-v__copy">
+              {eyebrow && <span className="hero-v__eyebrow">{eyebrow}</span>}
+              {heading && <h2 className="hero-v__heading">{heading}</h2>}
+              {subheading && <p className="hero-v__sub">{subheading}</p>}
+              {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
+                <div className="hero-v__actions">
+                  {cta && ctaLabel && (
+                    <Link className="hero-v__btn-primary" href={cta}>
+                      {ctaLabel}
+                    </Link>
+                  )}
+                  {secondaryCta && secondaryCtaLabel && (
+                    <Link className="hero-v__btn-secondary" href={secondaryCta}>
+                      {secondaryCtaLabel}
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="hero-v__media">
+              <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 50vw, 100vw" priority={ctx.depth === 0} />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    if (style === "overlay") {
+      return (
+        <section className="hero-v hero-v--overlay" data-component-variant="overlay">
+          <div className="hero-v__bg">
+            <Media image={image} art={art} alt="" decorative sizes="100vw" priority={ctx.depth === 0} />
+          </div>
+          <div className="hero-v__scrim" aria-hidden="true" />
+          <div className="hero-v__copy">
+            {eyebrow && <span className="hero-v__eyebrow">{eyebrow}</span>}
+            {heading && <h2 className="hero-v__heading">{heading}</h2>}
+            {subheading && <p className="hero-v__sub">{subheading}</p>}
+            {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
+              <div className="hero-v__actions">
+                {cta && ctaLabel && (
+                  <Link className="hero-v__btn-light" href={cta}>
+                    {ctaLabel}
+                  </Link>
+                )}
+                {secondaryCta && secondaryCtaLabel && (
+                  <Link className="hero-v__btn-ghost" href={secondaryCta}>
+                    {secondaryCtaLabel}
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    if (style === "centered") {
+      const stripImages = [
+        image,
+        mediaOf(p.showcaseImage2MediaId, ctx),
+        mediaOf(p.showcaseImage3MediaId, ctx),
+      ].filter((img): img is NonNullable<typeof img> => Boolean(img));
+      const useMulti = stripImages.length > 1;
+      return (
+        <section className="hero-v hero-v--centered" data-component-variant="centered">
+          <div className="hero-v__copy">
+            {eyebrow && <span className="hero-v__eyebrow">{eyebrow}</span>}
+            {heading && <h2 className="hero-v__heading">{heading}</h2>}
+            {subheading && <p className="hero-v__sub">{subheading}</p>}
+            {cta && ctaLabel && (
+              <div className="hero-v__actions">
+                <Link className="hero-v__btn-primary" href={cta}>
+                  {ctaLabel}
+                </Link>
+              </div>
+            )}
+          </div>
+          {stripImages.length > 0 && (
+            <div className={`hero-v__strip ${useMulti ? "hero-v__strip--multi" : "hero-v__strip--single"}`}>
+              {stripImages.map((img, i) => (
+                <div key={i} className="hero-v__media">
+                  <Media
+                    image={img}
+                    art={art}
+                    alt=""
+                    decorative
+                    sizes={useMulti ? "(min-width: 768px) 33vw, 100vw" : "90vw"}
+                    priority={ctx.depth === 0 && i === 0}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    if (style === "bento") {
+      const bentoStats = highlights.slice(0, 2);
+      return (
+        <section className="hero-v hero-v--bento" data-component-variant="bento">
+          <div className="hero-v__main">
+            {(eyebrow || badge) && (
+              <div className="hero-v__top">
+                {eyebrow ? <span className="hero-v__eyebrow">{eyebrow}</span> : <span />}
+                {badge && <span className="hero-v__badge">{badge}</span>}
+              </div>
+            )}
+            <div className="hero-v__copy">
+              {heading && <h2 className="hero-v__heading">{heading}</h2>}
+              {subheading && <p className="hero-v__sub">{subheading}</p>}
+              {cta && ctaLabel && (
+                <div className="hero-v__actions">
+                  <Link className="hero-v__btn-light" href={cta}>
+                    {ctaLabel}
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="hero-v__side">
+            <div className="hero-v__media">
+              <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 42vw, 100vw" priority={ctx.depth === 0} />
+            </div>
+            {bentoStats.length > 0 && (
+              <div className="hero-v__stats">
+                {bentoStats.map((st, i) => (
+                  <div key={i} className="hero-v__stat">
+                    {st.value && <span className="hero-v__stat-val">{st.value}</span>}
+                    {st.label && <span className="hero-v__stat-lbl">{st.label}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    if (style === "asymmetric") {
+      return (
+        <section className="hero-v hero-v--asymmetric" data-component-variant="asymmetric">
+          <div className="hero-v__card">
+            {eyebrow && <span className="hero-v__eyebrow">{eyebrow}</span>}
+            {heading && <h2 className="hero-v__heading">{heading}</h2>}
+            {subheading && <p className="hero-v__sub">{subheading}</p>}
+            {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
+              <div className="hero-v__actions">
+                {cta && ctaLabel && (
+                  <Link className="hero-v__btn-primary" href={cta}>
+                    {ctaLabel}
+                  </Link>
+                )}
+                {secondaryCta && secondaryCtaLabel && (
+                  <Link className="hero-v__link" href={secondaryCta}>
+                    {secondaryCtaLabel}
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="hero-v__media">
+            <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 75vw, 100vw" priority={ctx.depth === 0} />
+          </div>
+        </section>
+      );
+    }
+
+    if (style === "architectural") {
+      const specs = highlights.slice(0, 3);
+      return (
+        <section className="hero-v hero-v--architectural" data-component-variant="architectural">
+          <div className="hero-v__left">
+            <div className="hero-v__copy">
+              {eyebrow && <span className="hero-v__eyebrow">{eyebrow}</span>}
+              {heading && <h2 className="hero-v__heading">{heading}</h2>}
+              {subheading && <p className="hero-v__sub">{subheading}</p>}
+              {cta && ctaLabel && (
+                <div className="hero-v__actions">
+                  <Link className="hero-v__btn-primary" href={cta}>
+                    {ctaLabel}
+                  </Link>
+                </div>
+              )}
+            </div>
+            {specs.length > 0 && (
+              <div className="hero-v__specs">
+                {specs.map((sp, i) => (
+                  <div key={i} className="hero-v__spec">
+                    <span className="hero-v__spec-num">{sp.value ?? String(i + 1).padStart(2, "0")}</span>
+                    {sp.label && <span className="hero-v__spec-lbl">{sp.label}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="hero-v__media">
+            <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 50vw, 100vw" priority={ctx.depth === 0} />
+          </div>
+        </section>
+      );
+    }
+
+    const align = p.align === "left" || p.align === "right" ? p.align : "center";
     return (
       <section
         className={`block-hero${align !== "left" ? ` block-hero--${align}` : ""}${image ? "block-hero--image" : ""}`}
@@ -67,7 +288,7 @@ const RENDERERS: Record<string, Renderer> = {
           <div className="block-hero__media">
             <Media
               image={image}
-              art={artFor(str(p.heading) ?? "")}
+              art={art}
               alt=""
               decorative
               sizes="100vw"
@@ -76,11 +297,11 @@ const RENDERERS: Record<string, Renderer> = {
           </div>
         )}
         <div className="block-hero__body">
-          <h2 className="h2">{str(p.heading)}</h2>
-          {str(p.subheading) && <p className="lede">{str(p.subheading)}</p>}
-          {cta && str(p.ctaLabel) && (
+          <h2 className="h2">{heading}</h2>
+          {subheading && <p className="lede">{subheading}</p>}
+          {cta && ctaLabel && (
             <Link className="btn btn--primary" href={cta}>
-              {str(p.ctaLabel)}
+              {ctaLabel}
             </Link>
           )}
         </div>
@@ -96,8 +317,21 @@ const RENDERERS: Record<string, Renderer> = {
     const elements = Array.isArray(p.elements) ? (p.elements as StackElement[]) : [];
     const bg =
       p.background === "tinted" || p.background === "light" ? ` cms-stack--card cms-stack--${p.background}` : "";
+    const alignCls = p.align === "center" ? " cms-stack--center" : p.align === "right" ? " cms-stack--right" : "";
+    const widthCls =
+      p.width === "narrow" || p.width === "wide" || p.width === "full" || p.width === "medium"
+        ? ` cms-stack--w-${p.width}`
+        : "";
+    const fontCls =
+      p.fontStyle === "serif" || p.fontStyle === "sans" || p.fontStyle === "italic" || p.fontStyle === "mono"
+        ? ` cms-stack--font-${p.fontStyle}`
+        : "";
+    const sectionColor = str(p.color);
     return (
-      <div className={`cms-stack${bg}${p.align === "center" ? "cms-stack--center" : ""}`}>
+      <div
+        className={`cms-stack${bg}${alignCls}${widthCls}${fontCls}`}
+        style={sectionColor ? { color: sectionColor } : undefined}
+      >
         {elements.map((el, i) => (
           <StackPart key={i} el={el} ctx={ctx} />
         ))}
@@ -320,6 +554,11 @@ const RENDERERS: Record<string, Renderer> = {
     const layout = gridLayout(p);
     const limit = layout.count;
     const title = blockHead(p);
+    const cardStyle: ProductCardStyle =
+      typeof p.cardStyle === "string" &&
+      ["default", "editorial", "framed", "merchandising", "quick_select", "tinted_pill", "overlay"].includes(p.cardStyle)
+        ? (p.cardStyle as ProductCardStyle)
+        : "default";
     if (p.source === "products") {
       // hand-picked, in the editor's order; pieces no longer on sale are simply skipped
       const picked = (Array.isArray(p.productIds) ? p.productIds : [])
@@ -332,7 +571,7 @@ const RENDERERS: Record<string, Renderer> = {
           {title}
           <ul className={layout.className} style={layout.style}>
             {picked.map((product, i) => (
-              <ProductCard key={product.id} product={product} market={ctx.market} index={i} />
+              <ProductCard key={product.id} product={product} market={ctx.market} index={i} cardStyle={cardStyle} />
             ))}
           </ul>
         </section>
@@ -345,7 +584,14 @@ const RENDERERS: Record<string, Renderer> = {
       <section className="section">
         {title}
         <Suspense fallback={<ProductGridSkeleton count={Math.min(limit, 8)} label="" />}>
-          <ProductGridBlock market={ctx.market} source={source} refHandle={ref} limit={limit} layout={layout} />
+          <ProductGridBlock
+            market={ctx.market}
+            source={source}
+            refHandle={ref}
+            limit={limit}
+            layout={layout}
+            cardStyle={cardStyle}
+          />
         </Suspense>
       </section>
     );
@@ -443,7 +689,14 @@ const RENDERERS: Record<string, Renderer> = {
 
   faq: (p) => <Disclosures title={str(p.title)} items={p.items} titleKey="question" bodyKey="answer" />,
   accordion: (p) => (
-    <Disclosures items={p.items} titleKey="title" bodyKey="content" single={p.allowMultiple !== true} />
+    <Disclosures
+      title={str(p.title)}
+      variant={(str(p.style) as "hairline" | "outlined" | "filled" | undefined) ?? "hairline"}
+      items={p.items}
+      titleKey="title"
+      bodyKey="content"
+      single={p.allowMultiple !== true}
+    />
   ),
 
   tabs: (p) => {
@@ -459,9 +712,23 @@ const RENDERERS: Record<string, Renderer> = {
     const ends = new Intl.DateTimeFormat(ctx.market.locale, { dateStyle: "long", timeStyle: "short" }).format(
       new Date(endsAt),
     );
+    const rawStyle = str(p.style);
+    const style =
+      rawStyle === "boxed" ||
+      rawStyle === "tinted" ||
+      rawStyle === "burgundy" ||
+      rawStyle === "arc_rings" ||
+      rawStyle === "dotted_rings" ||
+      rawStyle === "classic"
+        ? rawStyle
+        : "classic";
     return (
       <Countdown
         heading={heading}
+        eyebrow={str(p.eyebrow)}
+        style={style}
+        ctaLabel={str(p.ctaLabel)}
+        ctaHref={link(p.ctaHref, ctx) ?? undefined}
         endsAt={endsAt}
         hideWhenDone={p.hideWhenDone !== false}
         endsLabel={ctx.labels.countdownEnds.replace("{date}", ends)}
@@ -823,19 +1090,21 @@ async function ProductGridBlock({
   refHandle,
   limit,
   layout,
+  cardStyle = "default",
 }: {
   market: MarketRef;
   source: "category" | "collection";
   refHandle: string;
   limit: number;
   layout: GridLayout;
+  cardStyle?: ProductCardStyle;
 }) {
   const listing = await listProducts(market, { [source]: refHandle, pageSize: limit, facets: "0" }).catch(() => null);
   if (!listing?.items.length) return null;
   return (
     <ul className={layout.className} style={layout.style}>
       {listing.items.map((product, i) => (
-        <ProductCard key={product.id} product={product} market={market} index={i} />
+        <ProductCard key={product.id} product={product} market={market} index={i} cardStyle={cardStyle} />
       ))}
     </ul>
   );
@@ -1347,12 +1616,14 @@ async function CollectionTiles({ market, handles }: { market: MarketRef; handles
 
 function Disclosures({
   title,
+  variant,
   items: raw,
   titleKey,
   bodyKey,
   single,
 }: {
   title?: string;
+  variant?: "hairline" | "outlined" | "filled";
   items: unknown;
   titleKey: string;
   bodyKey: string;
@@ -1362,24 +1633,62 @@ function Disclosures({
   const list = items(raw);
   if (!list.length) return null;
   const group = single ? `acc-${list.length}-${String(list[0]?.[titleKey] ?? "").slice(0, 12)}` : undefined;
+  const mode = variant === "outlined" || variant === "filled" || variant === "hairline" ? variant : undefined;
+
+  if (!mode) {
+    return (
+      <section className="section pdp__details">
+        {title && (
+          <h2 className="h3" style={{ marginBottom: "var(--space-4)" }}>
+            {title}
+          </h2>
+        )}
+        {list.map((item, i) => (
+          <details key={i} name={group}>
+            <summary>
+              {str(item[titleKey])}
+              <Icon name="chevron" size="sm" className="disclosure__chevron" />
+            </summary>
+            <div style={{ paddingTop: "var(--space-3)" }}>
+              <RichText value={item[bodyKey]} />
+            </div>
+          </details>
+        ))}
+      </section>
+    );
+  }
+
   return (
-    <section className="section pdp__details">
+    <section className={`section acc acc--${mode}`} data-component-variant={mode}>
       {title && (
         <h2 className="h3" style={{ marginBottom: "var(--space-4)" }}>
           {title}
         </h2>
       )}
-      {list.map((item, i) => (
-        <details key={i} name={group}>
-          <summary>
-            {str(item[titleKey])}
-            <Icon name="chevron" size="sm" className="disclosure__chevron" />
-          </summary>
-          <div style={{ paddingTop: "var(--space-3)" }}>
-            <RichText value={item[bodyKey]} />
-          </div>
-        </details>
-      ))}
+      <div className="acc__list">
+        {list.map((item, i) => (
+          <details key={i} name={group} className="acc__item" open={i === 0 ? true : undefined}>
+            <summary>
+              {mode === "filled" ? (
+                <span className="acc__title-wrap">
+                  <span className="acc__num">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="acc__title">{str(item[titleKey])}</span>
+                </span>
+              ) : (
+                <span className="acc__title">{str(item[titleKey])}</span>
+              )}
+              {mode === "hairline" ? (
+                <span className="acc__plusminus" aria-hidden="true" />
+              ) : (
+                <Icon name="chevron" size="sm" className="acc__chevron" />
+              )}
+            </summary>
+            <div className="acc__body">
+              <RichText value={item[bodyKey]} />
+            </div>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }
@@ -1477,7 +1786,10 @@ export async function RenderBlocks({
 type StackElement = {
   kind?: string;
   text?: string;
+  tag?: string;
   size?: string;
+  fontStyle?: string;
+  color?: string;
   tone?: string;
   author?: string;
   rows?: { label?: string; value?: string; href?: string }[];
@@ -1486,6 +1798,34 @@ type StackElement = {
   style?: string;
   buttonSize?: string;
 };
+
+const STACK_FONT_STYLE: Record<string, CSSProperties> = {
+  serif: { fontFamily: "var(--font-heading)" },
+  sans: { fontFamily: "var(--font-body)" },
+  italic: { fontStyle: "italic" },
+  mono: { fontFamily: "var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)" },
+};
+
+const STACK_TEXT_SIZE: Record<string, string> = {
+  xs: "0.75rem",
+  sm: "0.875rem",
+  md: "1rem",
+  lg: "1.125rem",
+  xl: "1.375rem",
+};
+
+function stackElStyle(el: StackElement, includeSize: boolean): CSSProperties | undefined {
+  const s: CSSProperties = {
+    ...(el.fontStyle && STACK_FONT_STYLE[el.fontStyle] ? STACK_FONT_STYLE[el.fontStyle] : {}),
+    ...(el.color?.trim() ? { color: el.color.trim() } : {}),
+    ...(includeSize && el.size && STACK_TEXT_SIZE[el.size] ? { fontSize: STACK_TEXT_SIZE[el.size] } : {}),
+  };
+  return Object.keys(s).length ? s : undefined;
+}
+
+function stackTag(raw: string | undefined, fallback: "p" | "h1" | "h2" | "h3" | "h4"): "p" | "h1" | "h2" | "h3" | "h4" {
+  return raw === "p" || raw === "h1" || raw === "h2" || raw === "h3" || raw === "h4" ? raw : fallback;
+}
 
 // "Made to be *repaired,* not replaced." → words in stars become <em> (italic, brand colour);
 // new lines become line breaks.
@@ -1501,12 +1841,33 @@ function accented(text: string): ReactNode {
 function StackPart({ el, ctx }: { el: StackElement; ctx: Ctx }) {
   const text = typeof el.text === "string" ? el.text.trim() : "";
   switch (el.kind) {
-    case "eyebrow":
-      return text ? <p className="eyebrow">{text}</p> : null;
+    case "eyebrow": {
+      if (!text) return null;
+      const Tag = stackTag(el.tag, "p");
+      return (
+        <Tag className="eyebrow" style={stackElStyle(el, true)}>
+          {text}
+        </Tag>
+      );
+    }
     case "heading": {
       if (!text) return null;
-      const cls = el.size === "md" ? "h3" : el.size === "lg" ? "h2" : "display";
-      return <h2 className={cls}>{accented(text)}</h2>;
+      const cls =
+        el.size === "xs"
+          ? "h4"
+          : el.size === "sm"
+            ? "h4"
+            : el.size === "md"
+              ? "h3"
+              : el.size === "lg"
+                ? "h2"
+                : "display";
+      const Tag = stackTag(el.tag, "h2");
+      return (
+        <Tag className={cls} style={stackElStyle(el, false)}>
+          {accented(text)}
+        </Tag>
+      );
     }
     case "text": {
       const paragraphs = text
@@ -1519,19 +1880,21 @@ function StackPart({ el, ctx }: { el: StackElement; ctx: Ctx }) {
           : el.tone === "normal"
             ? "cms-stack__text"
             : "cms-stack__text cms-stack__text--muted";
+      const Tag = stackTag(el.tag, "p");
+      const st = stackElStyle(el, true);
       return (
         <>
           {paragraphs.map((t, i) => (
-            <p key={i} className={cls}>
+            <Tag key={i} className={cls} style={st}>
               {t}
-            </p>
+            </Tag>
           ))}
         </>
       );
     }
     case "quote":
       return text ? (
-        <blockquote className="cms-stack__quote">
+        <blockquote className="cms-stack__quote" style={stackElStyle(el, true)}>
           <p>“{text}”</p>
           {el.author?.trim() && <footer>— {el.author.trim()}</footer>}
         </blockquote>

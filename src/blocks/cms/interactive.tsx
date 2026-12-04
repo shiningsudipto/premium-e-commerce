@@ -160,14 +160,26 @@ function remaining(endsAt: number, now: number) {
 
 // A countdown to `endsAt`. The server renders the heading and the end time; the live numbers
 // start after hydration. When it ends it hides itself or shows the "ended" text.
+export type CountdownStyle = "boxed" | "tinted" | "burgundy" | "arc_rings" | "dotted_rings" | "classic";
+
+const ARC_CIRCUMFERENCE = 2 * Math.PI * 42;
+
 export function Countdown({
   heading,
+  eyebrow,
+  style = "classic",
+  ctaLabel,
+  ctaHref,
   endsAt,
   hideWhenDone,
   endsLabel,
   labels,
 }: {
   heading: string;
+  eyebrow?: string;
+  style?: CountdownStyle;
+  ctaLabel?: string;
+  ctaHref?: string;
   endsAt: string;
   hideWhenDone: boolean;
   endsLabel: string;
@@ -186,24 +198,165 @@ export function Countdown({
   const left = now === null ? null : remaining(end, now);
   if (left?.done && hideWhenDone) return null;
 
+  if (style === "classic") {
+    return (
+      <section className="cms-countdown" aria-label={heading}>
+        <h2 className="h3">{heading}</h2>
+        {left === null ? (
+          <p className="muted">{endsLabel}</p>
+        ) : left.done ? (
+          <p className="muted">{labels.ended}</p>
+        ) : (
+          <p className="cms-countdown__clock" role="timer" aria-live="off">
+            {(["days", "hours", "minutes", "seconds"] as const).map((unit) => (
+              <span key={unit} className="cms-countdown__unit">
+                <strong>{String(left[unit]).padStart(2, "0")}</strong>
+                <span>{labels[unit]}</span>
+              </span>
+            ))}
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  const units = [
+    { key: "days" as const, label: labels.days, max: 30, dots: 24 },
+    { key: "hours" as const, label: labels.hours, max: 24, dots: 12 },
+    { key: "minutes" as const, label: labels.minutes, max: 60, dots: 24 },
+    { key: "seconds" as const, label: labels.seconds, max: 60, dots: 24 },
+  ];
+
+  const statusText = left === null ? endsLabel : left.done ? labels.ended : null;
+
   return (
-    <section className="cms-countdown" aria-label={heading}>
-      <h2 className="h3">{heading}</h2>
-      {left === null ? (
-        <p className="muted">{endsLabel}</p>
-      ) : left.done ? (
-        <p className="muted">{labels.ended}</p>
+    <article className={`cd-v cd-v--${style}`} data-component-variant={style} aria-label={heading}>
+      {style === "arc_rings" ? (
+        <div className="cd-v__top">
+          <div className="cd-v__head">
+            {eyebrow && <span className="cd-v__eyebrow">{eyebrow}</span>}
+            <h3 className="cd-v__heading">{heading}</h3>
+          </div>
+          {ctaHref && ctaLabel && (
+            <a href={ctaHref} className="cd-v__top-link">
+              {ctaLabel}
+            </a>
+          )}
+        </div>
+      ) : style === "dotted_rings" ? (
+        <div className="cd-v__top">
+          <span className="cd-v__eyebrow">{eyebrow || "COUNTDOWN"}</span>
+          <span className="cd-v__sub">{heading}</span>
+        </div>
       ) : (
-        <p className="cms-countdown__clock" role="timer" aria-live="off">
-          {(["days", "hours", "minutes", "seconds"] as const).map((unit) => (
-            <span key={unit} className="cms-countdown__unit">
-              <strong>{String(left[unit]).padStart(2, "0")}</strong>
-              <span>{labels[unit]}</span>
-            </span>
-          ))}
-        </p>
+        <div className="cd-v__head">
+          {eyebrow && <span className="cd-v__eyebrow">{eyebrow}</span>}
+          <h3 className="cd-v__heading">{heading}</h3>
+        </div>
       )}
-    </section>
+
+      {statusText ? (
+        <p className="cd-v__status">{statusText}</p>
+      ) : left ? (
+        style === "tinted" ? (
+          <div className="cd-v__row" role="timer" aria-live="off">
+            {units.map((u, idx) => (
+              <span key={u.key} style={{ display: "contents" }}>
+                {idx > 0 && (
+                  <span className="cd-v__sep" aria-hidden="true">
+                    :
+                  </span>
+                )}
+                <div className={`cd-v__unit${u.key === "seconds" ? " cd-v__unit--secs" : ""}`}>
+                  <span className="cd-v__val">{String(left[u.key]).padStart(2, "0")}</span>
+                  <span className="cd-v__lbl">{u.label}</span>
+                </div>
+              </span>
+            ))}
+          </div>
+        ) : style === "arc_rings" ? (
+          <div className="cd-v__rings" role="timer" aria-live="off">
+            {units.map((u) => {
+              const ratio = Math.max(0, Math.min(1, left[u.key] / u.max));
+              const offset = ARC_CIRCUMFERENCE * (1 - ratio);
+              return (
+                <div key={u.key} className="cd-v__ring">
+                  <svg viewBox="0 0 100 100" className="cd-v__svg" aria-hidden="true">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="3" className="cd-v__track" />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="42"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray={ARC_CIRCUMFERENCE.toFixed(2)}
+                      strokeDashoffset={offset.toFixed(2)}
+                      className="cd-v__arc"
+                    />
+                  </svg>
+                  <div className="cd-v__center">
+                    <span className="cd-v__val">{String(left[u.key]).padStart(2, "0")}</span>
+                    <span className="cd-v__lbl">{u.label}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : style === "dotted_rings" ? (
+          <div className="cd-v__dials" role="timer" aria-live="off">
+            {units.map((u) => {
+              const ratio = Math.max(0, Math.min(1, left[u.key] / u.max));
+              const activeCount = Math.round(ratio * u.dots);
+              return (
+                <div key={u.key} className="cd-v__dial-col">
+                  <div className="cd-v__dial">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                      {Array.from({ length: u.dots }, (_, i) => {
+                        const angle = (i / u.dots) * 2 * Math.PI - Math.PI / 2;
+                        const cx = (50 + 42 * Math.cos(angle)).toFixed(2);
+                        const cy = (50 + 42 * Math.sin(angle)).toFixed(2);
+                        return (
+                          <circle
+                            key={i}
+                            cx={cx}
+                            cy={cy}
+                            r={u.dots === 12 ? "3.2" : "2.2"}
+                            fill="currentColor"
+                            className={i < activeCount ? "cd-v__dot--on" : "cd-v__dot--off"}
+                          />
+                        );
+                      })}
+                    </svg>
+                    <span className="cd-v__val">{String(left[u.key]).padStart(2, "0")}</span>
+                  </div>
+                  <span className="cd-v__lbl">{u.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="cd-v__grid" role="timer" aria-live="off">
+            {units.map((u) => (
+              <div key={u.key} className="cd-v__tile">
+                <span className="cd-v__val">{String(left[u.key]).padStart(2, "0")}</span>
+                <span className="cd-v__lbl">{u.label}</span>
+              </div>
+            ))}
+          </div>
+        )
+      ) : null}
+
+      {(style === "boxed" || style === "tinted" || style === "burgundy") && ctaHref && ctaLabel && (
+        <a
+          href={ctaHref}
+          className={`cd-v__cta cd-v__cta--${style === "tinted" ? "secondary" : style === "burgundy" ? "light" : "primary"}`}
+        >
+          {ctaLabel}
+        </a>
+      )}
+    </article>
   );
 }
 

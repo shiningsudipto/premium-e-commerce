@@ -18,6 +18,17 @@ import {
 // columns × rows, which sets how many products show.
 
 type Source = "collection" | "category" | "products";
+type ProductCardStyle = "default" | "editorial" | "framed" | "merchandising" | "quick_select" | "tinted_pill" | "overlay";
+
+const CARD_STYLES: DropdownItem<ProductCardStyle>[] = [
+  { value: "default", label: "Default", description: "Storefront standard card with second-angle hover" },
+  { value: "editorial", label: "01 · Classic Editorial", description: "White card, 4:3 image, price & Add to Bag footer" },
+  { value: "framed", label: "02 · Atelier Framed", description: "Padded frame, inline price, full-width Add to Bag" },
+  { value: "merchandising", label: "03 · Merchandising + Swatches", description: "Top-left badge, swatches, Details + Add to Bag" },
+  { value: "quick_select", label: "04 · Quick-Action", description: "Swatches & full-width outlined Add to Bag" },
+  { value: "tinted_pill", label: "05 · Tinted Surface + Pill", description: "Warm #F2ECE4 card, centered text, pill CTA" },
+  { value: "overlay", label: "06 · Editorial Overlay", description: "Full-bleed image, dark gradient, white overlay CTA" },
+];
 
 const SOURCES: DropdownItem<Source>[] = [
   { value: "collection", label: "Collection", description: "The first products in a collection" },
@@ -43,6 +54,10 @@ export function ProductGridFields({ schema, props, errors, readOnly, onChange }:
   const id = useId();
   const update = (patch: Record<string, unknown>) => onChange({ ...props, ...patch });
   const source: Source = props.source === "category" || props.source === "products" ? props.source : "collection";
+  const cardStyle: ProductCardStyle =
+    typeof props.cardStyle === "string" && CARD_STYLES.some((c) => c.value === props.cardStyle)
+      ? (props.cardStyle as ProductCardStyle)
+      : "default";
   const ref = typeof props.ref === "string" ? props.ref : "";
   // older blocks only have a limit: show it as rows of 4 until someone changes the layout
   const columns = typeof props.columns === "number" ? props.columns : 4;
@@ -90,6 +105,20 @@ export function ProductGridFields({ schema, props, errors, readOnly, onChange }:
           />
         </div>
         <FieldError>{errors.source}</FieldError>
+      </Field>
+
+      <Field>
+        <FieldLabel htmlFor={`${id}-card-style`}>Card style</FieldLabel>
+        <div id={`${id}-card-style`}>
+          <Dropdown
+            aria-label="Card style"
+            items={CARD_STYLES}
+            value={cardStyle}
+            disabled={readOnly}
+            onChange={(next) => update({ cardStyle: next })}
+            className="sm:max-w-xs"
+          />
+        </div>
       </Field>
 
       {source === "category" && (
