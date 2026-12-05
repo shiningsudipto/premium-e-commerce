@@ -104,6 +104,7 @@
     },
     "removeFilter": "Remove filter {label}",
     "clearAll": "Clear all",
+    "resetFilters": "Reset filters",
     "emptyTitle": "Nothing here yet",
     "emptyFiltered": "No products match these filters. Try removing one.",
     "emptyBody": "New pieces arrive often — check back soon.",

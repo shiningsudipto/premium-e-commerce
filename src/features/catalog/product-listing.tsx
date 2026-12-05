@@ -145,6 +145,7 @@ async function FilterPanel({
   extraParams: Record<string, string>;
 }) {
   const t = await getTranslations("listing");
+  const active = activeFilterCount(state);
   const groups = [
     ...facets.options.map((o) => ({
       key: `option.${o.name}`,
@@ -162,6 +163,15 @@ async function FilterPanel({
 
   return (
     <div className="facets">
+      {active > 0 && (
+        <Link
+          className="btn btn--secondary btn--block"
+          style={{ minHeight: 40, marginBottom: "var(--space-2)" }}
+          href={urlFor(basePath, clearFilters(state), extraParams)}
+        >
+          {t("resetFilters")}
+        </Link>
+      )}
       <form className="facet" method="get" action={basePath}>
         {/* keep everything but the price range when it's applied */}
         {[...toSearchParams({ ...state, minPrice: undefined, maxPrice: undefined, page: 1 }, extraParams)].map(
