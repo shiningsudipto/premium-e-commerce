@@ -95,6 +95,22 @@ export const BLOCK_PREVIEWS: Record<string, BlockPreview[]> = {
       src: "/block-previews/5-countdown-preview.png",
     },
   ],
+  testimonial: [
+    {
+      key: "variations",
+      label: "3 Testimonial Variations",
+      hint: "01 Classic Editorial · 02 Centered Tinted · 03 Deep Burgundy.",
+      src: "/block-previews/3-variation-testimonials-ui.png",
+    },
+  ],
+  tabs: [
+    {
+      key: "variations",
+      label: "2 Tab Variations",
+      hint: "01 Editorial Underline Tabs · 02 Segmented Pill Tabs.",
+      src: "/block-previews/2-tabs-ui-variations.png",
+    },
+  ],
 };
 
 export const hasPreview = (type: string) => !!BLOCK_PREVIEWS[type]?.length;

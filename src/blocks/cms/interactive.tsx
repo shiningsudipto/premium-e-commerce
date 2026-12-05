@@ -362,7 +362,15 @@ export function Countdown({
 
 // Tabs with the WAI-ARIA pattern (arrow keys, Home/End). Every panel is in the HTML, so the content
 // is there for search engines and before scripts load.
-export function Tabs({ items }: { items: { title: string; content: ReactNode }[] }) {
+export type TabsStyle = "underline" | "pill" | "classic";
+
+export function Tabs({
+  items,
+  style = "classic",
+}: {
+  items: { title: string; heading?: string; content: ReactNode }[];
+  style?: TabsStyle;
+}) {
   const id = useId();
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -389,9 +397,50 @@ export function Tabs({ items }: { items: { title: string; content: ReactNode }[]
     refs.current[next]?.focus();
   };
 
+  if (style === "classic") {
+    return (
+      <div className="cms-tabs">
+        <div role="tablist" className="cms-tabs__list">
+          {items.map((item, i) => (
+            <button
+              key={i}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-selected={i === active}
+              aria-controls={`${id}-panel-${i}`}
+              tabIndex={i === active ? 0 : -1}
+              onClick={() => setActive(i)}
+              onKeyDown={onKey}
+            >
+              {item.title}
+            </button>
+          ))}
+        </div>
+        {items.map((item, i) => (
+          <div
+            key={i}
+            role="tabpanel"
+            id={`${id}-panel-${i}`}
+            aria-labelledby={`${id}-tab-${i}`}
+            hidden={i !== active}
+            tabIndex={0}
+            className="cms-tabs__panel"
+          >
+            {item.heading && <h3 className="tabs-v__heading">{item.heading}</h3>}
+            {item.content}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="cms-tabs">
-      <div role="tablist" className="cms-tabs__list">
+    <section className={`tabs-v tabs-v--${style}`} data-component-variant={style}>
+      <div role="tablist" className="tabs-v__list">
         {items.map((item, i) => (
           <button
             key={i}
@@ -400,6 +449,7 @@ export function Tabs({ items }: { items: { title: string; content: ReactNode }[]
             }}
             type="button"
             role="tab"
+            className="tabs-v__tab"
             id={`${id}-tab-${i}`}
             aria-selected={i === active}
             aria-controls={`${id}-panel-${i}`}
@@ -411,19 +461,22 @@ export function Tabs({ items }: { items: { title: string; content: ReactNode }[]
           </button>
         ))}
       </div>
-      {items.map((item, i) => (
-        <div
-          key={i}
-          role="tabpanel"
-          id={`${id}-panel-${i}`}
-          aria-labelledby={`${id}-tab-${i}`}
-          hidden={i !== active}
-          tabIndex={0}
-          className="cms-tabs__panel"
-        >
-          {item.content}
-        </div>
-      ))}
-    </div>
+      <div>
+        {items.map((item, i) => (
+          <div
+            key={i}
+            role="tabpanel"
+            id={`${id}-panel-${i}`}
+            aria-labelledby={`${id}-tab-${i}`}
+            hidden={i !== active}
+            tabIndex={0}
+            className="tabs-v__body"
+          >
+            {item.heading && <h3 className="tabs-v__heading">{item.heading}</h3>}
+            {item.content}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

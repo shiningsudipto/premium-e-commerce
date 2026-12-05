@@ -48,23 +48,106 @@ const link = (value: unknown, ctx: Ctx) => {
   if (!h || !SAFE_HREF.test(h)) return undefined;
   return h.startsWith("/") ? marketHref(ctx.market, h) : h;
 };
+const demoImage = (ratio: "1-1" | "16-9" | "3-2" | "4-3" | "4-5" | "9-16", alt = "Demo preview"): MediaImage => ({
+  url: `/images/demo-ratio/${ratio}-demo-image.png`,
+  alt,
+});
+
 const mediaOf = (id: unknown, ctx: Ctx, alt?: unknown): MediaImage | null => {
   const m = str(id) ? ctx.refs.media[id as string] : undefined;
   return m ? { ...m, alt: str(alt) ?? m.alt } : null;
 };
 const items = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
 
+const HERO_DEMO: Record<
+  string,
+  {
+    eyebrow: string;
+    badge?: string;
+    heading: string;
+    subheading: string;
+    ctaLabel: string;
+    secondaryCtaLabel?: string;
+  }
+> = {
+  split: {
+    eyebrow: "Autumn / Winter 2026",
+    heading: "Objects Shaped by Hand, Built for Quiet Living",
+    subheading:
+      "Small-batch textiles, wheel-thrown stoneware, and vegetable-tanned leather crafted with independent ateliers across Kyoto and Florence.",
+    ctaLabel: "Explore Collection",
+    secondaryCtaLabel: "Read The Journal →",
+  },
+  overlay: {
+    eyebrow: "Atelier Monograph",
+    heading: "The Art of Unhurried Craft",
+    subheading:
+      "Step inside our partner workshops where unbleached flax, mineral clay, and oak-bark leather are shaped without shortcuts.",
+    ctaLabel: "Discover the Atelier",
+    secondaryCtaLabel: "View Lookbook →",
+  },
+  centered: {
+    eyebrow: "New Release · Curated Objects",
+    heading: "Tactile Essentials for the Modern Home",
+    subheading:
+      "Considered pieces designed to age with grace—from handwoven throws to sculptural tableware and bridle leather goods.",
+    ctaLabel: "Shop New Arrivals",
+  },
+  bento: {
+    eyebrow: "Edition No. 08",
+    badge: "Winter 2026",
+    heading: "Materiality First, Always",
+    subheading:
+      "Curated home objects and personal goods made from honest, traceable materials that deepen in character over time.",
+    ctaLabel: "Explore the Edit →",
+  },
+  asymmetric: {
+    eyebrow: "Tableware Series",
+    heading: "Morning Rituals in Raw Stoneware",
+    subheading:
+      "Hand-thrown in Saga using iron-rich coastal clay and finished in a quiet matte mineral glaze for everyday gatherings.",
+    ctaLabel: "Shop Ceramics",
+    secondaryCtaLabel: "Meet the Potters",
+  },
+  architectural: {
+    eyebrow: "Signature Leather Goods",
+    heading: "Crafted to Endure",
+    subheading:
+      "Full-grain Tuscan bridle hide, hand-saddle stitched and paired with solid unlacquered brass hardware.",
+    ctaLabel: "Reserve Bridle Tote",
+  },
+};
+
+const COUNTDOWN_DEMO: Record<string, { eyebrow: string; heading: string; ctaLabel?: string }> = {
+  boxed: { eyebrow: "Atelier Release", heading: "Autumn Linen Capsule", ctaLabel: "Notify Me" },
+  tinted: { eyebrow: "Private Archive", heading: "Seasonal Sale Ends In", ctaLabel: "Shop Archive →" },
+  burgundy: { eyebrow: "Limited · 50 Pieces", heading: "Bridle Leather Edition", ctaLabel: "Reserve Early Access" },
+  arc_rings: { eyebrow: "Atelier Dispatch", heading: "Autumn Collection Launch", ctaLabel: "Remind me →" },
+  dotted_rings: { eyebrow: "COUNTDOWN", heading: "Private Archive" },
+};
+
 const RENDERERS: Record<string, Renderer> = {
   hero: (p, ctx) => {
     const style = str(p.style) ?? "classic";
-    const eyebrow = str(p.eyebrow);
-    const badge = str(p.badge);
-    const heading = str(p.heading);
-    const subheading = str(p.subheading);
-    const cta = link(p.ctaHref, ctx);
-    const ctaLabel = str(p.ctaLabel);
-    const secondaryCta = link(p.secondaryCtaHref, ctx);
-    const secondaryCtaLabel = str(p.secondaryCtaLabel);
+    const demo = HERO_DEMO[style] ?? HERO_DEMO.split!;
+    const rawHeading = str(p.heading);
+    const eyebrow = str(p.eyebrow) ?? demo.eyebrow;
+    const badge = str(p.badge) ?? demo.badge;
+    const heading = !rawHeading || rawHeading === "Headline" ? demo.heading : rawHeading;
+    const subheading = str(p.subheading) ?? demo.subheading;
+    const cta = link(p.ctaHref, ctx) ?? (demo.ctaLabel ? link("/products", ctx) : null);
+    const ctaLabel = str(p.ctaLabel) ?? demo.ctaLabel;
+    const ctaBgColor = str(p.ctaBgColor);
+    const ctaTextColor = str(p.ctaTextColor);
+    const primaryBtnStyle: CSSProperties | undefined =
+      ctaBgColor || ctaTextColor
+        ? {
+            ...(ctaBgColor ? { backgroundColor: ctaBgColor } : {}),
+            ...(ctaTextColor ? { color: ctaTextColor } : {}),
+          }
+        : undefined;
+    const secondaryCta = link(p.secondaryCtaHref, ctx) ?? (demo.secondaryCtaLabel ? link("/blog", ctx) : null);
+    const secondaryCtaLabel = str(p.secondaryCtaLabel) ?? demo.secondaryCtaLabel;
     const image = mediaOf(p.imageMediaId, ctx);
     const art = artFor(heading ?? "");
     const highlights = items(p.highlights)
@@ -82,7 +165,7 @@ const RENDERERS: Record<string, Renderer> = {
               {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
                 <div className="hero-v__actions">
                   {cta && ctaLabel && (
-                    <Link className="hero-v__btn-primary" href={cta}>
+                    <Link className="hero-v__btn-primary" href={cta} style={primaryBtnStyle}>
                       {ctaLabel}
                     </Link>
                   )}
@@ -95,7 +178,14 @@ const RENDERERS: Record<string, Renderer> = {
               )}
             </div>
             <div className="hero-v__media">
-              <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 50vw, 100vw" priority={ctx.depth === 0} />
+              <Media
+                image={image ?? demoImage("4-3", heading ?? "Hero preview")}
+                art={art}
+                alt=""
+                decorative
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                priority={ctx.depth === 0}
+              />
             </div>
           </div>
         </section>
@@ -106,7 +196,14 @@ const RENDERERS: Record<string, Renderer> = {
       return (
         <section className="hero-v hero-v--overlay" data-component-variant="overlay">
           <div className="hero-v__bg">
-            <Media image={image} art={art} alt="" decorative sizes="100vw" priority={ctx.depth === 0} />
+            <Media
+              image={image ?? demoImage("16-9", heading ?? "Hero preview")}
+              art={art}
+              alt=""
+              decorative
+              sizes="100vw"
+              priority={ctx.depth === 0}
+            />
           </div>
           <div className="hero-v__scrim" aria-hidden="true" />
           <div className="hero-v__copy">
@@ -116,7 +213,7 @@ const RENDERERS: Record<string, Renderer> = {
             {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
               <div className="hero-v__actions">
                 {cta && ctaLabel && (
-                  <Link className="hero-v__btn-light" href={cta}>
+                  <Link className="hero-v__btn-light" href={cta} style={primaryBtnStyle}>
                     {ctaLabel}
                   </Link>
                 )}
@@ -133,11 +230,15 @@ const RENDERERS: Record<string, Renderer> = {
     }
 
     if (style === "centered") {
-      const stripImages = [
+      const customStrip = [
         image,
         mediaOf(p.showcaseImage2MediaId, ctx),
         mediaOf(p.showcaseImage3MediaId, ctx),
       ].filter((img): img is NonNullable<typeof img> => Boolean(img));
+      const stripImages =
+        customStrip.length > 0
+          ? customStrip
+          : [demoImage("4-3", "Showcase 1"), demoImage("4-3", "Showcase 2"), demoImage("4-3", "Showcase 3")];
       const useMulti = stripImages.length > 1;
       return (
         <section className="hero-v hero-v--centered" data-component-variant="centered">
@@ -147,7 +248,7 @@ const RENDERERS: Record<string, Renderer> = {
             {subheading && <p className="hero-v__sub">{subheading}</p>}
             {cta && ctaLabel && (
               <div className="hero-v__actions">
-                <Link className="hero-v__btn-primary" href={cta}>
+                <Link className="hero-v__btn-primary" href={cta} style={primaryBtnStyle}>
                   {ctaLabel}
                 </Link>
               </div>
@@ -174,7 +275,13 @@ const RENDERERS: Record<string, Renderer> = {
     }
 
     if (style === "bento") {
-      const bentoStats = highlights.slice(0, 2);
+      const bentoStats =
+        highlights.length > 0
+          ? highlights.slice(0, 2)
+          : [
+              { value: "48", label: "Independent partner workshops" },
+              { value: "100%", label: "Natural flax, clay & bridle hide" },
+            ];
       return (
         <section className="hero-v hero-v--bento" data-component-variant="bento">
           <div className="hero-v__main">
@@ -189,7 +296,7 @@ const RENDERERS: Record<string, Renderer> = {
               {subheading && <p className="hero-v__sub">{subheading}</p>}
               {cta && ctaLabel && (
                 <div className="hero-v__actions">
-                  <Link className="hero-v__btn-light" href={cta}>
+                  <Link className="hero-v__btn-light" href={cta} style={primaryBtnStyle}>
                     {ctaLabel}
                   </Link>
                 </div>
@@ -198,7 +305,14 @@ const RENDERERS: Record<string, Renderer> = {
           </div>
           <div className="hero-v__side">
             <div className="hero-v__media">
-              <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 42vw, 100vw" priority={ctx.depth === 0} />
+              <Media
+                image={image ?? demoImage("16-9", heading ?? "Hero preview")}
+                art={art}
+                alt=""
+                decorative
+                sizes="(min-width: 1024px) 42vw, 100vw"
+                priority={ctx.depth === 0}
+              />
             </div>
             {bentoStats.length > 0 && (
               <div className="hero-v__stats">
@@ -225,7 +339,7 @@ const RENDERERS: Record<string, Renderer> = {
             {((cta && ctaLabel) || (secondaryCta && secondaryCtaLabel)) && (
               <div className="hero-v__actions">
                 {cta && ctaLabel && (
-                  <Link className="hero-v__btn-primary" href={cta}>
+                  <Link className="hero-v__btn-primary" href={cta} style={primaryBtnStyle}>
                     {ctaLabel}
                   </Link>
                 )}
@@ -238,14 +352,28 @@ const RENDERERS: Record<string, Renderer> = {
             )}
           </div>
           <div className="hero-v__media">
-            <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 75vw, 100vw" priority={ctx.depth === 0} />
+            <Media
+              image={image ?? demoImage("16-9", heading ?? "Hero preview")}
+              art={art}
+              alt=""
+              decorative
+              sizes="(min-width: 1024px) 75vw, 100vw"
+              priority={ctx.depth === 0}
+            />
           </div>
         </section>
       );
     }
 
     if (style === "architectural") {
-      const specs = highlights.slice(0, 3);
+      const specs =
+        highlights.length > 0
+          ? highlights.slice(0, 3)
+          : [
+              { value: "01", label: "Tuscan Hide" },
+              { value: "02", label: "Solid Brass" },
+              { value: "03", label: "Lifetime Care" },
+            ];
       return (
         <section className="hero-v hero-v--architectural" data-component-variant="architectural">
           <div className="hero-v__left">
@@ -255,7 +383,7 @@ const RENDERERS: Record<string, Renderer> = {
               {subheading && <p className="hero-v__sub">{subheading}</p>}
               {cta && ctaLabel && (
                 <div className="hero-v__actions">
-                  <Link className="hero-v__btn-primary" href={cta}>
+                  <Link className="hero-v__btn-primary" href={cta} style={primaryBtnStyle}>
                     {ctaLabel}
                   </Link>
                 </div>
@@ -273,7 +401,14 @@ const RENDERERS: Record<string, Renderer> = {
             )}
           </div>
           <div className="hero-v__media">
-            <Media image={image} art={art} alt="" decorative sizes="(min-width: 1024px) 50vw, 100vw" priority={ctx.depth === 0} />
+            <Media
+              image={image ?? demoImage("4-3", heading ?? "Hero preview")}
+              art={art}
+              alt=""
+              decorative
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              priority={ctx.depth === 0}
+            />
           </div>
         </section>
       );
@@ -391,10 +526,13 @@ const RENDERERS: Record<string, Renderer> = {
       // layout looks finished until a photo is added (blocks with neither shape nor caption stay empty)
       if (!p.shape || p.shape === "original") return null;
       const shapeRatio = { portrait: "4 / 5", square: "1 / 1", landscape: "16 / 9" }[String(p.shape)] ?? "4 / 5";
+      const demoRatio =
+        p.shape === "square" ? "1-1" : p.shape === "landscape" ? "16-9" : "4-5";
       return (
         <figure className="cms-figure" style={figureStyle}>
           <div className={`cms-image${fitClass}`} style={{ aspectRatio: shapeRatio }}>
             <Media
+              image={demoImage(demoRatio, str(p.alt) ?? str(p.caption) ?? "Image placeholder")}
               art={artFor(str(p.alt) ?? "", str(p.caption) ?? "")}
               tone="warm"
               alt={str(p.alt) ?? ""}
@@ -675,17 +813,74 @@ const RENDERERS: Record<string, Renderer> = {
     );
   },
 
-  testimonial: (p) => (
-    <section className="section card-list card-list--2">
-      {items(p.items).map((item, i) => (
-        <figure className="box" key={i}>
-          {typeof item.rating === "number" && <Stars label={`${item.rating} / 5`} size="sm" />}
-          <blockquote>{str(item.quote)}</blockquote>
-          <figcaption className="muted">— {str(item.author)}</figcaption>
-        </figure>
-      ))}
-    </section>
-  ),
+  testimonial: (p, ctx) => {
+    const list = items(p.items);
+    if (!list.length) return null;
+    const rawStyle = str(p.style);
+    const style =
+      rawStyle === "editorial" || rawStyle === "centered" || rawStyle === "burgundy" || rawStyle === "classic"
+        ? rawStyle
+        : "classic";
+    if (style === "classic") {
+      return (
+        <section className="section card-list card-list--2">
+          {list.map((item, i) => (
+            <figure className="box" key={i}>
+              {typeof item.rating === "number" && <Stars label={`${item.rating} / 5`} size="sm" />}
+              <blockquote>{str(item.quote)}</blockquote>
+              <figcaption className="muted">— {str(item.author)}</figcaption>
+            </figure>
+          ))}
+        </section>
+      );
+    }
+    const cols = typeof p.columns === "number" ? Math.min(3, Math.max(1, Math.round(p.columns))) : 3;
+    return (
+      <section className={`section testi-grid${cols > 1 ? ` testi-grid--${cols}` : ""}`}>
+        {list.map((item, i) => {
+          const quote = str(item.quote);
+          const author = str(item.author);
+          const role = str(item.role);
+          const badge = str(item.badge) ?? "Collector Note";
+          const rating = typeof item.rating === "number" ? item.rating : 5;
+          const avatar = mediaOf(item.avatarMediaId, ctx, author) ?? demoImage("1-1", author ?? "Customer");
+          return (
+            <article key={i} className={`testi-v testi-v--${style}`} data-component-variant={style}>
+              <div className="testi-v__body">
+                {style === "editorial" && (
+                  <div className="testi-v__stars">
+                    <Stars label={`${rating} out of 5 stars`} size="sm" />
+                  </div>
+                )}
+                {style === "centered" && (
+                  <span className="testi-v__mark" aria-hidden="true">
+                    “
+                  </span>
+                )}
+                {style === "burgundy" && <span className="testi-v__badge">{badge}</span>}
+                {quote && (
+                  <blockquote
+                    className={`testi-v__quote${style === "editorial" || style === "burgundy" ? " testi-v__quote--italic" : ""}`}
+                  >
+                    {style === "centered" ? quote : `“${quote.replace(/^“|”$/g, "")}”`}
+                  </blockquote>
+                )}
+              </div>
+              <footer className="testi-v__foot">
+                <div className="testi-v__avatar">
+                  <Media image={avatar} art={artFor(author ?? "Customer")} alt={author ?? "Customer"} sizes="48px" />
+                </div>
+                <div className="testi-v__meta">
+                  {author && <span className="testi-v__author">{author}</span>}
+                  {role && <span className="testi-v__role">{role}</span>}
+                </div>
+              </footer>
+            </article>
+          );
+        })}
+      </section>
+    );
+  },
 
   faq: (p) => <Disclosures title={str(p.title)} items={p.items} titleKey="question" bodyKey="answer" />,
   accordion: (p) => (
@@ -702,16 +897,21 @@ const RENDERERS: Record<string, Renderer> = {
   tabs: (p) => {
     const list = items(p.items).filter((i) => str(i.title));
     if (!list.length) return null;
-    return <Tabs items={list.map((i) => ({ title: str(i.title)!, content: <RichText value={i.content} /> }))} />;
+    const rawStyle = str(p.style);
+    const style = rawStyle === "underline" || rawStyle === "pill" || rawStyle === "classic" ? rawStyle : "classic";
+    return (
+      <Tabs
+        style={style}
+        items={list.map((i) => ({
+          title: str(i.title)!,
+          heading: str(i.heading),
+          content: <RichText value={i.content} />,
+        }))}
+      />
+    );
   },
 
   countdown: (p, ctx) => {
-    const heading = str(p.heading);
-    const endsAt = str(p.endsAt);
-    if (!heading || !endsAt || Number.isNaN(Date.parse(endsAt))) return null;
-    const ends = new Intl.DateTimeFormat(ctx.market.locale, { dateStyle: "long", timeStyle: "short" }).format(
-      new Date(endsAt),
-    );
     const rawStyle = str(p.style);
     const style =
       rawStyle === "boxed" ||
@@ -722,15 +922,26 @@ const RENDERERS: Record<string, Renderer> = {
       rawStyle === "classic"
         ? rawStyle
         : "classic";
+    const demo = COUNTDOWN_DEMO[style] ?? COUNTDOWN_DEMO.boxed!;
+    const rawHeading = str(p.heading);
+    const heading = !rawHeading || rawHeading === "Sale ends in" ? demo.heading : rawHeading;
+    const rawEndsAt = str(p.endsAt);
+    const endsAt =
+      rawEndsAt && !Number.isNaN(Date.parse(rawEndsAt))
+        ? rawEndsAt
+        : new Date(Date.now() + 4 * 86400_000 + 18 * 3600_000).toISOString();
+    const ends = new Intl.DateTimeFormat(ctx.market.locale, { dateStyle: "long", timeStyle: "short" }).format(
+      new Date(endsAt),
+    );
     return (
       <Countdown
         heading={heading}
-        eyebrow={str(p.eyebrow)}
+        eyebrow={str(p.eyebrow) ?? demo.eyebrow}
         style={style}
-        ctaLabel={str(p.ctaLabel)}
-        ctaHref={link(p.ctaHref, ctx) ?? undefined}
+        ctaLabel={str(p.ctaLabel) ?? demo.ctaLabel}
+        ctaHref={link(p.ctaHref, ctx) ?? (demo.ctaLabel ? link("/products", ctx) ?? undefined : undefined)}
         endsAt={endsAt}
-        hideWhenDone={p.hideWhenDone !== false}
+        hideWhenDone={p.hideWhenDone === true}
         endsLabel={ctx.labels.countdownEnds.replace("{date}", ends)}
         labels={ctx.labels.countdown}
       />

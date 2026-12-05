@@ -68,6 +68,8 @@ const BLOCK_TEXT: Record<string, PropSpec[]> = {
   testimonial: [
     { path: "items[].quote", label: "Quote", kind: "long", max: 1000, item: "Testimonial" },
     { path: "items[].author", label: "Author", kind: "text", max: 100, item: "Testimonial" },
+    { path: "items[].role", label: "Role / Subtitle", kind: "text", max: 120, item: "Testimonial" },
+    { path: "items[].badge", label: "Badge", kind: "text", max: 60, item: "Testimonial" },
   ],
   faq: [
     { path: "title", label: "Title", kind: "text", max: 200 },
@@ -86,6 +88,7 @@ const BLOCK_TEXT: Record<string, PropSpec[]> = {
   ],
   tabs: [
     { path: "items[].title", label: "Title", kind: "text", max: 100, item: "Tab" },
+    { path: "items[].heading", label: "Panel heading", kind: "text", max: 160, item: "Tab" },
     { path: "items[].content", label: "Content", kind: "rich", item: "Tab" },
   ],
   accordion: [

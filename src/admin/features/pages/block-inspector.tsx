@@ -100,6 +100,7 @@ export function BlockInspector({ block, def, errors, readOnly, onChange }: Props
             />
           ) : def ? (
             <BlockPropsForm
+              blockType={block.type}
               schema={blockSchema(def)}
               props={block.props ?? {}}
               errors={errors}
@@ -126,20 +127,55 @@ export function BlockInspector({ block, def, errors, readOnly, onChange }: Props
   );
 }
 
+const HERO_STYLE_FIELDS: Record<string, Set<string>> = {
+  split: new Set(["style", "eyebrow", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor", "secondaryCtaLabel", "secondaryCtaHref"]),
+  overlay: new Set(["style", "eyebrow", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor", "secondaryCtaLabel", "secondaryCtaHref"]),
+  centered: new Set(["style", "eyebrow", "heading", "subheading", "imageMediaId", "showcaseImage2MediaId", "showcaseImage3MediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor"]),
+  bento: new Set(["style", "eyebrow", "badge", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor", "highlights"]),
+  asymmetric: new Set(["style", "eyebrow", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor", "secondaryCtaLabel", "secondaryCtaHref"]),
+  architectural: new Set(["style", "eyebrow", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "ctaBgColor", "ctaTextColor", "highlights"]),
+  classic: new Set(["style", "heading", "subheading", "imageMediaId", "ctaLabel", "ctaHref", "align"]),
+};
+
+const COUNTDOWN_STYLE_FIELDS: Record<string, Set<string>> = {
+  boxed: new Set(["style", "eyebrow", "heading", "endsAt", "ctaLabel", "ctaHref", "hideWhenDone"]),
+  tinted: new Set(["style", "eyebrow", "heading", "endsAt", "ctaLabel", "ctaHref", "hideWhenDone"]),
+  burgundy: new Set(["style", "eyebrow", "heading", "endsAt", "ctaLabel", "ctaHref", "hideWhenDone"]),
+  arc_rings: new Set(["style", "eyebrow", "heading", "endsAt", "ctaLabel", "ctaHref", "hideWhenDone"]),
+  dotted_rings: new Set(["style", "eyebrow", "heading", "endsAt", "hideWhenDone"]),
+  classic: new Set(["style", "heading", "endsAt", "hideWhenDone"]),
+};
+
+function isFieldVisibleForStyle(blockType: string | undefined, key: string, props: Record<string, unknown>): boolean {
+  if (blockType === "hero") {
+    const style = typeof props.style === "string" && HERO_STYLE_FIELDS[props.style] ? props.style : "split";
+    return HERO_STYLE_FIELDS[style]!.has(key);
+  }
+  if (blockType === "countdown") {
+    const style = typeof props.style === "string" && COUNTDOWN_STYLE_FIELDS[props.style] ? props.style : "boxed";
+    return COUNTDOWN_STYLE_FIELDS[style]!.has(key);
+  }
+  return true;
+}
+
 function BlockPropsForm({
+  blockType,
   schema,
   props,
   errors,
   readOnly,
   onChange,
 }: {
+  blockType?: string;
   schema: JsonSchema;
   props: Record<string, unknown>;
   errors: Record<string, string>;
   readOnly: boolean;
   onChange: (props: Record<string, unknown>) => void;
 }) {
-  const entries = Object.entries(schema.properties ?? {});
+  const entries = Object.entries(schema.properties ?? {}).filter(([key]) =>
+    isFieldVisibleForStyle(blockType, key, props),
+  );
   if (!entries.length) return <p className="text-sm text-muted-foreground">This block has no content to edit.</p>;
   return (
     <div className="space-y-4">
@@ -181,7 +217,7 @@ function renderBlockField(
   if (name === "contentWidthUnit") return <span className="hidden" />;
   if (schema.type === "string" && (name === "mediaId" || name.endsWith("MediaId"))) return <MediaField {...field} />;
   if (schema.type === "string" && name === "sectionHandle") return <SectionHandleField {...field} />;
-  if (schema.type === "string" && (name === "color" || name === "titleColor" || name === "cardTitleColor" || name === "bgColor" || name === "textColor" || name === "hoverBgColor" || name === "hoverTextColor" || name === "borderColor" || name === "hoverBorderColor"))
+  if (schema.type === "string" && (name === "color" || name === "titleColor" || name === "cardTitleColor" || name === "bgColor" || name === "textColor" || name === "ctaBgColor" || name === "ctaTextColor" || name === "hoverBgColor" || name === "hoverTextColor" || name === "borderColor" || name === "hoverBorderColor"))
     return <ColorPickerField {...field} />;
   if ((schema.type === "integer" || schema.type === "number") && name === "contentWidth") {
     const unit = allProps?.contentWidthUnit === "%" ? "%" : "px";

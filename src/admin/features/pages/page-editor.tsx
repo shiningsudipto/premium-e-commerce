@@ -820,6 +820,62 @@ function PageEditor({
           ]
         : []),
       {
+        key: "hero-split-composable",
+        label: "Hero Split (Editable Blocks)",
+        hint: "Built from Text section + Button + Image blocks so every piece is individually customizable",
+        onPick: () => {
+          const textStack = section([
+            { kind: "eyebrow", text: "Autumn / Winter 2026" },
+            { kind: "heading", text: "Objects Shaped by Hand,\nBuilt for Quiet Living", size: "xl", tag: "h1" },
+            {
+              kind: "text",
+              text: "Small-batch textiles, wheel-thrown stoneware, and vegetable-tanned leather crafted with independent ateliers.",
+              tone: "muted",
+            },
+          ]);
+          const btn1: Block | null = btnDef
+            ? {
+                id: newBlockId(),
+                type: "button",
+                props: { ...defaultProps(btnDef), label: "Explore Collection", href: "/products", variant: "primary" },
+              }
+            : null;
+          const photo: Block = {
+            id: newBlockId(),
+            type: "image",
+            props: { ...defaultProps(image), shape: "landscape", size: "full", fit: "cover" },
+          };
+          const colBlock =
+            colDef && btn1
+              ? columns([
+                  {
+                    id: newBlockId(),
+                    type: "column",
+                    props: { ...defaultProps(colDef), gap: "md", align: "left", background: "none", padding: "md" },
+                    children: [textStack, btn1],
+                  },
+                  {
+                    id: newBlockId(),
+                    type: "column",
+                    props: { ...defaultProps(colDef), gap: "none", align: "center", background: "none", padding: "none" },
+                    children: [photo],
+                  },
+                ])
+              : columns([textStack, photo]);
+          if (secDef) {
+            const secBlock: Block = {
+              id: newBlockId(),
+              type: "section",
+              props: { ...defaultProps(secDef), background: "light", padding: "lg", maxWidth: "wide" },
+              children: [colBlock],
+            };
+            add(secBlock, btn1 ?? textStack, "Hero Split (Editable Blocks) added");
+          } else {
+            add(colBlock, textStack, "Hero Split (Editable Blocks) added");
+          }
+        },
+      },
+      {
         key: "text-image",
         label: "Text + image",
         hint: "Story text and a button on the left; a tall image on the right",
