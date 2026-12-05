@@ -211,6 +211,10 @@ export function cleanSettings(settings: BlockSettings | undefined): BlockSetting
   }
   const e = settings.experiment;
   if (e && (e.key.trim() || e.variant.trim())) out.experiment = { key: e.key.trim(), variant: e.variant.trim() };
+  const tabIndex = (settings as BlockSettings & { tabIndex?: number }).tabIndex;
+  if (typeof tabIndex === "number" && Number.isInteger(tabIndex) && tabIndex >= 1 && tabIndex <= 10) {
+    (out as BlockSettings & { tabIndex?: number }).tabIndex = tabIndex;
+  }
   return Object.keys(out).length ? out : undefined;
 }
 

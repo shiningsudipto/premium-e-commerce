@@ -894,7 +894,7 @@ const RENDERERS: Record<string, Renderer> = {
     />
   ),
 
-  tabs: (p) => {
+  tabs: (p, ctx, children) => {
     const list = items(p.items).filter((i) => str(i.title));
     if (!list.length) return null;
     const rawStyle = str(p.style);
@@ -902,11 +902,32 @@ const RENDERERS: Record<string, Renderer> = {
     return (
       <Tabs
         style={style}
-        items={list.map((i) => ({
-          title: str(i.title)!,
-          heading: str(i.heading),
-          content: <RichText value={i.content} />,
-        }))}
+        items={list.map((i, idx) => {
+          const tabNum = idx + 1;
+          const nestedBlocks = children.filter((child, cIdx) => {
+            const explicit = (child.settings as { tabIndex?: number } | undefined)?.tabIndex;
+            if (typeof explicit === "number") return explicit === tabNum;
+            // legacy positional fallback if nestedBlock was set on the tab item
+            if (typeof i.nestedBlock === "number") return i.nestedBlock - 1 === cIdx;
+            return cIdx === idx;
+          });
+          return {
+            title: str(i.title)!,
+            heading: str(i.heading),
+            content: (
+              <>
+                {i.content != null && <RichText value={i.content} />}
+                {nestedBlocks.length > 0 && (
+                  <div className={i.content ? "tabs-v__nested" : undefined} style={{ display: "grid", gap: "1.25rem" }}>
+                    {nestedBlocks.map((nested, nIdx) => (
+                      <div key={nested.id ?? nIdx}>{renderBlock(nested, { ...ctx, depth: ctx.depth + 1 })}</div>
+                    ))}
+                  </div>
+                )}
+              </>
+            ),
+          };
+        })}
       />
     );
   },
@@ -1825,6 +1846,24 @@ async function CollectionTiles({ market, handles }: { market: MarketRef; handles
   );
 }
 
+const ACCORDION_DEMO_ITEMS = [
+  {
+    title: "Materials & Provenance",
+    content:
+      "Every textile is woven from unbleached Belgian flax and finished in small batches without synthetic softeners.",
+  },
+  {
+    title: "Care & Washing Guide",
+    content:
+      "Machine wash cold on a gentle cycle with mild detergent, then line dry in shade to preserve natural fibers.",
+  },
+  {
+    title: "Shipping & Returns",
+    content:
+      "Complimentary worldwide courier delivery on orders over $250, with 30-day returns in original packaging.",
+  },
+];
+
 function Disclosures({
   title,
   variant,
@@ -1841,10 +1880,16 @@ function Disclosures({
   // one open at a time (native exclusive <details> via a shared name)
   single?: boolean;
 }) {
-  const list = items(raw);
+  const rawList = items(raw);
+  const mode = variant === "outlined" || variant === "filled" || variant === "hairline" ? variant : undefined;
+  const list =
+    rawList.length > 0
+      ? rawList
+      : mode
+        ? ACCORDION_DEMO_ITEMS.map((d) => ({ [titleKey]: d.title, [bodyKey]: d.content }))
+        : [];
   if (!list.length) return null;
   const group = single ? `acc-${list.length}-${String(list[0]?.[titleKey] ?? "").slice(0, 12)}` : undefined;
-  const mode = variant === "outlined" || variant === "filled" || variant === "hairline" ? variant : undefined;
 
   if (!mode) {
     return (

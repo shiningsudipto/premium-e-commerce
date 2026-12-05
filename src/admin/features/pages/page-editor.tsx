@@ -1243,10 +1243,58 @@ function PageEditor({
           </div>
         </div>
 
-        {/* Nested container children (e.g. Section, Columns, Column) */}
+        {/* Nested container children (e.g. Section, Columns, Column, Tabs) */}
         {(def?.container || (block.children && block.children.length > 0)) && (
           <div className="pl-2.5 ml-2 my-1 border-l-2 border-primary/20 space-y-1.5">
-            {block.children?.map((child, childIdx) => renderLayerRow(child, childIdx, block.children!, block.id!))}
+            {block.children?.map((child, childIdx) => {
+              const tabItems =
+                block.type === "tabs" && Array.isArray(block.props?.items)
+                  ? (block.props.items as Array<{ title?: string }>)
+                  : null;
+              const explicitTab = (child.settings as { tabIndex?: number } | undefined)?.tabIndex;
+              const assignedTabIdx =
+                typeof explicitTab === "number" && explicitTab >= 1
+                  ? explicitTab - 1
+                  : tabItems && childIdx < tabItems.length
+                    ? childIdx
+                    : -1;
+
+              return (
+                <div key={child.id} className="space-y-1">
+                  {renderLayerRow(child, childIdx, block.children!, block.id!)}
+                  {tabItems && !readOnly && (
+                    <div className="flex items-center gap-1.5 pl-2 pr-1">
+                      <span className="text-[10px] text-muted-foreground shrink-0">Show in tab:</span>
+                      <select
+                        aria-label={`Assign ${child.type} to tab`}
+                        value={assignedTabIdx >= 0 ? String(assignedTabIdx) : ""}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          const nextTabIndex = val === "" ? undefined : Number(val) + 1;
+                          const next = updateBlock(blocks, child.id!, (b) => {
+                            const nextSettings = { ...(b.settings ?? {}) } as Record<string, unknown>;
+                            if (nextTabIndex === undefined) delete nextSettings.tabIndex;
+                            else nextSettings.tabIndex = nextTabIndex;
+                            return { ...b, settings: nextSettings };
+                          });
+                          setBlocks(next);
+                          void syncLivePreview(next);
+                        }}
+                        className="h-6 flex-1 min-w-0 rounded border bg-background px-1.5 text-[11px] text-foreground"
+                      >
+                        <option value="">Not assigned</option>
+                        {tabItems.map((it, tIdx) => (
+                          <option key={tIdx} value={String(tIdx)}>
+                            Tab {tIdx + 1} · {it.title || `Item ${tIdx + 1}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {def?.container && !readOnly && hasRoom(blocks, block.id!) && (
               <button
                 type="button"
