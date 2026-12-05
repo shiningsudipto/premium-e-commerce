@@ -11,8 +11,19 @@ import { parsePreviewRequest, PREVIEW_COOKIE, PREVIEW_MAX_AGE } from "@/src/lib/
 // The token is checked with the API first, so a made-up link can't switch caching off for anyone.
 // GET /api/preview?exit=1 ends the preview.
 
+function publicOrigin(request: Request, fallback: URL): string {
+  const host =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host")?.trim();
+  if (!host || host.startsWith("0.0.0.0")) return fallback.origin;
+  const proto =
+    request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
+    (fallback.protocol === "https:" ? "https" : "http");
+  return `${proto}://${host}`;
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
+  const origin = publicOrigin(request, url);
   const draft = await draftMode();
 
   // leaving the preview: back to the live version of the page (or the home page)
@@ -22,7 +33,7 @@ export async function GET(request: Request) {
     const handle = url.searchParams.get("handle");
     const target =
       handle && /^[a-z0-9][a-z0-9-]{0,199}$/.test(handle) ? href(market, `/pages/${handle}`) : href(market);
-    const res = NextResponse.redirect(new URL(target, url));
+    const res = NextResponse.redirect(new URL(target, origin));
     res.cookies.delete(PREVIEW_COOKIE);
     // also expire Next's bypass cookie on this response, in case disable() isn't merged into it
     res.cookies.set("__prerender_bypass", "", { path: "/", maxAge: 0, httpOnly: true, sameSite: "lax" });
@@ -44,11 +55,11 @@ export async function GET(request: Request) {
   }
 
   draft.enable();
-  const res = NextResponse.redirect(new URL(href(market, `/pages/${req.handle}`), url));
+  const res = NextResponse.redirect(new URL(href(market, `/pages/${req.handle}`), origin));
   res.cookies.set(PREVIEW_COOKIE, req.token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: url.protocol === "https:",
+    secure: origin.startsWith("https://"),
     path: "/",
     maxAge: PREVIEW_MAX_AGE,
   });

@@ -3,10 +3,12 @@
 
 export type SignInStatus = "authenticated" | "mfa_required" | "mfa_enrollment_required";
 
-// Only admin paths are followed after sign-in.
-export function safeNext(next: string | null): string {
-  const ok = !!next && /^\/admin(\/|\?|$)/.test(next) && !/^\/admin\/(login|mfa)(\/|\?|$)/.test(next);
-  return ok ? next! : "/admin";
+// Only admin and super-admin paths are followed after sign-in.
+export function safeNext(next: string | null, fallback = "/admin"): string {
+  const isAdmin = !!next && /^\/admin(\/|\?|$)/.test(next) && !/^\/admin\/(login|mfa)(\/|\?|$)/.test(next);
+  const isSuperAdmin =
+    !!next && /^\/super-admin(\/|\?|$)/.test(next) && !/^\/super-admin\/login(\/|\?|$)/.test(next);
+  return isAdmin || isSuperAdmin ? next! : fallback;
 }
 
 export function pathAfterSignIn(status: SignInStatus, next: string): string {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon, CheckIcon, HelpCircleIcon, SparklesIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -9,67 +9,97 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { cn } from "cn";
 
 const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "premiumecom.shop";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+const DEFAULT_PLANS = [
+  {
+    id: "starter",
+    name: "Starter",
+    tagline: "Essential tools to launch your boutique store",
+    popular: false,
+    monthlyBdt: 1990,
+    annualBdt: 1590,
+    monthlyUsd: 19,
+    annualUsd: 15,
+    features: [
+      "1 Market & 1 Channel",
+      "Up to 50 Products & Variants",
+      `Free Subdomain (*.${PLATFORM_DOMAIN})`,
+      "Cash on Delivery",
+      "Automated Order Notifications",
+      "Standard SSL Certificate",
+    ],
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    tagline: "Everything you need to scale revenue and build a brand",
+    popular: true,
+    monthlyBdt: 4990,
+    annualBdt: 3990,
+    monthlyUsd: 49,
+    annualUsd: 39,
+    features: [
+      "Connect Custom Domains (yourbrand.com)",
+      "Up to 100 Products & Collections",
+      "bKash, Nagad & Cards Support",
+      "Bilingual Storefront (English & Bangla)",
+      "Promotions, Vouchers & Affiliates",
+      "Abandoned Cart Recovery",
+      "Dedicated Database Capacity",
+      "Priority Customer Support",
+    ],
+  },
+  {
+    id: "pro",
+    name: "Enterprise Pro",
+    tagline: "Unrestricted power for high-volume merchants and wholesalers",
+    popular: false,
+    monthlyBdt: 9990,
+    annualBdt: 7990,
+    monthlyUsd: 99,
+    annualUsd: 79,
+    features: [
+      "Everything in Growth",
+      "Multiple International Markets & Currencies",
+      "Wholesale & B2B Tiered Price Lists",
+      "Custom ERP Webhooks & API Keys",
+      "Dedicated Cloud Containers",
+      "99.9% Uptime SLA & Dedicated Manager",
+    ],
+  },
+];
 
 export function PricingView() {
   const [isAnnual, setIsAnnual] = useState(false);
   const [currency, setCurrency] = useState<"bdt" | "usd">("bdt");
+  const [plans, setPlans] = useState(DEFAULT_PLANS);
 
-  const plans = [
-    {
-      id: "starter",
-      name: "Starter",
-      tagline: "Essential tools to launch your boutique store",
-      monthlyBdt: 1990,
-      annualBdt: 1590,
-      monthlyUsd: 19,
-      annualUsd: 15,
-      features: [
-        "1 Market & 1 Channel",
-        "Up to 50 Products & Variants",
-        `Free Subdomain (*.${PLATFORM_DOMAIN})`,
-        "Cash on Delivery",
-        "Automated Order Notifications",
-        "Standard SSL Certificate",
-      ],
-    },
-    {
-      id: "growth",
-      name: "Growth",
-      tagline: "Everything you need to scale revenue and build a brand",
-      popular: true,
-      monthlyBdt: 4990,
-      annualBdt: 3990,
-      monthlyUsd: 49,
-      annualUsd: 39,
-      features: [
-        "Connect Custom Domains (yourbrand.com)",
-        "Up to 100 Products & Collections",
-        "bKash, Nagad & Cards Support",
-        "Bilingual Storefront (English & Bangla)",
-        "Promotions, Vouchers & Affiliates",
-        "Abandoned Cart Recovery",
-        "Dedicated Database Capacity",
-        "Priority Customer Support",
-      ],
-    },
-    {
-      id: "pro",
-      name: "Enterprise Pro",
-      tagline: "Unrestricted power for high-volume merchants and wholesalers",
-      monthlyBdt: 9990,
-      annualBdt: 7990,
-      monthlyUsd: 99,
-      annualUsd: 79,
-      features: [
-        "Everything in Growth",
-        "Multiple International Markets & Currencies",
-        "Wholesale & B2B Tiered Price Lists",
-        "Custom ERP Webhooks & API Keys",
-        "Dedicated Cloud Containers",
-        "99.9% Uptime SLA & Dedicated Manager",
-      ],
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_URL}/v1/platform/plans`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rows: Array<{ id: string; name: string; tagline: string; priceBdt: number; priceUsd: number; popular: boolean; features: string[] }> | null) => {
+        if (!active || !Array.isArray(rows) || !rows.length) return;
+        setPlans(
+          rows.map((p) => ({
+            id: p.id,
+            name: p.name,
+            tagline: p.tagline,
+            popular: !!p.popular,
+            monthlyBdt: p.priceBdt,
+            annualBdt: Math.round(p.priceBdt * 0.8),
+            monthlyUsd: p.priceUsd,
+            annualUsd: Math.round(p.priceUsd * 0.8),
+            features: p.features,
+          })),
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="max-w-6xl mx-auto px-4 space-y-16">

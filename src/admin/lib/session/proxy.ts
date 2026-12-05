@@ -9,9 +9,13 @@ import { COOKIE } from "./cookies";
 // refreshed through the API (which sets the new cookies) before the page renders. The API still
 // checks every permission; this only keeps signed-out visitors off the pages.
 
-const PUBLIC_PATHS = /^\/admin\/(login|mfa)(\/|$)/;
+const PUBLIC_PATHS = /^\/(admin\/(login|mfa)|super-admin\/login)(\/|$)/;
 
-export const isAdminPath = (pathname: string) => pathname === "/admin" || pathname.startsWith("/admin/");
+export const isAdminPath = (pathname: string) =>
+  pathname === "/admin" ||
+  pathname.startsWith("/admin/") ||
+  pathname === "/super-admin" ||
+  pathname.startsWith("/super-admin/");
 
 export async function adminProxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -42,8 +46,10 @@ export async function adminProxy(request: NextRequest) {
   let response: NextResponse;
   if (!signedIn) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.search = pathname === "/admin" ? "" : `?next=${encodeURIComponent(pathname + search)}`;
+    const isSuperAdmin = pathname === "/super-admin" || pathname.startsWith("/super-admin/");
+    url.pathname = isSuperAdmin ? "/super-admin/login" : "/admin/login";
+    const isRoot = pathname === "/admin" || pathname === "/super-admin";
+    url.search = isRoot ? "" : `?next=${encodeURIComponent(pathname + search)}`;
     response = NextResponse.redirect(url, 307);
   } else {
     response = NextResponse.next();

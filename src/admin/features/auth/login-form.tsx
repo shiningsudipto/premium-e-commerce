@@ -16,9 +16,21 @@ const MESSAGES: Record<string, string> = {
   RATE_LIMITED: "Too many attempts. Wait a minute and try again.",
 };
 
-export function LoginForm({ defaultEmail, defaultPassword }: { defaultEmail?: string; defaultPassword?: string }) {
+export function LoginForm({
+  defaultEmail,
+  defaultPassword,
+  title = "Sign in",
+  subtitle = "Use your staff account.",
+  defaultNext,
+}: {
+  defaultEmail?: string;
+  defaultPassword?: string;
+  title?: string;
+  subtitle?: string;
+  defaultNext?: string;
+}) {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const next = safeNext(useSearchParams().get("next"), defaultNext ?? "/admin");
   const [error, setError] = useState<string | null>(null);
   const [login, { isLoading: pending, isSuccess }] = usePostV1AdminSessionLoginMutation();
 
@@ -40,8 +52,8 @@ export function LoginForm({ defaultEmail, defaultPassword }: { defaultEmail?: st
   return (
     <form onSubmit={onSubmit} className="space-y-6" noValidate>
       <div className="space-y-1">
-        <h1 className="text-2xl font-medium tracking-tight">Sign in</h1>
-        <p className="text-sm text-muted-foreground">Use your staff account.</p>
+        <h1 className="text-2xl font-medium tracking-tight">{title}</h1>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
       {error && (
         <Alert variant="destructive">
