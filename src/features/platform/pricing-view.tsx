@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "cn";
 
-const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "shopkit.app";
+const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "premiumecom.shop";
 
 export function PricingView() {
   const [isAnnual, setIsAnnual] = useState(false);
@@ -25,9 +25,9 @@ export function PricingView() {
       annualUsd: 15,
       features: [
         "1 Market & 1 Channel",
-        "Up to 100 Products & Variants",
+        "Up to 50 Products & Variants",
         `Free Subdomain (*.${PLATFORM_DOMAIN})`,
-        "bKash, Nagad & Cards Support",
+        "Cash on Delivery",
         "Automated Order Notifications",
         "Standard SSL Certificate",
       ],
@@ -43,7 +43,8 @@ export function PricingView() {
       annualUsd: 39,
       features: [
         "Connect Custom Domains (yourbrand.com)",
-        "Unlimited Products & Collections",
+        "Up to 100 Products & Collections",
+        "bKash, Nagad & Cards Support",
         "Bilingual Storefront (English & Bangla)",
         "Promotions, Vouchers & Affiliates",
         "Abandoned Cart Recovery",
@@ -102,7 +103,7 @@ export function PricingView() {
               className={cn("rounded-md px-3 py-1.5 transition-all flex items-center gap-1.5", isAnnual ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
             >
               <span>Yearly billing</span>
-              <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-[10px] px-1.5 py-0.5 rounded">
+              <span className="bg-primary/10 text-primary font-bold text-[10px] px-1.5 py-0.5 rounded">
                 Save 20%
               </span>
             </button>
@@ -140,13 +141,13 @@ export function PricingView() {
             <Card
               key={p.id}
               className={cn(
-                "flex flex-col justify-between relative transition-all duration-200",
+                "overflow-visible flex flex-col justify-between relative transition-all duration-200",
                 p.popular ? "border-primary shadow-xl ring-2 ring-primary/20 bg-card" : "bg-card/60 hover:border-primary/40",
               )}
             >
               {p.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                  <span className="inline-flex items-center whitespace-nowrap bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full shadow-sm">
                     Most Popular
                   </span>
                 </div>
@@ -161,7 +162,7 @@ export function PricingView() {
                   <span className="text-xs text-muted-foreground">/month</span>
                 </div>
                 {isAnnual && (
-                  <p className="text-[11px] text-emerald-600 font-medium">Billed annually (2 months free)</p>
+                  <p className="text-[11px] text-primary font-medium">Billed annually (2 months free)</p>
                 )}
               </CardHeader>
 
@@ -171,7 +172,7 @@ export function PricingView() {
                   <ul className="space-y-2 text-xs">
                     {p.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2 text-muted-foreground">
-                        <CheckIcon className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <CheckIcon className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -185,6 +186,7 @@ export function PricingView() {
                   className={cn(
                     buttonVariants({ variant: p.popular ? "default" : "outline", size: "default" }),
                     "w-full gap-2 font-semibold",
+                    !p.popular && "border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground",
                   )}
                 >
                   <span>Start 14-Day Free Trial</span>
@@ -216,57 +218,63 @@ export function PricingView() {
             <tbody className="divide-y text-muted-foreground">
               <tr>
                 <td className="p-3 font-medium text-foreground">Turnkey Isolated Hosting</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
                 <td className="p-3 font-medium text-foreground">Free Platform Subdomain (*.{PLATFORM_DOMAIN})</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
                 <td className="p-3 font-medium text-foreground">Custom Domain Connection (e.g. store.com)</td>
                 <td className="p-3 text-center text-muted-foreground/40">—</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
                 <td className="p-3 font-medium text-foreground">Automated On-Demand SSL Certificates</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
                 <td className="p-3 font-medium text-foreground">Product Catalog Limit</td>
-                <td className="p-3 text-center">100</td>
+                <td className="p-3 text-center">50</td>
+                <td className="p-3 text-center font-semibold text-foreground">100</td>
                 <td className="p-3 text-center font-semibold text-foreground">Unlimited</td>
-                <td className="p-3 text-center font-semibold text-foreground">Unlimited</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-foreground">Local Gateways (bKash, Nagad, COD)</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 font-medium text-foreground">Cash on Delivery (COD)</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-foreground">Bilingual English & Bangla Support</td>
+                <td className="p-3 font-medium text-foreground">bKash, Nagad &amp; Cards Support</td>
                 <td className="p-3 text-center text-muted-foreground/40">—</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-foreground">Affiliate & Referral Engine</td>
+                <td className="p-3 font-medium text-foreground">Bilingual English &amp; Bangla Support</td>
                 <td className="p-3 text-center text-muted-foreground/40">—</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
               <tr>
-                <td className="p-3 font-medium text-foreground">Wholesale & Multi-Currency B2B</td>
+                <td className="p-3 font-medium text-foreground">Affiliate &amp; Referral Engine</td>
+                <td className="p-3 text-center text-muted-foreground/40">—</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-medium text-foreground">Wholesale &amp; Multi-Currency B2B</td>
                 <td className="p-3 text-center text-muted-foreground/40">—</td>
                 <td className="p-3 text-center text-muted-foreground/40">—</td>
-                <td className="p-3 text-center text-emerald-600 font-bold">✓</td>
+                <td className="p-3 text-center text-primary font-bold">✓</td>
               </tr>
             </tbody>
           </table>

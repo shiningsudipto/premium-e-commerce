@@ -29,7 +29,7 @@ import { cn } from "cn";
 import { toast } from "sonner";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "shopkit.app";
+const PLATFORM_DOMAIN = process.env.NEXT_PUBLIC_PLATFORM_DOMAIN ?? "premiumecom.shop";
 
 type SubdomainCheckResult = {
   available: boolean;
@@ -60,9 +60,9 @@ const PLANS = [
     priceUsd: 19,
     features: [
       "1 Store Market (Bangladesh or Global)",
-      "Up to 100 Products & Collections",
+      "Up to 50 Products & Collections",
       "Free SSL & Platform Subdomain",
-      "bKash, Nagad & Cards enabled",
+      "Cash on Delivery",
     ],
   },
   {
@@ -74,7 +74,8 @@ const PLANS = [
     popular: true,
     features: [
       "Connect Your Custom Domain (yourstore.com)",
-      "Unlimited Products & Inventory",
+      "Up to 100 Products & Inventory",
+      "bKash, Nagad & Cards Support",
       "Bangla & English Storefront",
       "Promotions & Affiliate Marketing Engine",
       "Priority Cloud Support",
@@ -252,7 +253,7 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
                     step === s.num
                       ? "bg-primary text-primary-foreground ring-4 ring-primary/20"
                       : step > s.num
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-primary/15 text-primary border border-primary/30"
                         : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -466,14 +467,14 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
                     key={p.id}
                     onClick={() => setSelectedPlan(p.id)}
                     className={cn(
-                      "rounded-xl border p-4 cursor-pointer relative flex flex-col justify-between transition-all",
+                      "rounded-xl border p-5 cursor-pointer relative flex flex-col justify-between transition-all",
                       isSelected
-                        ? "border-primary bg-primary/5 ring-2 ring-primary shadow-sm"
+                        ? "border-primary bg-primary/[0.03] ring-1 ring-primary shadow-md"
                         : "border-border hover:border-primary/40 bg-card",
                     )}
                   >
                     {p.popular && (
-                      <span className="absolute -top-2.5 right-3 bg-primary text-primary-foreground text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full">
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] uppercase font-bold tracking-wider px-3 py-0.5 rounded-full shadow-sm whitespace-nowrap">
                         Popular
                       </span>
                     )}
@@ -483,8 +484,8 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
                         <h4 className="font-bold text-base">{p.name}</h4>
                         <div
                           className={cn(
-                            "w-4 h-4 rounded-full border flex items-center justify-center",
-                            isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground",
+                            "w-4 h-4 rounded-full border flex items-center justify-center transition-colors",
+                            isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/50",
                           )}
                         >
                           {isSelected && <CheckIcon className="h-2.5 w-2.5" />}
@@ -493,38 +494,45 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
 
                       <div className="pt-1">
                         <div className="flex items-baseline gap-1">
-                          <span className="text-xl font-extrabold">৳{p.priceBdt.toLocaleString()}</span>
+                          <span className="text-2xl font-extrabold">৳{p.priceBdt.toLocaleString()}</span>
                           <span className="text-xs text-muted-foreground">/mo</span>
                         </div>
                         <p className="text-[11px] text-muted-foreground">or ${p.priceUsd}/month</p>
                       </div>
 
-                      <p className="text-xs text-muted-foreground pt-1">{p.tagline}</p>
+                      <p className="text-xs text-muted-foreground pt-1 min-h-[32px]">{p.tagline}</p>
 
-                      <ul className="text-xs space-y-1.5 pt-3 border-t">
+                      <ul className="text-xs space-y-2 pt-3 border-t">
                         {p.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-1.5 text-muted-foreground">
-                            <CheckIcon className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          <li key={feat} className="flex items-start gap-2 text-muted-foreground">
+                            <CheckIcon className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                             <span>{feat}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="pt-4 text-center">
-                      <Badge variant={isSelected ? "default" : "outline"} className="text-[11px] w-full justify-center">
+                    <div className="pt-5">
+                      <span
+                        className={cn(
+                          "flex w-full items-center justify-center rounded-md py-1.5 px-3 text-xs font-semibold transition-colors",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "border border-primary/30 text-primary hover:bg-primary/5",
+                        )}
+                      >
                         {isSelected ? "Selected" : "Select Plan"}
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3.5 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <SparklesIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="rounded-lg bg-primary/5 border border-primary/20 p-3.5 text-xs text-foreground flex items-center gap-2.5">
+              <SparklesIcon className="h-4 w-4 shrink-0 text-primary" />
               <span>
-                <strong>14-Day Free Trial included:</strong> Full access to all features, custom domains, bKash integration, and high-speed hosting with zero setup fees.
+                <strong className="text-primary">14-Day Free Trial included:</strong> Full access to your plan features, automated SSL, and high-speed hosting with zero setup fees.
               </span>
             </div>
           </CardContent>
@@ -533,7 +541,7 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
               <ArrowLeftIcon className="h-4 w-4" />
               <span>Back</span>
             </Button>
-            <Button onClick={handleStartCreation} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+            <Button onClick={handleStartCreation} className="gap-2">
               <SparklesIcon className="h-4 w-4" />
               <span>Create Store & Start Free Trial</span>
             </Button>
@@ -587,8 +595,8 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
 
       {/* Step 5: Success Launchpad */}
       {step === 5 && provisionResult && (
-        <Card className="shadow-xl border-emerald-500/30 overflow-hidden">
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-white text-center">
+        <Card className="shadow-xl border-primary/30 overflow-hidden">
+          <div className="bg-primary p-6 text-primary-foreground text-center">
             <div className="w-12 h-12 rounded-full bg-white/20 mx-auto flex items-center justify-center mb-3">
               <SparklesIcon className="h-6 w-6 text-white" />
             </div>
@@ -643,7 +651,7 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
                     onClick={() => copyToClipboard(provisionResult.ownerEmail, "email")}
                     className="text-muted-foreground hover:text-foreground"
                   >
-                    {copiedKey === "email" ? <CheckIcon className="h-3.5 w-3.5 text-emerald-600" /> : <CopyIcon className="h-3.5 w-3.5" />}
+                    {copiedKey === "email" ? <CheckIcon className="h-3.5 w-3.5 text-primary" /> : <CopyIcon className="h-3.5 w-3.5" />}
                   </button>
                 </div>
 
@@ -657,7 +665,7 @@ export function SignupWizard({ initialPlan = "growth" }: { initialPlan?: string 
                     onClick={() => copyToClipboard(provisionResult.adminUrl, "url")}
                     className="text-muted-foreground hover:text-foreground"
                   >
-                    {copiedKey === "url" ? <CheckIcon className="h-3.5 w-3.5 text-emerald-600" /> : <CopyIcon className="h-3.5 w-3.5" />}
+                    {copiedKey === "url" ? <CheckIcon className="h-3.5 w-3.5 text-primary" /> : <CopyIcon className="h-3.5 w-3.5" />}
                   </button>
                 </div>
               </div>
