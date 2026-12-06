@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { errorMessage, fieldErrors } from "../../store/api-errors";
 import {
+  useGetV1AdminAttributesQuery,
   useGetV1AdminCategoriesQuery,
   useGetV1AdminChannelsQuery,
   useGetV1AdminCustomFieldsQuery,
@@ -225,6 +226,7 @@ function ProductForm({ product }: { product: Product | null }) {
   const channels = useGetV1AdminChannelsQuery({});
   const taxClasses = useGetV1AdminTaxClassesQuery({});
   const productTypes = useGetV1AdminProductTypesQuery({});
+  const attributeDefs = useGetV1AdminAttributesQuery({});
   const customFieldDefs = useGetV1AdminCustomFieldsQuery({ entityType: "PRODUCT" });
 
   // rich text (Tiptap JSON); older plain-text descriptions open as paragraphs in the editor
@@ -247,6 +249,9 @@ function ProductForm({ product }: { product: Product | null }) {
     readOptions(product?.options).map((o) => ({ name: o.name, values: o.values.join(", ") })),
   );
   const [seo, setSeo] = useState<Seo>(readSeo(product?.seo));
+  const [attributes, setAttributes] = useState<Record<string, unknown>>(
+    (product?.attributes as Record<string, unknown> | undefined) ?? {},
+  );
   const [customFields, setCustomFields] = useState<Record<string, unknown>>(
     (product?.customFields as Record<string, unknown> | undefined) ?? {},
   );
@@ -261,6 +266,7 @@ function ProductForm({ product }: { product: Product | null }) {
   const saving = create.isLoading || update.isLoading || attach.isLoading;
   const readOnly = !canWrite;
 
+  const attrs = attributeDefs.data ?? [];
   const defs = customFieldDefs.data ?? [];
   const customErrors = Object.fromEntries(
     defs.map((d) => {
@@ -303,6 +309,15 @@ function ProductForm({ product }: { product: Product | null }) {
       categoryIds,
       ...(channelIds ? { channelIds } : {}),
       options: options.map((o) => ({ name: o.name.trim(), values: splitList(o.values) })),
+      ...(attrs.length
+        ? {
+            attributes: Object.fromEntries(
+              Object.entries(attributes).filter(([, v]) =>
+                v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0),
+              ),
+            ),
+          }
+        : {}),
       seo: cleanSeo(seo),
       ...(defs.length
         ? {
@@ -718,6 +733,122 @@ function ProductForm({ product }: { product: Product | null }) {
           </Field>
         </div>
       </Section>
+
+      {attrs.length > 0 && (
+        <Section title="Attributes" description="Filterable product attributes (such as Material) used on the storefront.">
+          <FieldGroup className="grid gap-4 lg:grid-cols-2">
+            {attrs.map((attr) => {
+              const presets = Array.isArray(attr.values)
+                ? (attr.values as Array<{ value: string; label?: string; swatch?: string }>)
+                : [];
+              const current = attributes[attr.handle];
+              if (attr.type === "SELECT" && presets.length > 0) {
+                const selected = typeof current === "string" ? current : NONE;
+                return (
+                  <Field key={attr.handle}>
+                    <FieldLabel htmlFor={`attr-${attr.handle}`}>{attr.label}</FieldLabel>
+                    <Select
+                      value={selected}
+                      onValueChange={(v) =>
+                        setAttributes((prev) => {
+                          const next = { ...prev };
+                          if (!v || v === NONE) delete next[attr.handle];
+                          else next[attr.handle] = v;
+                          return next;
+                        })
+                      }
+                      disabled={readOnly}
+                    >
+                      <SelectTrigger id={`attr-${attr.handle}`} className="w-full">
+                        <SelectValue>
+                          {presets.find((p) => p.value === selected)?.label ??
+                            presets.find((p) => p.value === selected)?.value ??
+                            "None"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NONE}>None</SelectItem>
+                        {presets.map((p) => (
+                          <SelectItem key={p.value} value={p.value}>
+                            {p.label ?? p.value}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                );
+              }
+              if (attr.type === "MULTI_SELECT" && presets.length > 0) {
+                const selectedList = Array.isArray(current)
+                  ? current.map(String)
+                  : typeof current === "string" && current
+                    ? [current]
+                    : [];
+                return (
+                  <Field key={attr.handle}>
+                    <FieldLabel>{attr.label}</FieldLabel>
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      {presets.map((p) => {
+                        const checked = selectedList.includes(p.value);
+                        return (
+                          <label key={p.value} className="flex items-center gap-2 text-sm">
+                            <Checkbox
+                              checked={checked}
+                              disabled={readOnly}
+                              onCheckedChange={(on) =>
+                                setAttributes((prev) => ({
+                                  ...prev,
+                                  [attr.handle]: on
+                                    ? [...selectedList, p.value]
+                                    : selectedList.filter((x) => x !== p.value),
+                                }))
+                              }
+                            />
+                            <span>{p.label ?? p.value}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </Field>
+                );
+              }
+              if (attr.type === "BOOLEAN") {
+                return (
+                  <Field key={attr.handle} orientation="horizontal" className="self-end">
+                    <Switch
+                      id={`attr-${attr.handle}`}
+                      checked={Boolean(current)}
+                      disabled={readOnly}
+                      onCheckedChange={(on) => setAttributes((prev) => ({ ...prev, [attr.handle]: on }))}
+                    />
+                    <FieldLabel htmlFor={`attr-${attr.handle}`}>{attr.label}</FieldLabel>
+                  </Field>
+                );
+              }
+              return (
+                <Field key={attr.handle}>
+                  <FieldLabel htmlFor={`attr-${attr.handle}`}>{attr.label}</FieldLabel>
+                  <Input
+                    id={`attr-${attr.handle}`}
+                    type={attr.type === "NUMBER" ? "number" : "text"}
+                    value={current === undefined || current === null ? "" : String(current)}
+                    disabled={readOnly}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setAttributes((prev) => {
+                        const next = { ...prev };
+                        if (val === "") delete next[attr.handle];
+                        else next[attr.handle] = attr.type === "NUMBER" ? Number(val) : val;
+                        return next;
+                      });
+                    }}
+                  />
+                </Field>
+              );
+            })}
+          </FieldGroup>
+        </Section>
+      )}
 
       {defs.length > 0 && (
         <Section title="Custom fields" description="Extra product data defined in Settings.">

@@ -23,6 +23,8 @@ export type CategoryNode =
   paths["/v1/store/categories"]["get"]["responses"]["200"]["content"]["application/json"][number];
 export type Collection =
   paths["/v1/store/collections/{handle}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CollectionSummary =
+  paths["/v1/store/collections"]["get"]["responses"]["200"]["content"]["application/json"][number];
 
 export async function getProducts(market: MarketRef, sort: ProductSort, pageSize: number) {
   "use cache";
@@ -123,6 +125,17 @@ export async function getCategoryTree(market: MarketRef): Promise<CategoryNode[]
   cacheLife("hours");
   try {
     return await unwrap(serverApi({ market }).GET("/v1/store/categories"));
+  } catch {
+    return [];
+  }
+}
+
+export async function getCollections(market: MarketRef): Promise<CollectionSummary[]> {
+  "use cache";
+  cacheTag("collections");
+  cacheLife("hours");
+  try {
+    return await unwrap(serverApi({ market }).GET("/v1/store/collections"));
   } catch {
     return [];
   }

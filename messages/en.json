@@ -17,6 +17,7 @@
     "mobileNav": "Mobile",
     "bag": "Bag, {count, plural, =0 {empty} one {# item} other {# items}}",
     "products": "Products",
+    "about": "About Us",
     "pricing": "Pricing",
     "submenu": "{label}: show more links"
   },
@@ -113,6 +114,8 @@
     "next": "Next",
     "page": "Page {page}",
     "price": "Price",
+    "category": "Category",
+    "collections": "Collections",
     "min": "Min",
     "max": "Max",
     "minPrice": "Minimum price",

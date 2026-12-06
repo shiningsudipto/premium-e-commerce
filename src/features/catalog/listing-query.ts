@@ -8,6 +8,8 @@ export type Sort = (typeof SORTS)[number];
 export type ListingState = {
   sort?: Sort;
   page: number;
+  category?: string;
+  collection?: string;
   minPrice?: number;
   maxPrice?: number;
   inStock: boolean;
@@ -25,6 +27,8 @@ const intOrUndefined = (v: string | undefined) => {
 
 export function parseListing(params: Params): ListingState {
   const sort = first(params.sort);
+  const category = first(params.category)?.trim() || undefined;
+  const collection = first(params.collection)?.trim() || undefined;
   const filters: Record<string, string[]> = {};
   for (const [key, value] of Object.entries(params)) {
     if (!/^(option|attr)\.[\w .-]{1,60}$/.test(key) || value === undefined) continue;
@@ -37,6 +41,8 @@ export function parseListing(params: Params): ListingState {
   return {
     sort: SORTS.includes(sort as Sort) ? (sort as Sort) : undefined,
     page: Math.max(1, intOrUndefined(first(params.page)) ?? 1),
+    category,
+    collection,
     // prices in the URL are whole currency units; the API filters in minor units
     minPrice: intOrUndefined(first(params.minPrice)),
     maxPrice: intOrUndefined(first(params.maxPrice)),
@@ -48,6 +54,8 @@ export function parseListing(params: Params): ListingState {
 // The API query for a listing; `scope` adds the category, collection or search term.
 export function toApiQuery(state: ListingState, scope: Record<string, string>, pageSize: number, minorUnits = 100) {
   return {
+    ...(state.category ? { category: state.category } : {}),
+    ...(state.collection ? { collection: state.collection } : {}),
     ...scope,
     ...(state.sort ? { sort: state.sort } : {}),
     page: state.page,
@@ -63,6 +71,8 @@ export function toApiQuery(state: ListingState, scope: Record<string, string>, p
 export function toSearchParams(state: ListingState, extra: Record<string, string> = {}): URLSearchParams {
   const params = new URLSearchParams(extra);
   if (state.sort) params.set("sort", state.sort);
+  if (state.category) params.set("category", state.category);
+  if (state.collection) params.set("collection", state.collection);
   if (state.minPrice !== undefined) params.set("minPrice", String(state.minPrice));
   if (state.maxPrice !== undefined) params.set("maxPrice", String(state.maxPrice));
   if (state.inStock) params.set("inStock", "1");
@@ -82,6 +92,8 @@ export function toggleFilter(state: ListingState, key: string, value: string): L
 
 export const activeFilterCount = (state: ListingState) =>
   Object.values(state.filters).reduce((n, v) => n + v.length, 0) +
+  (state.category ? 1 : 0) +
+  (state.collection ? 1 : 0) +
   (state.minPrice !== undefined || state.maxPrice !== undefined ? 1 : 0) +
   (state.inStock ? 1 : 0);
 

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { ProductCard } from "../../blocks/product-shelf/product-card";
 import { Icon } from "../../components/storefront/icon";
 import { swatchColor } from "../../components/storefront/primitives";
-import type { ProductListing as Listing } from "../../lib/catalog";
+import { getCategoryTree, getCollections, type CategoryNode, type ProductListing as Listing } from "../../lib/catalog";
 import {
   activeFilterCount,
   clearFilters,
@@ -46,7 +46,20 @@ export async function ProductListing({
   const t = await getTranslations("listing");
   const active = activeFilterCount(state);
   const facets = listing.facets ?? null;
-  const panel = facets && <FilterPanel facets={facets} state={state} basePath={basePath} extraParams={extraParams} />;
+  const [categories, collections] = await Promise.all([
+    basePath.includes("/categories/") ? Promise.resolve([] as CategoryNode[]) : getCategoryTree(market),
+    basePath.includes("/collections/") ? Promise.resolve([]) : getCollections(market),
+  ]);
+  const panel = facets && (
+    <FilterPanel
+      facets={facets}
+      categories={categories}
+      collections={collections}
+      state={state}
+      basePath={basePath}
+      extraParams={extraParams}
+    />
+  );
 
   return (
     <div className="plp">
@@ -84,6 +97,26 @@ export async function ProductListing({
 
         {active > 0 && (
           <div className="chips" style={{ paddingBlock: "var(--space-4)" }}>
+            {state.category && (
+              <Link
+                className="chip"
+                href={urlFor(basePath, { ...state, category: undefined, page: 1 }, extraParams)}
+              >
+                {flattenCategories(categories).find((c) => c.handle === state.category)?.name ?? state.category}
+                <Icon name="close" />
+                <span className="sr-only">{t("removeFilter")}</span>
+              </Link>
+            )}
+            {state.collection && (
+              <Link
+                className="chip"
+                href={urlFor(basePath, { ...state, collection: undefined, page: 1 }, extraParams)}
+              >
+                {collections.find((c) => c.handle === state.collection)?.title ?? state.collection}
+                <Icon name="close" />
+                <span className="sr-only">{t("removeFilter")}</span>
+              </Link>
+            )}
             {Object.entries(state.filters).flatMap(([key, values]) =>
               values.map((value) => (
                 <Link
@@ -133,19 +166,31 @@ export async function ProductListing({
   );
 }
 
+function flattenCategories(nodes: CategoryNode[], depth = 0): { handle: string; name: string; depth: number }[] {
+  return nodes.flatMap((n) => [
+    { handle: n.handle, name: n.name, depth },
+    ...flattenCategories(n.children ?? [], depth + 1),
+  ]);
+}
+
 async function FilterPanel({
   facets,
+  categories,
+  collections,
   state,
   basePath,
   extraParams,
 }: {
   facets: Facets;
+  categories: CategoryNode[];
+  collections: { id: string; handle: string; title: string }[];
   state: ListingState;
   basePath: string;
   extraParams: Record<string, string>;
 }) {
   const t = await getTranslations("listing");
   const active = activeFilterCount(state);
+  const flatCategories = flattenCategories(categories);
   const groups = [
     ...facets.options.map((o) => ({
       key: `option.${o.name}`,
@@ -226,6 +271,73 @@ async function FilterPanel({
           {t("inStockOnly")}
         </Link>
       </div>
+
+      {flatCategories.length > 0 && (
+        <details className="facet" open={Boolean(state.category) || undefined}>
+          <summary>
+            {t("category")}
+            <Icon name="plus" size="sm" />
+          </summary>
+          <ul className="facet__options">
+            {flatCategories.map((cat) => {
+              const selected = state.category === cat.handle;
+              return (
+                <li key={cat.handle}>
+                  <Link
+                    className="facet__option"
+                    style={cat.depth > 0 ? { paddingLeft: cat.depth * 14 } : undefined}
+                    href={urlFor(
+                      basePath,
+                      { ...state, category: selected ? undefined : cat.handle, page: 1 },
+                      extraParams,
+                    )}
+                    aria-current={selected ? "true" : undefined}
+                    rel="nofollow"
+                  >
+                    <span className="facet__box" aria-hidden="true">
+                      {selected && <Icon name="check" size="sm" />}
+                    </span>
+                    {cat.name}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+
+      {collections.length > 0 && (
+        <details className="facet" open={Boolean(state.collection) || undefined}>
+          <summary>
+            {t("collections")}
+            <Icon name="plus" size="sm" />
+          </summary>
+          <ul className="facet__options">
+            {collections.map((col) => {
+              const selected = state.collection === col.handle;
+              return (
+                <li key={col.handle}>
+                  <Link
+                    className="facet__option"
+                    href={urlFor(
+                      basePath,
+                      { ...state, collection: selected ? undefined : col.handle, page: 1 },
+                      extraParams,
+                    )}
+                    aria-current={selected ? "true" : undefined}
+                    rel="nofollow"
+                  >
+                    <span className="facet__box" aria-hidden="true">
+                      {selected && <Icon name="check" size="sm" />}
+                    </span>
+                    {col.title}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
 
       {groups.map((group) => (
         <details key={group.key} className="facet" open>

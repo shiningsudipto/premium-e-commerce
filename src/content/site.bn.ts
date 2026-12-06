@@ -34,6 +34,7 @@ export const siteBn: SiteContent = {
     {
       title: "প্রতিষ্ঠান",
       links: [
+        { label: "আমাদের সম্পর্কে", path: "/about" },
         { label: "আমাদের কারিগরি", path: "/pages/our-craft" },
         { label: "জার্নাল", path: "/pages/journal" },
         { label: "মূল্যতালিকা", path: "/pricing" },

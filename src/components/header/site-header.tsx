@@ -49,11 +49,15 @@ export async function SiteHeader({ market, config }: { market: MarketRef; config
   const baseMenu = adminMenu.some((link) => link.href === productsHref)
     ? adminMenu
     : [{ label: t("products"), href: productsHref, children: [] }, ...adminMenu];
-  // "Pricing" link in storefront navbar
-  const pricingHref = href(market, "/pricing");
-  const menu = baseMenu.some((link) => link.href === pricingHref)
+  // "About Us" and "Pricing" links in storefront navbar
+  const aboutHref = href(market, "/about");
+  const menuWithAbout = baseMenu.some((link) => link.href === aboutHref)
     ? baseMenu
-    : [...baseMenu, { label: t("pricing"), href: pricingHref, children: [] }];
+    : [...baseMenu, { label: t("about"), href: aboutHref, children: [] }];
+  const pricingHref = href(market, "/pricing");
+  const menu = menuWithAbout.some((link) => link.href === pricingHref)
+    ? menuWithAbout
+    : [...menuWithAbout, { label: t("pricing"), href: pricingHref, children: [] }];
   const footerLinks = siteContent(market.locale).drawerLinks.map((l) => ({
     label: l.label,
     href: href(market, l.path),

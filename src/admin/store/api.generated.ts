@@ -2848,6 +2848,20 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["Catalog"],
       }),
+      deleteV1AdminAttributesId: build.mutation<
+        DeleteV1AdminAttributesIdApiResponse,
+        DeleteV1AdminAttributesIdApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/v1/admin/attributes/${queryArg.id}`,
+          method: "DELETE",
+          headers: {
+            "x-market": queryArg["x-market"],
+            "x-locale": queryArg["x-locale"],
+          },
+        }),
+        invalidatesTags: ["Catalog"],
+      }),
       getV1AdminProductTypes: build.query<
         GetV1AdminProductTypesApiResponse,
         GetV1AdminProductTypesApiArg
@@ -10487,6 +10501,14 @@ export type PutV1AdminAttributesIdApiArg = {
     position?: number;
   };
 };
+export type DeleteV1AdminAttributesIdApiResponse = /** status 200 OK */ {
+  ok: true;
+};
+export type DeleteV1AdminAttributesIdApiArg = {
+  id: string;
+  "x-market"?: string;
+  "x-locale"?: string;
+};
 export type GetV1AdminProductTypesApiResponse = /** status 200 OK */ {
   id: string;
   handle: string;
@@ -15514,6 +15536,7 @@ export const {
   useGetV1AdminAttributesQuery,
   usePostV1AdminAttributesMutation,
   usePutV1AdminAttributesIdMutation,
+  useDeleteV1AdminAttributesIdMutation,
   useGetV1AdminProductTypesQuery,
   usePostV1AdminProductTypesMutation,
   usePutV1AdminProductTypesIdMutation,

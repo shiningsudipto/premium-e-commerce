@@ -91,6 +91,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
       { href: "/admin/products", label: "Products", icon: PackageIcon, permission: "products.read" },
       { href: "/admin/categories", label: "Categories", icon: FolderTreeIcon, permission: "products.read" },
       { href: "/admin/collections", label: "Collections", icon: LayersIcon, permission: "products.read" },
+      { href: "/admin/attributes", label: "Attributes", icon: SlidersHorizontalIcon, permission: "products.read" },
       { href: "/admin/inventory", label: "Inventory", icon: WarehouseIcon, permission: "inventory.read" },
       { href: "/admin/reviews", label: "Reviews & Q&A", icon: MessageSquareIcon, permission: "reviews.moderate" },
       { href: "/admin/data", label: "Import & export", icon: FileSpreadsheetIcon, permission: "products.read" },

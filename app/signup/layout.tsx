@@ -29,6 +29,10 @@ export default function SignupLayout({ children }: { children: ReactNode }) {
             </Link>
 
             <div className="flex items-center gap-4 text-xs">
+              <Link href="/about" className="text-muted-foreground hover:text-foreground">
+                About Us
+              </Link>
+              <span className="text-muted-foreground">·</span>
               <Link href="/pricing" className="text-muted-foreground hover:text-foreground">
                 Pricing Plans
               </Link>
@@ -57,6 +61,7 @@ export default function SignupLayout({ children }: { children: ReactNode }) {
               ShopKit Platform. All rights reserved.
             </p>
             <div className="flex gap-4">
+              <Link href="/about" className="hover:underline">About Us</Link>
               <Link href="/pricing" className="hover:underline">Pricing</Link>
               <Link href="/signup" className="hover:underline">Create Store</Link>
             </div>

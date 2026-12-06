@@ -38,6 +38,7 @@ export const footerColumns = [
   {
     title: "Company",
     links: [
+      { label: "About Us", path: "/about" },
       { label: "Our craft", path: "/pages/our-craft" },
       { label: "Journal", path: "/pages/journal" },
       { label: "Pricing", path: "/pricing" },

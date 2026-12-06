@@ -20,8 +20,9 @@ async function currentYear() {
 }
 
 export async function SiteFooter({ market, config }: { market: MarketRef; config: StoreConfig }) {
-  const [t, year, adminFooterMenu] = await Promise.all([
+  const [t, tHeader, year, adminFooterMenu] = await Promise.all([
     getTranslations("footer"),
+    getTranslations("header"),
     currentYear(),
     getMenu(market, "footer"),
   ]);
@@ -34,7 +35,7 @@ export async function SiteFooter({ market, config }: { market: MarketRef; config
   const address = customFooter?.address?.trim() || "";
   const marks = customFooter?.paymentMarks?.length ? customFooter.paymentMarks : paymentMarks;
   const socialLinks = customFooter?.socials?.length ? customFooter.socials : socials;
-  const columns =
+  const rawColumns =
     adminFooterMenu.length > 0
       ? adminFooterMenu.map((col) => ({
           title: col.label,
@@ -47,6 +48,21 @@ export async function SiteFooter({ market, config }: { market: MarketRef; config
           title: col.title,
           links: col.links.map((link) => ({ label: link.label, href: href(market, link.path) })),
         }));
+  const aboutHref = href(market, "/about");
+  const hasAboutLink = rawColumns.some((col) => col.links.some((l) => l.href === aboutHref));
+  const columns = hasAboutLink
+    ? rawColumns
+    : (() => {
+        const companyIdx = rawColumns.findIndex((col) =>
+          /company|প্রতিষ্ঠান/i.test(col.title),
+        );
+        const targetIdx = companyIdx >= 0 ? companyIdx : Math.max(0, rawColumns.length - 1);
+        return rawColumns.map((col, idx) =>
+          idx === targetIdx
+            ? { ...col, links: [{ label: tHeader("about"), href: aboutHref }, ...col.links] }
+            : col,
+        );
+      })();
   return (
     <footer className="footer on-dark" data-block="footer">
       <div className="pt-container">

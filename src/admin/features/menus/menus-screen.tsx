@@ -102,6 +102,7 @@ const DEFAULT_FOOTER_ITEMS: MenuItem[] = [
     type: "url",
     url: "/pages/our-craft",
     children: [
+      { label: "About Us", type: "url", url: "/about" },
       { label: "Our craft", type: "page", ref: "our-craft" },
       { label: "Journal", type: "page", ref: "journal" },
       { label: "Pricing", type: "url", url: "/pricing" },

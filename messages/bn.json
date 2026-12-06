@@ -17,6 +17,7 @@
     "mobileNav": "মোবাইল",
     "bag": "ব্যাগ, {count, plural, =0 {খালি} other {#টি পণ্য}}",
     "products": "পণ্য",
+    "about": "আমাদের সম্পর্কে",
     "pricing": "মূল্যতালিকা",
     "submenu": "{label}: আরও লিংক দেখুন"
   },
@@ -113,6 +114,8 @@
     "next": "পরের",
     "page": "পেজ {page}",
     "price": "দাম",
+    "category": "ক্যাটাগরি",
+    "collections": "কালেকশন",
     "min": "সর্বনিম্ন",
     "max": "সর্বোচ্চ",
     "minPrice": "সর্বনিম্ন দাম",
