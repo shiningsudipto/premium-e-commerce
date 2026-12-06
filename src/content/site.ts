@@ -18,10 +18,10 @@ export const footerColumns = [
   {
     title: "Shop",
     links: [
-      { label: "Bags", path: "/categories/bags" },
-      { label: "Wallets", path: "/categories/wallets" },
-      { label: "Belts", path: "/categories/belts" },
-      { label: "Travel", path: "/categories/travel-bags" },
+      { label: "Bags", path: "/products?category=bags" },
+      { label: "Wallets", path: "/products?category=wallets" },
+      { label: "Belts", path: "/products?category=belts" },
+      { label: "Travel", path: "/products?category=travel-bags" },
       { label: "Gift cards", path: "/pages/gift-cards" },
     ],
   },

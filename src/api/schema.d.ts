@@ -28689,6 +28689,10 @@ export interface operations {
                             customHead: string;
                             customBody: string;
                         };
+                        announcement: {
+                            enabled: boolean;
+                            messages: string[];
+                        };
                         footer: {
                             logoUrl: string;
                             brandBlurb: string;

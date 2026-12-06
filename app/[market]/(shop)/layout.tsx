@@ -12,9 +12,16 @@ import { getStoreConfig } from "@/src/lib/store-data";
 export default async function ShopLayout({ children }: LayoutProps<"/[market]">) {
   const ref = parseMarketSegment(await market()) ?? parseMarketSegment(env.DEFAULT_MARKET)!;
   const config = await getStoreConfig(ref);
+  const announcementEnabled = config.announcement?.enabled ?? true;
+  const customMessages = config.announcement?.messages ?? [];
+  const announcementMessages = announcementEnabled
+    ? customMessages.length > 0
+      ? customMessages
+      : homeContent(ref.locale).announcement
+    : [];
   return (
     <BagProvider market={ref}>
-      <AnnouncementBar messages={homeContent(ref.locale).announcement} />
+      <AnnouncementBar messages={announcementMessages} />
       <SiteHeader market={ref} config={config} />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}

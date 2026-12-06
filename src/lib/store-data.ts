@@ -32,6 +32,10 @@ export async function getStoreConfig(market: MarketRef) {
         customHead: "",
         customBody: "",
       },
+      announcement: {
+        enabled: true,
+        messages: [],
+      },
       footer: {
         logoUrl: "",
         brandBlurb: "",

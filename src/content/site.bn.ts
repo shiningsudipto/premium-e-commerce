@@ -14,10 +14,10 @@ export const siteBn: SiteContent = {
     {
       title: "শপ",
       links: [
-        { label: "ব্যাগ", path: "/categories/bags" },
-        { label: "ওয়ালেট", path: "/categories/wallets" },
-        { label: "বেল্ট", path: "/categories/belts" },
-        { label: "ট্রাভেল", path: "/categories/travel-bags" },
+        { label: "ব্যাগ", path: "/products?category=bags" },
+        { label: "ওয়ালেট", path: "/products?category=wallets" },
+        { label: "বেল্ট", path: "/products?category=belts" },
+        { label: "ট্রাভেল", path: "/products?category=travel-bags" },
         { label: "গিফট কার্ড", path: "/pages/gift-cards" },
       ],
     },

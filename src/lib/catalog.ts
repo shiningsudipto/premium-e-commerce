@@ -54,8 +54,6 @@ export type MenuLink = { label: string; href: string; children: MenuLink[] };
 type RawMenuItem = { label?: unknown; type?: unknown; ref?: unknown; url?: unknown; children?: unknown };
 
 const ROUTES: Record<string, string> = {
-  category: "/categories/",
-  collection: "/collections/",
   page: "/pages/",
   product: "/products/",
 };
@@ -66,6 +64,10 @@ export function toMenuLinks(items: unknown, market: MarketRef): MenuLink[] {
     if (typeof raw?.label !== "string" || typeof raw.type !== "string") return [];
     let target: string | null = null;
     if (raw.type === "url" && typeof raw.url === "string") target = raw.url;
+    else if (raw.type === "category" && typeof raw.ref === "string")
+      target = href(market, `/products?category=${encodeURIComponent(raw.ref)}`);
+    else if (raw.type === "collection" && typeof raw.ref === "string")
+      target = href(market, `/products?collection=${encodeURIComponent(raw.ref)}`);
     else if (ROUTES[raw.type] && typeof raw.ref === "string") target = href(market, `${ROUTES[raw.type]}${raw.ref}`);
     if (!target) return [];
     return [{ label: raw.label, href: target, children: toMenuLinks(raw.children, market) }];
