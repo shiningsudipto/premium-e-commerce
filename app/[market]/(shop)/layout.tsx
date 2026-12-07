@@ -1,14 +1,13 @@
-import { currentMarket } from "@/src/lib/current-market";
+import { Suspense, type ReactNode } from "react";
+import { currentTenantMarket } from "@/src/lib/current-market";
 import { homeContent } from "@/src/content";
 import { SiteFooter } from "@/src/components/footer/site-footer";
 import { AnnouncementBar, SiteHeader } from "@/src/components/header/site-header";
 import { BagProvider } from "@/src/features/cart/bag-provider";
 import { getStoreConfig } from "@/src/lib/store-data";
 
-// Shop chrome: announcement, header and footer. Everything here is cached and prerendered;
-// only the account and bag buttons in the header wait for the request.
-export default async function ShopLayout({ children }: LayoutProps<"/[market]">) {
-  const ref = await currentMarket();
+async function ShopChrome({ children }: { children: ReactNode }) {
+  const ref = await currentTenantMarket();
   const config = await getStoreConfig(ref);
   const announcementEnabled = config.announcement?.enabled ?? true;
   const customMessages = config.announcement?.messages ?? [];
@@ -26,5 +25,14 @@ export default async function ShopLayout({ children }: LayoutProps<"/[market]">)
       </main>
       <SiteFooter market={ref} config={config} />
     </BagProvider>
+  );
+}
+
+// Shop chrome: announcement, header and footer wrapped in <Suspense> for tenant-aware headers().
+export default function ShopLayout({ children }: LayoutProps<"/[market]">) {
+  return (
+    <Suspense fallback={<main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>}>
+      <ShopChrome>{children}</ShopChrome>
+    </Suspense>
   );
 }
