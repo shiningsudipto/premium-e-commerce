@@ -6,7 +6,7 @@ import { ListingSkeleton } from "@/src/features/catalog/listing-skeleton";
 import { parseListing, toApiQuery } from "@/src/features/catalog/listing-query";
 import { ProductListing } from "@/src/features/catalog/product-listing";
 import { listProducts } from "@/src/lib/catalog";
-import { currentMarket } from "@/src/lib/current-market";
+import { currentMarket, currentTenantMarket } from "@/src/lib/current-market";
 import { href } from "@/src/lib/links";
 
 const PAGE_SIZE = 24;
@@ -34,7 +34,7 @@ export default async function AllProductsPage({ searchParams }: PageProps<"/[mar
 }
 
 async function AllProducts({ searchParams }: { searchParams: PageProps<"/[market]/products">["searchParams"] }) {
-  const market = await currentMarket();
+  const market = await currentTenantMarket();
   const state = parseListing(await searchParams);
   const listing = await listProducts(market, toApiQuery(state, {}, PAGE_SIZE));
   return <ProductListing market={market} listing={listing} state={state} basePath={href(market, "/products")} />;

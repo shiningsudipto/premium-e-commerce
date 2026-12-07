@@ -1,12 +1,12 @@
-import { Suspense, type ReactNode } from "react";
-import { currentTenantMarket } from "@/src/lib/current-market";
+import { Suspense } from "react";
+import { currentMarket, currentTenantMarket } from "@/src/lib/current-market";
 import { homeContent } from "@/src/content";
 import { SiteFooter } from "@/src/components/footer/site-footer";
 import { AnnouncementBar, SiteHeader } from "@/src/components/header/site-header";
 import { BagProvider } from "@/src/features/cart/bag-provider";
 import { getStoreConfig } from "@/src/lib/store-data";
 
-async function ShopChrome({ children }: { children: ReactNode }) {
+async function ShopHeader() {
   const ref = await currentTenantMarket();
   const config = await getStoreConfig(ref);
   const announcementEnabled = config.announcement?.enabled ?? true;
@@ -17,22 +17,33 @@ async function ShopChrome({ children }: { children: ReactNode }) {
       : homeContent(ref.locale).announcement
     : [];
   return (
-    <BagProvider market={ref}>
+    <>
       <AnnouncementBar messages={announcementMessages} />
       <SiteHeader market={ref} config={config} />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
-        {children}
-      </main>
-      <SiteFooter market={ref} config={config} />
-    </BagProvider>
+    </>
   );
 }
 
-// Shop chrome: announcement, header and footer wrapped in <Suspense> for tenant-aware headers().
-export default function ShopLayout({ children }: LayoutProps<"/[market]">) {
+async function ShopFooter() {
+  const ref = await currentTenantMarket();
+  const config = await getStoreConfig(ref);
+  return <SiteFooter market={ref} config={config} />;
+}
+
+// Shop chrome: header and footer wrapped in <Suspense> for tenant-aware headers(); main children stay outside.
+export default async function ShopLayout({ children }: LayoutProps<"/[market]">) {
+  const ref = await currentMarket();
   return (
-    <Suspense fallback={<main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>}>
-      <ShopChrome>{children}</ShopChrome>
-    </Suspense>
+    <BagProvider market={ref}>
+      <Suspense fallback={null}>
+        <ShopHeader />
+      </Suspense>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
+      <Suspense fallback={null}>
+        <ShopFooter />
+      </Suspense>
+    </BagProvider>
   );
 }
