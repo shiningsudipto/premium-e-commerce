@@ -102,31 +102,51 @@ export async function proxyRedirects(market: MarketRef, tenantHost?: string): Pr
 
 // Store domains for proxy.ts, cached for 60 seconds so host canonicalization is fast
 export type DomainsInfo = { primaryUrl: string; hosts: string[] };
-type DomainsCache = { domains: DomainsInfo; fetchedAt: number };
+export type DomainsResult =
+  | { status: "ok"; domains: DomainsInfo }
+  | { status: "not_found" }
+  | { status: "suspended" }
+  | { status: "error"; domains: DomainsInfo | null };
+type DomainsCache = { result: DomainsResult; fetchedAt: number };
 const DOMAINS_TTL_MS = 60_000;
+const DENIED_TTL_MS = 5_000;
 const domainsCache = globalThis as { __peDomains?: Map<string, DomainsCache> };
 
 export function clearDomainsCache() {
   domainsCache.__peDomains?.clear();
 }
 
-export async function proxyDomains(tenantHost?: string): Promise<DomainsInfo | null> {
+export async function proxyDomains(tenantHost?: string): Promise<DomainsResult> {
   const key = tenantHost ?? "default";
   const store = (domainsCache.__peDomains ??= new Map());
   const cached = store.get(key);
-  if (cached && Date.now() - cached.fetchedAt < DOMAINS_TTL_MS) return cached.domains;
+  const ttl = cached && (cached.result.status === "not_found" || cached.result.status === "suspended")
+    ? DENIED_TTL_MS
+    : DOMAINS_TTL_MS;
+  if (cached && Date.now() - cached.fetchedAt < ttl) return cached.result;
   try {
     const res = await fetch(`${env.API_URL}/v1/store/domains`, {
       cache: "no-store",
       headers: tenantHost ? { "x-tenant-host": tenantHost } : undefined,
       signal: AbortSignal.timeout(2_000),
     });
+    if (res.status === 404) {
+      const result: DomainsResult = { status: "not_found" };
+      store.set(key, { result, fetchedAt: Date.now() });
+      return result;
+    }
+    if (res.status === 403) {
+      const result: DomainsResult = { status: "suspended" };
+      store.set(key, { result, fetchedAt: Date.now() });
+      return result;
+    }
     if (!res.ok) throw new Error(String(res.status));
     const domains = (await res.json()) as DomainsInfo;
-    store.set(key, { domains, fetchedAt: Date.now() });
-    return domains;
+    const result: DomainsResult = { status: "ok", domains };
+    store.set(key, { result, fetchedAt: Date.now() });
+    return result;
   } catch {
-    return cached?.domains ?? null;
+    return cached?.result ?? { status: "error", domains: null };
   }
 }
 

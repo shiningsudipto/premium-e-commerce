@@ -29,10 +29,7 @@ export function isPlatformPath(pathname: string): boolean {
 
 // `event` is optional so the proxy can be called directly in tests
 export async function proxy(request: NextRequest, event?: NextFetchEvent) {
-  if (isAdminPath(request.nextUrl.pathname)) return adminProxy(request);
-  if (isPlatformPath(request.nextUrl.pathname)) return NextResponse.next();
-
-  // When a primary custom domain is active, redirect traffic from the platform subdomain or secondary addresses
+  // Resolve & validate tenant host (and canonicalize primary custom domain) before serving storefront or admin
   const currentHost = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))
     ?.toLowerCase()
     .replace(/:\d+$/, "");
@@ -42,8 +39,15 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     !currentHost.endsWith(".internal") &&
     !currentHost.endsWith(".test")
   ) {
-    const domains = await proxyDomains(currentHost);
-    if (domains?.primaryUrl) {
+    const domainCheck = await proxyDomains(currentHost);
+    if (domainCheck.status === "not_found") {
+      return new NextResponse("Store not found", { status: 404 });
+    }
+    if (domainCheck.status === "suspended") {
+      return new NextResponse("This store is currently suspended", { status: 403 });
+    }
+    const domains = domainCheck.domains;
+    if (!isAdminPath(request.nextUrl.pathname) && !isPlatformPath(request.nextUrl.pathname) && domains?.primaryUrl) {
       try {
         const primaryHost = new URL(domains.primaryUrl).hostname.toLowerCase();
         if (primaryHost && primaryHost !== currentHost && domains.hosts.map((h) => h.toLowerCase()).includes(currentHost)) {
@@ -55,6 +59,9 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
       }
     }
   }
+
+  if (isAdminPath(request.nextUrl.pathname)) return adminProxy(request);
+  if (isPlatformPath(request.nextUrl.pathname)) return NextResponse.next();
 
   const fallback = parseMarketSegment(env.DEFAULT_MARKET)!;
   const markets = await proxyMarkets(fallback, currentHost ?? undefined);
