@@ -81,12 +81,12 @@ export async function getMarketFlags(market: MarketRef) {
 }
 
 // The channel's active theme, or null before one is activated (the CSS defaults apply then).
-export async function getTheme() {
+export async function getTheme(market: MarketRef = defaultMarket()) {
   "use cache";
   cacheTag("theme");
   cacheLife("hours");
   try {
-    return await unwrap(serverApi({ market: defaultMarket() }).GET("/v1/store/theme", { params: { query: {} } }));
+    return await unwrap(serverApi({ market }).GET("/v1/store/theme", { params: { query: {} } }));
   } catch {
     return null;
   }

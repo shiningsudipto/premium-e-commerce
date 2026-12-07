@@ -7,6 +7,7 @@ import { buildTable, type RedirectRule, type RedirectTable } from "../lib/redire
 export type ForwardContext = {
   market: MarketRef;
   channel: string;
+  tenantHost?: string;
   // omitted when there is none: the API then starts its own correlation ID
   requestId?: string;
   clientIp?: string | null;
@@ -16,10 +17,12 @@ export type ForwardContext = {
 // Headers every API call carries (ADR 0002): market, locale, channel and the correlation ID.
 // The API trusts one proxy hop, so the visitor's IP goes in X-Forwarded-For for rate limits.
 export function contextHeaders(ctx: ForwardContext): Record<string, string> {
+  const host = ctx.tenantHost ?? ctx.market.tenantHost;
   return {
     "x-market": ctx.market.market,
     "x-locale": ctx.market.locale,
     "x-channel": ctx.channel,
+    ...(host ? { "x-tenant-host": host } : {}),
     ...(ctx.requestId ? { "x-request-id": ctx.requestId } : {}),
     ...(ctx.clientIp ? { "x-forwarded-for": ctx.clientIp } : {}),
     ...(ctx.userAgent ? { "user-agent": ctx.userAgent } : {}),
@@ -38,19 +41,22 @@ export const newRequestId = () => crypto.randomUUID();
 // known list is used, and before the first success only the default market is accepted.
 type MarketCache = { markets: MarketInfo[]; fetchedAt: number };
 const MARKETS_TTL_MS = 5 * 60_000;
-const marketCache = globalThis as { __peMarkets?: MarketCache };
+const marketCache = globalThis as { __peMarkets?: Map<string, MarketCache> };
 
-export async function proxyMarkets(fallback: MarketRef): Promise<MarketInfo[]> {
-  const cached = marketCache.__peMarkets;
+export async function proxyMarkets(fallback: MarketRef, tenantHost?: string): Promise<MarketInfo[]> {
+  const key = tenantHost ?? "default";
+  const store = (marketCache.__peMarkets ??= new Map());
+  const cached = store.get(key);
   if (cached && Date.now() - cached.fetchedAt < MARKETS_TTL_MS) return cached.markets;
   try {
     const res = await fetch(`${env.API_URL}/v1/store/markets`, {
       cache: "no-store",
+      headers: tenantHost ? { "x-tenant-host": tenantHost } : undefined,
       signal: AbortSignal.timeout(3_000),
     });
     if (!res.ok) throw new Error(String(res.status));
     const markets = (await res.json()) as MarketInfo[];
-    marketCache.__peMarkets = { markets, fetchedAt: Date.now() };
+    store.set(key, { markets, fetchedAt: Date.now() });
     return markets;
   } catch {
     return (
@@ -64,25 +70,32 @@ export async function proxyMarkets(fallback: MarketRef): Promise<MarketInfo[]> {
 // Redirect rules for proxy.ts, refreshed every minute so a new rule applies quickly without a
 // lookup per request. If the API is down the last table is kept (or none before the first load).
 const REDIRECTS_TTL_MS = 60_000;
-const redirectCache = globalThis as { __peRedirects?: { table: RedirectTable; fetchedAt: number } };
+const redirectCache = globalThis as { __peRedirects?: Map<string, { table: RedirectTable; fetchedAt: number }> };
 
-export async function proxyRedirects(market: MarketRef): Promise<RedirectTable> {
-  const cached = redirectCache.__peRedirects;
+export async function proxyRedirects(market: MarketRef, tenantHost?: string): Promise<RedirectTable> {
+  const key = `${tenantHost ?? market.tenantHost ?? "default"}:${market.market}`;
+  const store = (redirectCache.__peRedirects ??= new Map());
+  const cached = store.get(key);
   if (cached && Date.now() - cached.fetchedAt < REDIRECTS_TTL_MS) return cached.table;
   try {
+    const host = tenantHost ?? market.tenantHost;
     const res = await fetch(`${env.API_URL}/v1/store/redirects`, {
       cache: "no-store",
-      headers: { "x-market": market.market, "x-locale": market.locale },
+      headers: {
+        "x-market": market.market,
+        "x-locale": market.locale,
+        ...(host ? { "x-tenant-host": host } : {}),
+      },
       signal: AbortSignal.timeout(3_000),
     });
     if (!res.ok) throw new Error(String(res.status));
     const table = buildTable((await res.json()) as RedirectRule[]);
-    redirectCache.__peRedirects = { table, fetchedAt: Date.now() };
+    store.set(key, { table, fetchedAt: Date.now() });
     return table;
   } catch {
     const table = cached?.table ?? new Map();
     // don't retry on every request while the API is down
-    redirectCache.__peRedirects = { table, fetchedAt: Date.now() - REDIRECTS_TTL_MS + 10_000 };
+    store.set(key, { table, fetchedAt: Date.now() - REDIRECTS_TTL_MS + 10_000 });
     return table;
   }
 }
@@ -91,23 +104,26 @@ export async function proxyRedirects(market: MarketRef): Promise<RedirectTable> 
 export type DomainsInfo = { primaryUrl: string; hosts: string[] };
 type DomainsCache = { domains: DomainsInfo; fetchedAt: number };
 const DOMAINS_TTL_MS = 60_000;
-const domainsCache = globalThis as { __peDomains?: DomainsCache };
+const domainsCache = globalThis as { __peDomains?: Map<string, DomainsCache> };
 
 export function clearDomainsCache() {
-  delete domainsCache.__peDomains;
+  domainsCache.__peDomains?.clear();
 }
 
-export async function proxyDomains(): Promise<DomainsInfo | null> {
-  const cached = domainsCache.__peDomains;
+export async function proxyDomains(tenantHost?: string): Promise<DomainsInfo | null> {
+  const key = tenantHost ?? "default";
+  const store = (domainsCache.__peDomains ??= new Map());
+  const cached = store.get(key);
   if (cached && Date.now() - cached.fetchedAt < DOMAINS_TTL_MS) return cached.domains;
   try {
     const res = await fetch(`${env.API_URL}/v1/store/domains`, {
       cache: "no-store",
+      headers: tenantHost ? { "x-tenant-host": tenantHost } : undefined,
       signal: AbortSignal.timeout(2_000),
     });
     if (!res.ok) throw new Error(String(res.status));
     const domains = (await res.json()) as DomainsInfo;
-    domainsCache.__peDomains = { domains, fetchedAt: Date.now() };
+    store.set(key, { domains, fetchedAt: Date.now() });
     return domains;
   } catch {
     return cached?.domains ?? null;

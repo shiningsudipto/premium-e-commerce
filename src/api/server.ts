@@ -35,7 +35,10 @@ export function serverApi(ctx: ApiContext) {
 // session cookies fresh. Reading it makes the caller dynamic, so it belongs behind <Suspense>.
 export async function requestContext(): Promise<ApiContext & { kind: "customer" | "guest" | null }> {
   const [h, c] = await Promise.all([headers(), cookies()]);
-  const market = parseMarketSegment(h.get("x-market-segment")) ?? parseMarketSegment(env.DEFAULT_MARKET)!;
+  const rawHost = h.get("x-forwarded-host") ?? h.get("host");
+  const tenantHost = rawHost?.split(",")[0]?.trim().replace(/:\d+$/, "").toLowerCase() || undefined;
+  const parsed = parseMarketSegment(h.get("x-market-segment")) ?? parseMarketSegment(env.DEFAULT_MARKET)!;
+  const market = { ...parsed, ...(tenantHost ? { tenantHost } : {}) };
   const customer = c.get(COOKIE.access)?.value;
   const guest = c.get(COOKIE.guest)?.value;
   return {

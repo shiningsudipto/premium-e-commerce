@@ -67,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[market]">) {
   const ref = await currentMarket();
   const [theme, flags, t, config] = await Promise.all([
-    getTheme(),
+    getTheme(ref),
     getMarketFlags(ref),
     getTranslations("common"),
     getStoreConfig(ref),

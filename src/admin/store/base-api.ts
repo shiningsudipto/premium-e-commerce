@@ -13,7 +13,14 @@ import {
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
-const rawBaseQuery = fetchBaseQuery({ baseUrl: API_URL, credentials: "include" });
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: API_URL,
+  credentials: "include",
+  prepareHeaders: (headers) => {
+    if (typeof window !== "undefined") headers.set("x-tenant-host", window.location.host);
+    return headers;
+  },
+});
 
 type ApiErrorData = { code?: string; message?: string };
 const codeOf = (error: FetchBaseQueryError | undefined) => (error?.data as ApiErrorData | undefined)?.code;

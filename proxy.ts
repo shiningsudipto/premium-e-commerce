@@ -42,7 +42,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
     !currentHost.endsWith(".internal") &&
     !currentHost.endsWith(".test")
   ) {
-    const domains = await proxyDomains();
+    const domains = await proxyDomains(currentHost);
     if (domains?.primaryUrl) {
       try {
         const primaryHost = new URL(domains.primaryUrl).hostname.toLowerCase();
@@ -57,10 +57,11 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
   }
 
   const fallback = parseMarketSegment(env.DEFAULT_MARKET)!;
-  const markets = await proxyMarkets(fallback);
+  const markets = await proxyMarkets(fallback, currentHost ?? undefined);
   const { pathname, search } = request.nextUrl;
   const first = pathname.split("/")[1];
-  const current = resolveSegment(first, markets) ?? (first === env.DEFAULT_MARKET ? fallback : null);
+  const resolved = resolveSegment(first, markets) ?? (first === env.DEFAULT_MARKET ? fallback : null);
+  const current = resolved && currentHost ? { ...resolved, tenantHost: currentHost } : resolved;
 
   if (!current) {
     const country = GEO_HEADERS.map((h) => request.headers.get(h)).find(Boolean);
@@ -76,7 +77,7 @@ export async function proxy(request: NextRequest, event?: NextFetchEvent) {
   }
 
   const rest = pathname.slice(first!.length + 1) || "/";
-  const redirect = resolveRedirect(await proxyRedirects(current), rest, current.segment);
+  const redirect = resolveRedirect(await proxyRedirects(current, currentHost ?? undefined), rest, current.segment);
   if (redirect) {
     const target = redirect.location.startsWith("/")
       ? new URL(redirect.location + search, request.url)

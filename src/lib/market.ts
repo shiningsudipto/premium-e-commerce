@@ -4,7 +4,7 @@
 export const MARKET_SEGMENT = /^([a-z]{2,3})-([a-z0-9][a-z0-9-]*)$/;
 
 export type MarketInfo = { handle: string; defaultLocale: string; locales: string[]; countries: string[] };
-export type MarketRef = { segment: string; locale: string; market: string };
+export type MarketRef = { segment: string; locale: string; market: string; tenantHost?: string };
 
 export function parseMarketSegment(segment: string | undefined | null): MarketRef | null {
   const match = segment ? MARKET_SEGMENT.exec(segment) : null;
