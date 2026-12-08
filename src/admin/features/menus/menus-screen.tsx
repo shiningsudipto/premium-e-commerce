@@ -39,6 +39,7 @@ import {
 import { PageHeader } from "../../components/console-shell";
 import { Dropdown } from "../../components/dropdown";
 import { FooterCustomizationPanel } from "./footer-customization-panel";
+import { NavbarCustomizationPanel } from "./navbar-customization-panel";
 import { formatDateTime } from "../../lib/format";
 import { notifyError, notifySaved } from "../../lib/notify";
 import {
@@ -133,7 +134,12 @@ export function MenusScreen() {
   const [created, setCreated] = useState<MenuDraft | null>(null);
 
   const saved: MenuDraft[] = (menus.data ?? []).map((m) => ({ ...m, items: readItems(m.items) }));
-  const all = created && !saved.some((m) => m.handle === created.handle) ? [...saved, created] : saved;
+  const withFooter =
+    !menus.isLoading && !saved.some((m) => m.handle === "footer")
+      ? [...saved, { handle: "footer", name: "Footer", items: DEFAULT_FOOTER_ITEMS }]
+      : saved;
+  const all =
+    created && !withFooter.some((m) => m.handle === created.handle) ? [...withFooter, created] : withFooter;
   const active = all.find((m) => m.handle === selected) ?? all[0] ?? null;
 
   return (
@@ -143,18 +149,6 @@ export function MenusScreen() {
         description="Header, footer and mobile navigation. Drag items to reorder them, indent to nest. The storefront picks up a saved menu within seconds."
         actions={
           <div className="flex items-center gap-2">
-            {!all.some((m) => m.handle === "footer") && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setCreated({ handle: "footer", name: "Footer", items: DEFAULT_FOOTER_ITEMS });
-                  setSelected("footer");
-                }}
-              >
-                <PlusIcon /> Set up Footer menu
-              </Button>
-            )}
             <NewMenuDialog
               existing={all.map((m) => m.handle)}
               onCreate={(draft) => {
@@ -195,6 +189,7 @@ export function MenusScreen() {
               menu={active}
               onSaved={() => setCreated(null)}
             />
+            {active.handle === "main" && <NavbarCustomizationPanel />}
             {active.handle === "footer" && <FooterCustomizationPanel />}
           </div>
         ) : (

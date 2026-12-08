@@ -28693,6 +28693,20 @@ export interface operations {
                             enabled: boolean;
                             messages: string[];
                         };
+                        header: {
+                            /** @enum {string} */
+                            variant: "default" | "centered-editorial" | "saas-split" | "dark-search";
+                            badgeText: string;
+                            ctaLabel: string;
+                            ctaUrl: string;
+                            secondaryLabel: string;
+                            secondaryUrl: string;
+                            searchPlaceholder: string;
+                            bgColor: string;
+                            textColor: string;
+                            accentColor: string;
+                            accentTextColor: string;
+                        };
                         /** @enum {string} */
                         productCardStyle: "default" | "editorial" | "framed" | "merchandising" | "quick_select" | "tinted_pill" | "overlay";
                         productCardLabels: {
