@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { buttonClass } from "../../components/storefront/primitives";
 import { useBag } from "./bag-provider";
 import { bagErrorCode, useAddToBagMutation, useBagErrorMessage } from "./cart-api";
@@ -42,8 +43,13 @@ export function QuickAdd({
     if (!result.error) {
       setStatus({ added: true, message: t("addedMessage", { title }) });
       openBag();
-    } else if (bagErrorCode(result.error) === "CHOOSE_OPTIONS") router.push(productHref);
-    else setStatus({ added: false, message: bagErrorMessage(result.error) });
+    } else if (bagErrorCode(result.error) === "CHOOSE_OPTIONS") {
+      router.push(productHref);
+    } else {
+      const msg = bagErrorMessage(result.error);
+      setStatus({ added: false, message: msg });
+      toast.error(msg);
+    }
   };
 
   return (
@@ -52,10 +58,11 @@ export function QuickAdd({
         className={className ?? buttonClass("primary", "card__quick")}
         type="button"
         disabled={soldOut || pending}
+        aria-busy={pending}
         aria-label={soldOut ? labels.soldOutAria : labels.addAria}
         onClick={onClick}
       >
-        {soldOut ? labels.soldOut : status.added ? labels.added : labels.add}
+        {soldOut ? labels.soldOut : pending ? "…" : status.added ? labels.added : labels.add}
       </button>
       <span className="sr-only" aria-live="polite">
         {status.message}

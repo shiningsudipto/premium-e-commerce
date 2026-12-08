@@ -10,6 +10,8 @@ import type { ProductSummary } from "../../lib/catalog";
 import { href } from "../../lib/links";
 import type { MarketRef } from "../../lib/market";
 import { formatMoney } from "../../lib/money";
+import type { ProductCardLabels, ProductCardStyle } from "./product-card-styles";
+export type { ProductCardStyle };
 
 const TONES: Tone[] = ["mid", "warm", "light"];
 const NEXT_TONE: Record<Tone, Tone> = { light: "mid", mid: "warm", warm: "light", dark: "mid" };
@@ -36,28 +38,24 @@ export function badgeFor(product: ProductSummary, labels: BadgeLabels): Badge | 
   return null;
 }
 
-export type ProductCardStyle =
-  | "default"
-  | "editorial"
-  | "framed"
-  | "merchandising"
-  | "quick_select"
-  | "tinted_pill"
-  | "overlay";
-
 // A product card: second angle on hover (default) or one of the 6 editorial variations.
 export async function ProductCard({
   product,
   market,
   index,
   cardStyle = "default",
+  cardLabels,
 }: {
   product: ProductSummary;
   market: MarketRef;
   index: number;
   cardStyle?: ProductCardStyle;
+  cardLabels?: Partial<ProductCardLabels>;
 }) {
   const t = await getTranslations("product");
+  const detailsLabel = cardLabels?.details?.trim() || "Details";
+  const shopNowLabel = cardLabels?.shopNow?.trim() || "Shop Now";
+  const quickViewLabel = cardLabels?.quickView?.trim() || "Quick View →";
   const productHref = href(market, `/products/${product.handle}`);
   const art = artFor(product.title, ...product.tags);
   const tone = TONES[index % TONES.length]!;
@@ -75,7 +73,7 @@ export async function ProductCard({
     ? t("cardAltColour", { title: product.title, colour: colour.toLowerCase() })
     : t("cardAlt", { title: product.title });
   const quickLabels = {
-    add: t("quickAdd"),
+    add: cardLabels?.add?.trim() || t("quickAdd"),
     added: t("added"),
     soldOut: t("soldOut"),
     addAria: t("quickAddAria", { title: product.title }),
@@ -116,7 +114,7 @@ export async function ProductCard({
               productHref={productHref}
               soldOut={!product.availableForSale}
               labels={quickLabels}
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-all duration-200 ease-out hover:bg-[#3D021C] hover:shadow-sm whitespace-nowrap disabled:opacity-50"
             />
           </footer>
         </div>
@@ -158,7 +156,7 @@ export async function ProductCard({
           productHref={productHref}
           soldOut={!product.availableForSale}
           labels={quickLabels}
-          className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-all duration-200 ease-out hover:bg-[#3D021C] hover:shadow-sm disabled:opacity-50"
         />
       </li>
     );
@@ -193,10 +191,9 @@ export async function ProductCard({
           <footer className="grid grid-cols-2 gap-3 pt-4 border-t border-[#E6DFD5]">
             <Link
               href={productHref}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:border-[#4D0F28] hover:text-[#4D0F28] whitespace-nowrap"
-              style={{ color: "#1F1A17" }}
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17]! text-sm font-semibold transition-all duration-200 ease-out hover:border-[#4D0F28] hover:text-[#4D0F28]! whitespace-nowrap"
             >
-              Details
+              {detailsLabel}
             </Link>
             <QuickAdd
               handle={product.handle}
@@ -204,7 +201,7 @@ export async function ProductCard({
               productHref={productHref}
               soldOut={!product.availableForSale}
               labels={quickLabels}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C] whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#4D0F28] text-white text-sm font-semibold transition-all duration-200 ease-out hover:bg-[#3D021C] hover:shadow-sm whitespace-nowrap disabled:opacity-50"
             />
           </footer>
         </div>
@@ -240,7 +237,7 @@ export async function ProductCard({
             productHref={productHref}
             soldOut={!product.availableForSale}
             labels={quickLabels}
-            className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:border-[#4D0F28] hover:text-[#4D0F28] disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-[#E6DFD5] bg-white text-[#1F1A17] text-sm font-semibold transition-all duration-200 ease-out hover:border-[#4D0F28] hover:text-[#4D0F28] disabled:opacity-50"
           />
         </div>
       </li>
@@ -270,10 +267,9 @@ export async function ProductCard({
         </div>
         <Link
           href={productHref}
-          className="w-full inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#4D0F28] text-white text-sm font-semibold transition-colors hover:bg-[#3D021C]"
-          style={{ color: "#FFFFFF" }}
+          className="w-full inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-[#4D0F28] text-white! text-sm font-semibold transition-all duration-200 ease-out hover:bg-[#3D021C] hover:text-white! hover:shadow-sm"
         >
-          Shop Now
+          {shopNowLabel}
         </Link>
       </li>
     );
@@ -308,10 +304,9 @@ export async function ProductCard({
           </div>
           <Link
             href={productHref}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#1F1A17] text-sm font-semibold transition-colors hover:bg-[#4D0F28] hover:text-white"
-            style={{ color: "#1F1A17" }}
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white text-[#1F1A17]! text-sm font-semibold transition-all duration-200 ease-out hover:bg-[#4D0F28] hover:text-white! hover:shadow-sm"
           >
-            Quick View →
+            {quickViewLabel}
           </Link>
         </div>
       </li>

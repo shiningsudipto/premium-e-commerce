@@ -87,13 +87,13 @@ export function AboutView() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
             <div className="lg:col-span-6 flex flex-col items-start gap-6">
               <span className="text-xs font-semibold uppercase text-primary tracking-widest">
-                ABOUT PREMIUMECOM.SHOP
+                VORYNTIS · PREMIUMECOM.SHOP
               </span>
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight tracking-tight text-foreground text-balance">
                 Turnkey luxury commerce, launched in 60 seconds.
               </h1>
               <p className="text-base sm:text-lg leading-relaxed text-muted-foreground max-w-prose text-pretty">
-                Premium EC is a multi-tenant SaaS e-commerce platform built for modern brands. Launch an isolated storefront with automated SSL, visual page building, bilingual English &amp; Bangla support, and native Bangladesh &amp; global payments.
+                Voryntis is a multi-tenant SaaS commerce infrastructure built for modern brands. Launch an isolated storefront with automated SSL, visual page building, bilingual English &amp; Bangla support, and native Bangladesh &amp; global payments.
               </p>
               <div className="flex flex-wrap items-center gap-5 pt-2">
                 <Link
@@ -114,7 +114,7 @@ export function AboutView() {
             <div className="lg:col-span-6 w-full overflow-hidden rounded-xl border border-border bg-secondary/40 aspect-[16/9]">
               <img
                 src="/images/about-saas-banner.jpg"
-                alt="Premium EC multi-tenant SaaS platform banner showing storefront builder, mobile preview, analytics, and bilingual support"
+                alt="Voryntis multi-tenant SaaS platform banner showing storefront builder, mobile preview, analytics, and bilingual support"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -399,7 +399,7 @@ export function AboutView() {
 
           {subscribedEmail ? (
             <p className="text-sm font-medium text-primary" role="status">
-              Thank you—{subscribedEmail} has been added to Premium EC updates.
+              Thank you—{subscribedEmail} has been added to Voryntis updates.
             </p>
           ) : null}
 

@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import Link from "next/link";
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Toaster } from "@/components/ui/sonner";
 import { Icon } from "../../components/storefront/icon";
 import { href } from "../../lib/links";
 import type { MarketRef } from "../../lib/market";
@@ -36,6 +37,7 @@ function BagDrawer({ market, children }: { market: MarketRef; children: ReactNod
   return (
     <Ctx value={value}>
       {children}
+      <Toaster position="bottom-right" richColors />
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <div className="panel" data-testid="bag-drawer">

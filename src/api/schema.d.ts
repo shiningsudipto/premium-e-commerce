@@ -28693,6 +28693,14 @@ export interface operations {
                             enabled: boolean;
                             messages: string[];
                         };
+                        /** @enum {string} */
+                        productCardStyle: "default" | "editorial" | "framed" | "merchandising" | "quick_select" | "tinted_pill" | "overlay";
+                        productCardLabels: {
+                            add: string;
+                            details: string;
+                            shopNow: string;
+                            quickView: string;
+                        };
                         footer: {
                             logoUrl: string;
                             brandBlurb: string;

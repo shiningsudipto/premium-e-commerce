@@ -18,7 +18,7 @@ export async function getStoreConfig(market: MarketRef) {
     return await unwrap(serverApi({ market }).GET("/v1/store/config"));
   } catch {
     return {
-      storeName: "Premium EC",
+      storeName: "Voryntis",
       supportEmail: "support@premiumecom.shop",
       guestCheckout: true,
       productActivity: false,
@@ -35,6 +35,13 @@ export async function getStoreConfig(market: MarketRef) {
       announcement: {
         enabled: true,
         messages: [],
+      },
+      productCardStyle: "default" as const,
+      productCardLabels: {
+        add: "",
+        details: "",
+        shopNow: "",
+        quickView: "",
       },
       footer: {
         logoUrl: "",

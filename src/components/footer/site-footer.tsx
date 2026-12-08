@@ -74,7 +74,7 @@ export async function SiteFooter({ market, config }: { market: MarketRef; config
                 href={href(market)}
                 aria-label={t("backToTop", { store: config.storeName })}
               >
-                <img src={footerLogoUrl} alt={config.storeName} className="h-9 w-auto object-contain" />
+                <img src={footerLogoUrl} alt={config.storeName} className="h-12 w-auto object-contain" />
               </Link>
             ) : (
               <Logo

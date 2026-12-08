@@ -9,7 +9,7 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: { default: "Super Admin · Premium EC", template: "%s · Super Admin · Premium EC" },
+  title: { default: "Super Admin · Voryntis", template: "%s · Super Admin · Voryntis" },
   robots: { index: false, follow: false },
 };
 

@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voryntis — High-Res Web Logo Kit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#FBF6EF',
+        'foreground': '#2A2522',
+        'primary-oxblood': '#4A002A',
+        'primary-foreground': '#FBF6EF',
+        'secondary': '#F6E1CE',
+        'on-secondary': '#2A2522',
+        'secondary-foreground': '#2A2522',
+        'muted': '#ECD5BF',
+        'on-muted': '#2A2522',
+        'muted-foreground': '#62564E',
+        'accent': '#006E65',
+        'on-accent': '#FBF6EF',
+        'accent-foreground': '#FBF6EF',
+        'border': '#E2D2C1',
+        'destructive': '#9F1D1D',
+        'on-destructive': '#FFFFFF',
+        'primary': '#4D0F28',
+        'on-primary': '#FFFFFF',
+        'primary-editorial': '#4D0F28',
+        'primary-hover': '#3D021C',
+        'primary-tint': '#FFECEF',
+        'surface': '#FAF7F2',
+        'surface-tinted': '#F2ECE4',
+        'surface-card': '#FFFFFF',
+        'on-surface': '#1F1A17',
+        'on-surface-muted': '#6B625C',
+        'border-warm': '#E6DFD5',
+        'outline': '#6B625C',
+        'tobacco': '#3B281C',
+        'tobacco-soft': '#533A2A',
+        'on-dark': '#F6E1CE',
+        'on-dark-muted': '#D6C0AA',
+        'border-strong': '#B89C82',
+        'disabled-bg': '#E6DBD0',
+        'disabled-ink': '#7D726A',
+        'swatch-tan': '#B9844F',
+        'swatch-chestnut': '#6E3519',
+        'swatch-black': '#1D1A18',
+        'swatch-natural': '#D9C7A7',
+        'swatch-navy': '#23304A',
+        'swatch-brown': '#6B4329',
+        'ph-light': '#EFE0CF',
+        'ph-mid': '#E2C9AD',
+        'ph-warm': '#D6B08B',
+        'ph-dark': '#4A3324',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '80px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    .font-logo { font-family: 'Plus Jakarta Sans', 'Instrument Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased p-8 flex flex-col gap-10">
+
+  <!-- Header -->
+  <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-border-warm">
+    <div class="flex flex-col gap-1.5">
+      <span class="font-mono text-mono-sm uppercase tracking-widest text-accent">VECTOR SVG · HIGH-RES WEB KIT</span>
+      <h1 class="font-logo text-3xl font-bold tracking-tight text-on-surface">
+        Voryntis — Forward Chevron Brand System
+      </h1>
+      <p class="font-body text-body-sm text-on-surface-muted max-w-2xl">
+        Scalable vector SVG variations ready for light/dark navbars, footers, favicons, PWA app icons, invoices, and Open Graph cards.
+      </p>
+    </div>
+    <div class="flex items-center gap-3 font-mono text-mono-sm">
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-card border border-border-warm">
+        <span class="w-3 h-3 rounded-full bg-[#0F172A]"></span> #0F172A
+      </span>
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-card border border-border-warm">
+        <span class="w-3 h-3 rounded-full bg-[#0D9488]"></span> #0D9488
+      </span>
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface-card border border-border-warm">
+        <span class="w-3 h-3 rounded-full bg-[#F8FAFC] border border-border-warm"></span> #F8FAFC
+      </span>
+    </div>
+  </header>
+
+  <!-- Row 1: Primary Light & Reversed Dark Horizontal Lockups -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- 01 Primary Light -->
+    <div class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-muted">01 · Primary Horizontal (Light Web Header)</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted">SVG · #0F172A / #0D9488</span>
+      </div>
+      <div class="bg-[#FFFFFF] border border-border-warm rounded-md h-48 flex items-center justify-center p-8">
+        <div class="inline-flex items-end">
+          <svg width="52" height="44" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Voryntis Mark">
+            <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+            <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#FFFFFF"></path>
+            <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+          </svg>
+          <span class="font-logo font-bold text-[42px] leading-none tracking-[-0.03em] text-[#0F172A] -ml-1.5 pb-[3px]">oryntis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 Reversed Dark -->
+    <div class="flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-mono-sm uppercase text-on-surface-muted">02 · Reversed Horizontal (Dark Mode / Footer)</span>
+        <span class="font-mono text-mono-sm text-on-surface-muted">SVG · #FFFFFF / #14B8A6</span>
+      </div>
+      <div class="bg-[#0F172A] border border-[#1E293B] rounded-md h-48 flex items-center justify-center p-8">
+        <div class="inline-flex items-end">
+          <svg width="52" height="44" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Voryntis Dark Mark">
+            <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#FFFFFF"></path>
+            <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#0F172A"></path>
+            <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#14B8A6"></path>
+          </svg>
+          <span class="font-logo font-bold text-[42px] leading-none tracking-[-0.03em] text-[#FFFFFF] -ml-1.5 pb-[3px]">oryntis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 2: Brand Teal Surface, Monochrome Dark, Monochrome Light -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- 03 Brand Teal -->
+    <div class="flex flex-col gap-2.5">
+      <span class="font-mono text-mono-sm uppercase text-on-surface-muted">03 · Brand Accent Surface</span>
+      <div class="bg-[#0D9488] rounded-md h-40 flex items-center justify-center p-6">
+        <div class="inline-flex items-end">
+          <svg width="42" height="36" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#FFFFFF"></path>
+            <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#0D9488"></path>
+            <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0F172A"></path>
+          </svg>
+          <span class="font-logo font-bold text-[34px] leading-none tracking-[-0.03em] text-[#FFFFFF] -ml-1.5 pb-[2px]">oryntis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 Monochrome Black (Invoices / Print) -->
+    <div class="flex flex-col gap-2.5">
+      <span class="font-mono text-mono-sm uppercase text-on-surface-muted">04 · Monochrome Dark (Invoices)</span>
+      <div class="bg-[#F8FAFC] border border-border-warm rounded-md h-40 flex items-center justify-center p-6">
+        <div class="inline-flex items-end">
+          <svg width="42" height="36" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#111827"></path>
+            <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#F8FAFC"></path>
+            <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#111827"></path>
+          </svg>
+          <span class="font-logo font-bold text-[34px] leading-none tracking-[-0.03em] text-[#111827] -ml-1.5 pb-[2px]">oryntis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 Monochrome White (Overlays) -->
+    <div class="flex flex-col gap-2.5">
+      <span class="font-mono text-mono-sm uppercase text-on-surface-muted">05 · Monochrome Light (Overlays)</span>
+      <div class="bg-[#111827] rounded-md h-40 flex items-center justify-center p-6">
+        <div class="inline-flex items-end">
+          <svg width="42" height="36" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#FFFFFF"></path>
+            <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#111827"></path>
+            <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#FFFFFF"></path>
+          </svg>
+          <span class="font-logo font-bold text-[34px] leading-none tracking-[-0.03em] text-[#FFFFFF] -ml-1.5 pb-[2px]">oryntis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 3: Icon-Only, Favicons, App Tiles & Stacked OG Lockup -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 06 Icon-Only / Favicons / App Icons -->
+    <div class="lg:col-span-7 flex flex-col gap-2.5">
+      <span class="font-mono text-mono-sm uppercase text-on-surface-muted">06 · Icon-Only, Favicons (16/32/64px) &amp; App Icons (180px)</span>
+      <div class="bg-surface-card border border-border-warm rounded-md p-8 flex flex-wrap items-center justify-between gap-8 h-full">
+        <!-- App Tile Light -->
+        <div class="flex flex-col items-center gap-2">
+          <div class="w-24 h-24 rounded-2xl bg-[#FFFFFF] border border-border-warm shadow-sm flex items-center justify-center">
+            <svg width="56" height="48" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+              <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#FFFFFF"></path>
+              <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+            </svg>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-muted">App Icon (Light)</span>
+        </div>
+
+        <!-- App Tile Dark -->
+        <div class="flex flex-col items-center gap-2">
+          <div class="w-24 h-24 rounded-2xl bg-[#0F172A] flex items-center justify-center">
+            <svg width="56" height="48" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#FFFFFF"></path>
+              <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#0F172A"></path>
+              <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#14B8A6"></path>
+            </svg>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-muted">App Icon (Dark)</span>
+        </div>
+
+        <!-- Standalone Favicon Scale -->
+        <div class="flex flex-col items-center gap-3">
+          <div class="flex items-end gap-5 px-5 py-4 rounded-md bg-[#F8FAFC] border border-border-warm">
+            <div class="flex flex-col items-center gap-1.5">
+              <svg width="44" height="38" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+                <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#F8FAFC"></path>
+                <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+              </svg>
+              <span class="font-mono text-[10px] text-on-surface-muted">64px</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <svg width="28" height="24" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+                <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#F8FAFC"></path>
+                <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+              </svg>
+              <span class="font-mono text-[10px] text-on-surface-muted">32px</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <svg width="16" height="14" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+                <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#F8FAFC"></path>
+                <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+              </svg>
+              <span class="font-mono text-[10px] text-on-surface-muted">16px</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-muted">Browser Favicon Scale</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07 Stacked Lockup + Tagline (OG / Auth / Splash) -->
+    <div class="lg:col-span-5 flex flex-col gap-2.5">
+      <span class="font-mono text-mono-sm uppercase text-on-surface-muted">07 · Stacked Tagline Lockup (OG &amp; Auth)</span>
+      <div class="bg-[#F8FAFC] border border-border-warm rounded-md p-8 flex flex-col items-center justify-center text-center gap-3 h-full">
+        <svg width="64" height="54" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 6H23.5L34 35L44.5 6H56L39.5 48H28.5L12 6Z" fill="#0F172A"></path>
+          <path d="M2 8L28 24L2 40V33.5L19 24L2 14.5V8Z" fill="#F8FAFC"></path>
+          <path d="M2 10L25 24L2 38L9.5 24L2 10Z" fill="#0D9488"></path>
+        </svg>
+        <span class="font-logo font-bold text-3xl tracking-[-0.03em] text-[#0F172A]">Voryntis</span>
+        <span class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#0D9488]">
+          The Future of Commerce Infrastructure
+        </span>
+      </div>
+    </div>
+  </section>
+
+
+
+</body></html>

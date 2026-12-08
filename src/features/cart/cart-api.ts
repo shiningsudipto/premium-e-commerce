@@ -35,6 +35,9 @@ const rawBaseQuery = fetchBaseQuery({
     headers.set("x-market", market.market);
     headers.set("x-locale", market.locale);
     headers.set("x-channel", CHANNEL);
+    if (typeof window !== "undefined") {
+      headers.set("x-tenant-host", window.location.host);
+    }
     return headers;
   },
 });

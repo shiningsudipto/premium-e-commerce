@@ -63,6 +63,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { can } from "../lib/permissions";
 import { usePostV1AdminSessionLogoutMutation } from "../store/api.generated";
 import { useMe } from "./can";
+import { VoryntisLogo } from "../../components/brand/voryntis-logo";
 
 type NavItem = { href: string; label: string; icon: typeof FlagIcon; permission?: string | string[] };
 
@@ -221,8 +222,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 function Brand() {
   return (
-    <Link href="/admin" className="flex items-baseline gap-2 px-5 py-5">
-      <span className="text-sidebar-accent-foreground text-base font-semibold tracking-tight">Premium EC</span>
+    <Link href="/admin" className="flex items-center gap-2 px-5 py-5">
+      <VoryntisLogo variant="dark" size="sm" />
       <span className="text-sidebar-primary font-mono text-[10px] tracking-[0.2em] uppercase">Admin</span>
     </Link>
   );

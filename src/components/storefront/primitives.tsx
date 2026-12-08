@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "./icon";
+import { VoryntisLogo } from "../brand/voryntis-logo";
 
 // Small building blocks shared by every storefront block. Styles come from the Premium Touch
 // partials in src/styles/premium-touch.
@@ -122,6 +123,13 @@ export function Swatches({ colours }: { colours: string[] }) {
 }
 
 export function Logo({ name, href, onDark, label }: { name: string; href: string; onDark?: boolean; label?: string }) {
+  if (name.trim().toLowerCase() === "voryntis") {
+    return (
+      <Link className="logo" href={href} aria-label={label ?? `${name}, home`}>
+        <VoryntisLogo variant={onDark ? "dark" : "light"} size={onDark ? "md" : "sm"} />
+      </Link>
+    );
+  }
   const [fill, ink] = onDark
     ? ["var(--color-secondary)", "var(--color-primary)"]
     : ["var(--color-primary)", "var(--color-secondary)"];

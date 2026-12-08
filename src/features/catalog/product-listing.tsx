@@ -1,6 +1,13 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ProductCard } from "../../blocks/product-shelf/product-card";
+import {
+  isProductCardStyle,
+  type ProductCardLabels,
+  type ProductCardStyle,
+} from "../../blocks/product-shelf/product-card-styles";
+import { getStoreConfig } from "../../lib/store-data";
 import { Icon } from "../../components/storefront/icon";
 import { swatchColor } from "../../components/storefront/primitives";
 import { getCategoryTree, getCollections, type CategoryNode, type ProductListing as Listing } from "../../lib/catalog";
@@ -33,6 +40,8 @@ export async function ProductListing({
   basePath,
   extraParams = {},
   sorts = ["featured", "newest", "price_asc", "price_desc", "title_asc"],
+  cardStyle,
+  cardLabels,
 }: {
   market: MarketRef;
   listing: Listing;
@@ -42,14 +51,20 @@ export async function ProductListing({
   // params that belong to the page rather than the filters (the search term)
   extraParams?: Record<string, string>;
   sorts?: Sort[];
+  cardStyle?: ProductCardStyle;
+  cardLabels?: Partial<ProductCardLabels>;
 }) {
   const t = await getTranslations("listing");
   const active = activeFilterCount(state);
   const facets = listing.facets ?? null;
-  const [categories, collections] = await Promise.all([
+  const [categories, collections, storeConfig] = await Promise.all([
     basePath.includes("/categories/") ? Promise.resolve([] as CategoryNode[]) : getCategoryTree(market),
     basePath.includes("/collections/") ? Promise.resolve([]) : getCollections(market),
+    cardStyle && cardLabels ? Promise.resolve(null) : getStoreConfig(market),
   ]);
+  const resolvedCardStyle: ProductCardStyle =
+    cardStyle ?? (isProductCardStyle(storeConfig?.productCardStyle) ? storeConfig.productCardStyle : "default");
+  const resolvedCardLabels = cardLabels ?? storeConfig?.productCardLabels;
   const panel = facets && (
     <FilterPanel
       facets={facets}
@@ -137,9 +152,19 @@ export async function ProductListing({
         )}
 
         {listing.items.length ? (
-          <ul className="product-grid" style={{ paddingTop: "var(--space-5)" }}>
+          <ul
+            className="product-grid product-grid--sized"
+            style={{ paddingTop: "var(--space-5)", "--grid-cols": 3 } as CSSProperties}
+          >
             {listing.items.map((product, i) => (
-              <ProductCard key={product.id} product={product} market={market} index={i} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                market={market}
+                index={i}
+                cardStyle={resolvedCardStyle}
+                cardLabels={resolvedCardLabels}
+              />
             ))}
           </ul>
         ) : (
