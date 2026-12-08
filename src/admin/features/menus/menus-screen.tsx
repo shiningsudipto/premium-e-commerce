@@ -38,6 +38,7 @@ import {
 } from "../../store/api.generated";
 import { PageHeader } from "../../components/console-shell";
 import { Dropdown } from "../../components/dropdown";
+import { FooterCustomizationPanel } from "./footer-customization-panel";
 import { formatDateTime } from "../../lib/format";
 import { notifyError, notifySaved } from "../../lib/notify";
 import {
@@ -187,12 +188,15 @@ export function MenusScreen() {
               ))}
         </nav>
         {active ? (
-          // remounting on a new version resets the draft to what was saved
-          <MenuEditor
-            key={`${active.handle}:${active.version ?? "new"}`}
-            menu={active}
-            onSaved={() => setCreated(null)}
-          />
+          <div className="space-y-6">
+            {/* remounting on a new version resets the draft to what was saved */}
+            <MenuEditor
+              key={`${active.handle}:${active.version ?? "new"}`}
+              menu={active}
+              onSaved={() => setCreated(null)}
+            />
+            {active.handle === "footer" && <FooterCustomizationPanel />}
+          </div>
         ) : (
           !menus.isLoading && (
             <p className="rounded-lg border bg-card py-10 text-center text-sm text-muted-foreground">

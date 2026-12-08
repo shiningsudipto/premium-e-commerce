@@ -28702,6 +28702,24 @@ export interface operations {
                             quickView: string;
                         };
                         footer: {
+                            /** @enum {string} */
+                            variant: "default" | "dark-editorial" | "oxblood-signature" | "accent-cta";
+                            newsletterEnabled: boolean;
+                            newsletterHeading: string;
+                            newsletterDescription: string;
+                            ctaEyebrow: string;
+                            ctaHeading: string;
+                            ctaPrimaryLabel: string;
+                            ctaPrimaryUrl: string;
+                            ctaSecondaryLabel: string;
+                            ctaSecondaryUrl: string;
+                            showWatermark: boolean;
+                            watermarkText: string;
+                            statusText: string;
+                            bgColor: string;
+                            textColor: string;
+                            accentColor: string;
+                            accentTextColor: string;
                             logoUrl: string;
                             brandBlurb: string;
                             brandTagline: string;
