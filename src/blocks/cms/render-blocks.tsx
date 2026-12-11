@@ -126,6 +126,42 @@ const COUNTDOWN_DEMO: Record<string, { eyebrow: string; heading: string; ctaLabe
   dotted_rings: { eyebrow: "COUNTDOWN", heading: "Private Archive" },
 };
 
+function containerBoxStyle(p: Record<string, unknown>) {
+  const pad =
+    { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.padding)] ?? "0";
+  const customBg = str(p.bgColor);
+  const bgClass =
+    !customBg && p.background === "tinted"
+      ? "rounded-lg bg-muted/50"
+      : !customBg && p.background === "light"
+        ? "rounded-lg bg-card border"
+        : "";
+  const borderStyle =
+    p.borderStyle === "solid" || p.borderStyle === "dashed" || p.borderStyle === "dotted"
+      ? p.borderStyle
+      : "none";
+  const borderWidth = typeof p.borderWidth === "number" ? Math.max(0, Math.min(12, p.borderWidth)) : 1;
+  const hasBorder = borderStyle !== "none" && borderWidth > 0;
+  const radiusMap: Record<string, string> = { none: "0", sm: "4px", md: "10px", lg: "16px" };
+  const borderRadius = radiusMap[String(p.radius ?? "md")] ?? "10px";
+
+  return {
+    bgClass,
+    style: {
+      padding: pad,
+      ...(customBg ? { backgroundColor: customBg, borderRadius } : {}),
+      ...(hasBorder
+        ? {
+            borderStyle,
+            borderWidth: `${borderWidth}px`,
+            borderColor: str(p.borderColor) || "#E6DFD5",
+            borderRadius,
+          }
+        : {}),
+    },
+  };
+}
+
 const RENDERERS: Record<string, Renderer> = {
   hero: (p, ctx) => {
     const style = str(p.style) ?? "classic";
@@ -1027,10 +1063,12 @@ const RENDERERS: Record<string, Renderer> = {
             .join(" ")
         : `repeat(${count}, minmax(0, 1fr))`;
     const align = { center: "center", bottom: "end" }[String(p.align)] ?? "start";
+    const box = containerBoxStyle(p);
     const classes = [
       "cms-columns",
       p.stackOnMobile === false && "cms-columns--keep",
       p.stackOnMobile !== false && p.reverseOnMobile === true && "cms-columns--reverse",
+      box.bgClass,
     ]
       .filter(Boolean)
       .join(" ");
@@ -1042,6 +1080,7 @@ const RENDERERS: Record<string, Renderer> = {
           alignItems: align,
           gridTemplateColumns: template,
           ["--cols-template" as string]: template,
+          ...box.style,
         }}
       >
         {children.map((child, i) => (
@@ -1106,21 +1145,28 @@ const RENDERERS: Record<string, Renderer> = {
     const gap =
       { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.gap)] ??
       "var(--space-3)";
-    const pad =
-      { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.padding)] ?? "0";
     const align = p.align === "center" ? "center" : p.align === "right" ? "end" : "start";
     const textAlign = p.align === "center" ? "center" : p.align === "right" ? "right" : "left";
-    const bgClass =
-      p.background === "tinted"
-        ? " rounded-lg bg-muted/50"
-        : p.background === "light"
-          ? " rounded-lg bg-card border"
-          : "";
+    const eyebrow = str(p.eyebrow);
+    const box = containerBoxStyle(p);
+
     return (
       <div
-        className={`cms-column${bgClass}`}
-        style={{ display: "flex", flexDirection: "column", gap, padding: pad, alignItems: align, textAlign }}
+        className={`cms-column${box.bgClass ? ` ${box.bgClass}` : ""}`}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap,
+          alignItems: align,
+          textAlign,
+          ...box.style,
+        }}
       >
+        {eyebrow && (
+          <p className="eyebrow" style={{ marginBottom: 0 }}>
+            {eyebrow}
+          </p>
+        )}
         {children.map((child, i) => (
           <div key={child.id ?? i} style={{ width: "100%" }}>
             {renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}

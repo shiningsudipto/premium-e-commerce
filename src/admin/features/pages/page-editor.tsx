@@ -9,6 +9,7 @@ import {
   BookOpenIcon,
   CheckCircle2Icon,
   ChevronDownIcon,
+  ChevronRightIcon,
   ChevronUpIcon,
   Code2Icon,
   Columns3Icon,
@@ -360,10 +361,32 @@ function PageEditor({
   const [libraryParentId, setLibraryParentId] = useState<string | null>(null);
   const [libraryDialogOpen, setLibraryDialogOpen] = useState(false);
 
-  // Drag & drop state in Layers
+  // Drag & drop and collapse state in Layers
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragTarget, setDragTarget] = useState<{ id: string; pos: "before" | "after" } | null>(null);
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   const wasDraggingRef = useRef(false);
+
+  const toggleCollapse = (id: string) => {
+    setCollapsedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const collectContainerIds = (list: Block[]): string[] => {
+    const ids: string[] = [];
+    for (const b of list) {
+      const def = defsByType.get(b.type);
+      if (b.id && (def?.container || (b.children && b.children.length > 0))) {
+        ids.push(b.id);
+      }
+      if (b.children?.length) ids.push(...collectContainerIds(b.children));
+    }
+    return ids;
+  };
 
   // Data state
   const [initialBlocks] = useState(() => readBlocks(page.blocks));
@@ -698,10 +721,20 @@ function PageEditor({
     if (def.container) {
       if (def.type === "columns") {
         const colDef = allowedDefs.find((d) => d.type === "column");
+        const colBase = colDef
+          ? {
+              ...defaultProps(colDef),
+              padding: "md",
+              borderStyle: "solid",
+              borderWidth: 1,
+              borderColor: "#E6DFD5",
+              radius: "md",
+            }
+          : {};
         block.children = colDef
           ? [
-              { id: newBlockId(), type: "column", props: defaultProps(colDef), children: [] },
-              { id: newBlockId(), type: "column", props: defaultProps(colDef), children: [] },
+              { id: newBlockId(), type: "column", props: { ...colBase, eyebrow: "Column 1" }, children: [] },
+              { id: newBlockId(), type: "column", props: { ...colBase, eyebrow: "Column 2" }, children: [] },
             ]
           : [];
       } else {
@@ -754,32 +787,27 @@ function PageEditor({
             {
               key: "section-2-cols",
               label: "2-Column Section",
-              hint: "Section with 2 columns ready for images, titles, text & buttons",
+              hint: "Section with 2 empty bordered columns ready for your blocks",
               onPick: () => {
-                const makeCol = (heading: string, body: string): Block => ({
+                const makeCol = (eyebrow: string): Block => ({
                   id: newBlockId(),
                   type: "column",
-                  props: defaultProps(colDef),
-                  children: [
-                    {
-                      id: newBlockId(),
-                      type: "heading_text",
-                      props: {
-                        ...defaultProps(headingDef),
-                        eyebrow: "Subtitle",
-                        heading,
-                        body,
-                        size: "medium",
-                      },
-                    },
-                    { id: newBlockId(), type: "button", props: defaultProps(btnDef) },
-                  ],
+                  props: {
+                    ...defaultProps(colDef),
+                    padding: "md",
+                    borderStyle: "solid",
+                    borderWidth: 1,
+                    borderColor: "#E6DFD5",
+                    radius: "md",
+                    eyebrow,
+                  },
+                  children: [],
                 });
                 const secBlock: Block = {
                   id: newBlockId(),
                   type: "section",
                   props: defaultProps(secDef),
-                  children: [columns([makeCol("Column 1 title", "Add body text, images, or buttons."), makeCol("Column 2 title", "Add body text, images, or buttons.")])],
+                  children: [columns([makeCol("Column 1"), makeCol("Column 2")])],
                 };
                 add(secBlock, secBlock, "2-Column Section added");
               },
@@ -787,26 +815,21 @@ function PageEditor({
             {
               key: "section-3-cols",
               label: "3-Column Section",
-              hint: "Section with 3 columns ready for images, titles, text & buttons",
+              hint: "Section with 3 empty bordered columns ready for your blocks",
               onPick: () => {
-                const makeCol = (heading: string): Block => ({
+                const makeCol = (eyebrow: string): Block => ({
                   id: newBlockId(),
                   type: "column",
-                  props: defaultProps(colDef),
-                  children: [
-                    {
-                      id: newBlockId(),
-                      type: "heading_text",
-                      props: {
-                        ...defaultProps(headingDef),
-                        eyebrow: "Subtitle",
-                        heading,
-                        body: "Short description for this column.",
-                        size: "medium",
-                      },
-                    },
-                    { id: newBlockId(), type: "button", props: defaultProps(btnDef) },
-                  ],
+                  props: {
+                    ...defaultProps(colDef),
+                    padding: "md",
+                    borderStyle: "solid",
+                    borderWidth: 1,
+                    borderColor: "#E6DFD5",
+                    radius: "md",
+                    eyebrow,
+                  },
+                  children: [],
                 });
                 const secBlock: Block = {
                   id: newBlockId(),
@@ -1030,6 +1053,9 @@ function PageEditor({
     const summary = blockSummary(block);
     const isDragging = draggingId === block.id;
     const isDragOver = dragTarget?.id === block.id;
+    const isContainer = Boolean(def?.container || (block.children && block.children.length > 0));
+    const isCollapsed = isContainer && !!block.id && collapsedIds.has(block.id);
+    const childCount = block.children?.length ?? 0;
 
     return (
       <div key={block.id} className="space-y-1">
@@ -1117,6 +1143,26 @@ function PageEditor({
             <GripVerticalIcon className="size-3.5" />
           </div>
 
+          {isContainer && block.id && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleCollapse(block.id!);
+              }}
+              aria-label={isCollapsed ? "Expand layer" : "Collapse layer"}
+              title={isCollapsed ? "Expand" : "Collapse"}
+              className={cn(
+                "shrink-0 rounded p-0.5 transition-colors",
+                isSelected
+                  ? "text-accent-foreground/80 hover:bg-accent-foreground/15 hover:text-accent-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {isCollapsed ? <ChevronRightIcon className="size-3.5" /> : <ChevronDownIcon className="size-3.5" />}
+            </button>
+          )}
+
           <div
             className={cn(
               "size-7 rounded-md flex items-center justify-center shrink-0",
@@ -1129,6 +1175,16 @@ function PageEditor({
           <div className="flex-1 min-w-0 pr-1">
             <div className="flex items-center gap-1.5">
               <span className="font-medium text-xs truncate">{def?.label ?? block.type}</span>
+              {isCollapsed && childCount > 0 && (
+                <span
+                  className={cn(
+                    "rounded px-1 py-0 text-[9px] font-medium tabular-nums",
+                    isSelected ? "bg-accent-foreground/15 text-accent-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {childCount}
+                </span>
+              )}
               {hasError && <span className="size-1.5 rounded-full bg-destructive shrink-0" />}
             </div>
             {summary && (
@@ -1244,7 +1300,7 @@ function PageEditor({
         </div>
 
         {/* Nested container children (e.g. Section, Columns, Column, Tabs) */}
-        {(def?.container || (block.children && block.children.length > 0)) && (
+        {isContainer && !isCollapsed && (
           <div className="pl-2.5 ml-2 my-1 border-l-2 border-primary/20 space-y-1.5">
             {block.children?.map((child, childIdx) => {
               const tabItems =
@@ -1721,6 +1777,29 @@ function PageEditor({
                   </div>
                 ) : (
                   <div className="space-y-1.5">
+                    {collectContainerIds(blocks).length > 0 && (
+                      <div className="flex items-center justify-end gap-1 pb-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCollapsedIds(new Set())}
+                          disabled={collapsedIds.size === 0}
+                          className="h-6 px-2 text-[11px] text-muted-foreground"
+                        >
+                          Expand all
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCollapsedIds(new Set(collectContainerIds(blocks)))}
+                          className="h-6 px-2 text-[11px] text-muted-foreground"
+                        >
+                          Collapse all
+                        </Button>
+                      </div>
+                    )}
                     {blocks.map((block, i) => renderLayerRow(block, i, blocks, null))}
 
                     {/* Bottom Dropzone when dragging to the end of the page */}

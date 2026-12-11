@@ -275,7 +275,7 @@ export function validateTree(tree: Block[], defs: BlockDef[]): Record<string, Re
 // A short line describing the block in the outline: its heading or title, if it has one.
 export function blockSummary(block: Block): string {
   const p = block.props ?? {};
-  for (const key of ["heading", "title", "sectionHandle", "caption", "alt", "url"]) {
+  for (const key of ["heading", "title", "eyebrow", "sectionHandle", "caption", "alt", "url"]) {
     const v = p[key];
     if (typeof v === "string" && v.trim()) return v.trim().slice(0, 80);
   }
