@@ -130,6 +130,7 @@ function containerBoxStyle(p: Record<string, unknown>) {
   const pad =
     { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.padding)] ?? "0";
   const customBg = str(p.bgColor);
+  const customText = str(p.textColor);
   const bgClass =
     !customBg && p.background === "tinted"
       ? "rounded-lg bg-muted/50"
@@ -150,6 +151,7 @@ function containerBoxStyle(p: Record<string, unknown>) {
     style: {
       padding: pad,
       ...(customBg ? { backgroundColor: customBg, borderRadius } : {}),
+      ...(customText ? { color: customText } : {}),
       ...(hasBorder
         ? {
             borderStyle,
@@ -522,9 +524,13 @@ const RENDERERS: Record<string, Renderer> = {
     const style =
       p.ctaStyle === "secondary" ? "btn btn--secondary" : p.ctaStyle === "link" ? "cms-text__link" : "btn btn--primary";
     return (
-      <div className={`cms-text${p.align === "center" ? "cms-text--center" : ""}`}>
-        {str(p.eyebrow) && <p className="eyebrow">{str(p.eyebrow)}</p>}
-        <h2 className={p.size === "medium" ? "h2" : "display"}>
+      <div className={`cms-text${p.align === "center" ? "cms-text--center" : ""}`} style={{ color: "inherit" }}>
+        {str(p.eyebrow) && (
+          <p className="eyebrow" style={{ color: "inherit", opacity: 0.85 }}>
+            {str(p.eyebrow)}
+          </p>
+        )}
+        <h2 className={`${p.size === "medium" ? "h2" : "display"} break-words`} style={{ color: "inherit" }}>
           {str(p.heading)}
           {str(p.headingAccent) && (
             <>
@@ -534,7 +540,7 @@ const RENDERERS: Record<string, Renderer> = {
           )}
         </h2>
         {paragraphs.map((t, i) => (
-          <p key={i} className="cms-text__body">
+          <p key={i} className="cms-text__body" style={{ color: "inherit", opacity: 0.82 }}>
             {t}
           </p>
         ))}
@@ -1083,11 +1089,17 @@ const RENDERERS: Record<string, Renderer> = {
           ...box.style,
         }}
       >
-        {children.map((child, i) => (
-          <div key={child.id ?? i} className="cms-columns__col">
-            {renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}
-          </div>
-        ))}
+        {children.map((child, i) => {
+          const isStickyCol = child.type === "column" && child.props?.sticky === true;
+          return (
+            <div
+              key={child.id ?? i}
+              className={isStickyCol ? "cms-columns__col lg:sticky lg:top-24 lg:self-start" : "cms-columns__col"}
+            >
+              {renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}
+            </div>
+          );
+        })}
       </div>
     );
   },
@@ -1099,12 +1111,14 @@ const RENDERERS: Record<string, Renderer> = {
     const gap =
       { none: "0", sm: "var(--space-3)", md: "var(--space-5)", lg: "var(--space-7)" }[String(p.gap)] ??
       "var(--space-5)";
+    const customBg = str(p.bgColor);
+    const customText = str(p.textColor);
     const bgClass =
-      p.background === "dark"
+      !customBg && p.background === "dark"
         ? " on-dark bg-neutral-900 text-neutral-50"
-        : p.background === "tinted"
+        : !customBg && p.background === "tinted"
           ? " bg-muted/50"
-          : p.background === "light"
+          : !customBg && p.background === "light"
             ? " bg-card"
             : "";
     const innerClass =
@@ -1123,7 +1137,14 @@ const RENDERERS: Record<string, Renderer> = {
           : "auto"
       : undefined;
     return (
-      <section className={`cms-section${bgClass}`} style={{ paddingBlock: pad }}>
+      <section
+        className={`cms-section${bgClass}`}
+        style={{
+          paddingBlock: pad,
+          ...(customBg ? { backgroundColor: customBg } : {}),
+          ...(customText ? { color: customText } : {}),
+        }}
+      >
         <div
           className={customWidth ? "w-full px-4 sm:px-6" : innerClass}
           style={{
@@ -1168,7 +1189,7 @@ const RENDERERS: Record<string, Renderer> = {
           </p>
         )}
         {children.map((child, i) => (
-          <div key={child.id ?? i} style={{ width: "100%" }}>
+          <div key={child.id ?? i} id={child.id} className="scroll-mt-24" style={{ width: "100%" }}>
             {renderBlock(child, { ...ctx, depth: ctx.depth + 1 })}
           </div>
         ))}
@@ -1353,6 +1374,359 @@ const RENDERERS: Record<string, Renderer> = {
         navLinks={navLinks.length > 0 ? navLinks : undefined}
         showNav={p.showNav !== false}
       />
+    );
+  },
+
+  table_of_contents: (p) => {
+    const heading = str(p.heading) ?? "TABLE OF CONTENTS";
+    const rawItems = Array.isArray(p.items)
+      ? (p.items as Array<{ label?: unknown; anchor?: unknown }>)
+      : [];
+    const items = rawItems
+      .map((item, idx) => ({
+        num: String(idx + 1).padStart(2, "0"),
+        label: str(item.label) ?? "",
+        anchor: str(item.anchor) ?? `#sec-${idx + 1}`,
+      }))
+      .filter((item) => item.label);
+    if (!items.length) return null;
+    return (
+      <nav
+        aria-label={heading}
+        className="w-full rounded-xl border border-[#E6DFD5] bg-white p-6 flex flex-col gap-3"
+      >
+        <span className="text-xs font-semibold uppercase tracking-widest text-[#6B625C]">{heading}</span>
+        <ol className="flex flex-col gap-2 text-sm">
+          {items.map((item, idx) => (
+            <li key={`${idx}-${item.anchor}`}>
+              <a
+                href={item.anchor}
+                className="flex items-center gap-2.5 py-1 text-[#6B625C]! hover:text-[#4D0F28]! transition-colors"
+              >
+                <span className="font-mono text-xs text-[#4D0F28]">{item.num}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    );
+  },
+
+  data_table: (p) => {
+    const caption = str(p.caption);
+    const csv = str(p.tableCsv);
+    if (!csv) return null;
+    const rows = csv
+      .split(/\r?\n/)
+      .map((line) => line.split("|").map((cell) => cell.trim()))
+      .filter((cells) => cells.some(Boolean));
+    if (rows.length < 2) return null;
+    const headers = rows[0]!;
+    const bodyRows = rows.slice(1);
+    return (
+      <div className="w-full space-y-2">
+        {caption && <p className="text-xs font-semibold uppercase tracking-wider text-[#6B625C]">{caption}</p>}
+        <div className="overflow-x-auto rounded-xl border border-[#E6DFD5] bg-white">
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-[#F2ECE4] border-b border-[#E6DFD5] text-xs font-semibold uppercase text-[#6B625C]">
+              <tr>
+                {headers.map((h, hIdx) => (
+                  <th key={hIdx} className="px-5 py-3">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E6DFD5] text-sm text-[#6B625C]">
+              {bodyRows.map((row, rIdx) => (
+                <tr key={rIdx}>
+                  {row.map((cell, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={cIdx === 0 ? "px-5 py-3 font-semibold text-[#1F1A17]" : "px-5 py-3"}
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  },
+
+  legal_document: (p) => {
+    const heroTheme = p.heroTheme === "dark" ? "dark" : "light";
+    const eyebrow = str(p.eyebrow) ?? "TRUST & DATA GOVERNANCE";
+    const title = str(p.title) ?? "Privacy Policy";
+    const subtitle = str(p.subtitle);
+    const docBadge = str(p.docBadge);
+    const effectiveDate = str(p.effectiveDate);
+    const calloutTitle = str(p.calloutTitle);
+    const calloutBody = str(p.calloutBody);
+    const tocHeading = str(p.tocHeading) ?? "TABLE OF CONTENTS";
+    const sidebarCardTheme = p.sidebarCardTheme === "primary" ? "primary" : "accent";
+    const sidebarEyebrow = str(p.sidebarEyebrow);
+    const sidebarText = str(p.sidebarText);
+    const sidebarEmail = str(p.sidebarEmail);
+    const rawSections = Array.isArray(p.sections)
+      ? (p.sections as Array<{ tag?: unknown; title?: unknown; body?: unknown; tableCsv?: unknown }>)
+      : [];
+    const sections = rawSections
+      .map((s, idx) => ({
+        id: `legal-sec-${idx + 1}`,
+        num: String(idx + 1).padStart(2, "0"),
+        tag: str(s.tag),
+        title: str(s.title) ?? `Section ${idx + 1}`,
+        body: str(s.body) ?? "",
+        tableCsv: str(s.tableCsv),
+      }))
+      .filter((s) => s.title);
+
+    const parseCsvTable = (csv?: string) => {
+      if (!csv) return null;
+      const rows = csv
+        .split(/\r?\n/)
+        .map((line) => line.split("|").map((cell) => cell.trim()))
+        .filter((cells) => cells.some(Boolean));
+      if (rows.length < 2) return null;
+      return { headers: rows[0]!, rows: rows.slice(1) };
+    };
+
+    const renderBody = (body: string) => {
+      if (!body) return null;
+      const chunks = body.split(/\r?\n\s*\r?\n/);
+      return chunks.map((chunk, cIdx) => {
+        const lines = chunk.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const isList = lines.length > 0 && lines.every((l) => l.startsWith("- "));
+        if (isList) {
+          return (
+            <ul key={cIdx} className="list-disc pl-5 flex flex-col gap-2 text-base leading-relaxed text-[#6B625C]">
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>{line.slice(2)}</li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={cIdx} className="text-base leading-relaxed text-[#6B625C] text-pretty">
+            {chunk}
+          </p>
+        );
+      });
+    };
+
+    const isDarkHero = heroTheme === "dark";
+
+    return (
+      <div className="w-full" data-block="legal_document">
+        {/* Hero Title Band */}
+        <section
+          className={
+            isDarkHero
+              ? "w-full border-b border-[#B89C82]/40 bg-[#3B281C] text-[#F6E1CE]"
+              : "w-full border-b border-[#E6DFD5] bg-[#F2ECE4] text-[#1F1A17]"
+          }
+        >
+          <div className="pt-container py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8 flex flex-col gap-3">
+              {(docBadge || effectiveDate) && (
+                <div className="flex flex-wrap items-center gap-3 pb-1">
+                  {docBadge && (
+                    <span
+                      className={
+                        isDarkHero
+                          ? "px-2.5 py-1 rounded border border-[#B89C82]/50 bg-[#533A2A] font-mono text-xs text-[#F6E1CE]"
+                          : "px-2.5 py-1 rounded border border-[#E6DFD5] bg-white font-mono text-xs text-[#6B625C]"
+                      }
+                    >
+                      {docBadge}
+                    </span>
+                  )}
+                  {effectiveDate && (
+                    <span className={isDarkHero ? "text-xs text-[#D6C0AA]" : "text-xs text-[#6B625C]"}>
+                      {effectiveDate}
+                    </span>
+                  )}
+                </div>
+              )}
+              {eyebrow && (
+                <span
+                  className={
+                    isDarkHero
+                      ? "text-xs font-semibold uppercase tracking-widest text-[#F6E1CE]"
+                      : "text-xs font-semibold uppercase tracking-widest text-[#006E65]"
+                  }
+                >
+                  {eyebrow}
+                </span>
+              )}
+              <h1
+                className={
+                  isDarkHero
+                    ? "font-heading text-3xl md:text-5xl font-semibold tracking-tight text-[#F6E1CE]"
+                    : "font-heading text-3xl md:text-5xl font-semibold tracking-tight text-[#1F1A17]"
+                }
+              >
+                {title}
+              </h1>
+              {subtitle && (
+                <p
+                  className={
+                    isDarkHero
+                      ? "text-base md:text-lg leading-relaxed text-[#D6C0AA] max-w-2xl text-pretty"
+                      : "text-base md:text-lg leading-relaxed text-[#6B625C] max-w-2xl text-pretty"
+                  }
+                >
+                  {subtitle}
+                </p>
+              )}
+            </div>
+
+            {(calloutTitle || calloutBody) && (
+              <div
+                className={
+                  isDarkHero
+                    ? "lg:col-span-4 rounded-xl border border-[#B89C82]/50 bg-[#533A2A] p-5 flex flex-col gap-2"
+                    : "lg:col-span-4 rounded-xl border border-[#E6DFD5] bg-white p-5 flex flex-col gap-2"
+                }
+              >
+                {calloutTitle && (
+                  <div
+                    className={
+                      isDarkHero
+                        ? "text-sm font-semibold text-[#F6E1CE]"
+                        : "text-sm font-semibold text-[#006E65]"
+                    }
+                  >
+                    {calloutTitle}
+                  </div>
+                )}
+                {calloutBody && (
+                  <p className={isDarkHero ? "text-sm leading-relaxed text-[#D6C0AA]" : "text-sm leading-relaxed text-[#6B625C]"}>
+                    {calloutBody}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Main 2-Column Editorial Layout */}
+        <div className="pt-container py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Sticky TOC & Desk Card */}
+          <aside className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-24">
+            <nav
+              aria-label={tocHeading}
+              className="rounded-xl border border-[#E6DFD5] bg-white p-6 flex flex-col gap-3"
+            >
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#6B625C]">{tocHeading}</span>
+              <ol className="flex flex-col gap-2 text-sm">
+                {sections.map((s) => (
+                  <li key={s.id}>
+                    <a
+                      href={`#${s.id}`}
+                      className="flex items-center gap-2.5 py-1 text-[#6B625C]! hover:text-[#4D0F28]! transition-colors"
+                    >
+                      <span className="font-mono text-xs text-[#4D0F28]">{s.num}</span>
+                      <span>{s.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+
+            {(sidebarEyebrow || sidebarText || sidebarEmail) && (
+              <div
+                className={
+                  sidebarCardTheme === "primary"
+                    ? "rounded-xl bg-[#4D0F28] text-white p-6 flex flex-col gap-3"
+                    : "rounded-xl bg-[#006E65] text-[#FBF6EF] p-6 flex flex-col gap-3"
+                }
+              >
+                {sidebarEyebrow && (
+                  <span
+                    className={
+                      sidebarCardTheme === "primary"
+                        ? "text-xs font-semibold uppercase tracking-widest text-[#FFECEF]"
+                        : "text-xs font-semibold uppercase tracking-widest text-[#F6E1CE]"
+                    }
+                  >
+                    {sidebarEyebrow}
+                  </span>
+                )}
+                {sidebarText && (
+                  <p className={sidebarCardTheme === "primary" ? "text-sm text-[#FFECEF]" : "text-sm text-[#FBF6EF]/90"}>
+                    {sidebarText}
+                  </p>
+                )}
+                {sidebarEmail && (
+                  <span
+                    className={
+                      sidebarCardTheme === "primary"
+                        ? "font-mono text-xs text-white"
+                        : "font-mono text-xs text-[#F6E1CE]"
+                    }
+                  >
+                    {sidebarEmail}
+                  </span>
+                )}
+              </div>
+            )}
+          </aside>
+
+          {/* Right Column: Legal Sections */}
+          <article className="lg:col-span-8 flex flex-col gap-10">
+            {sections.map((s, idx) => {
+              const table = parseCsvTable(s.tableCsv);
+              const isLast = idx === sections.length - 1;
+              return (
+                <section
+                  key={s.id}
+                  id={s.id}
+                  className={`flex flex-col gap-3 scroll-mt-24 ${isLast ? "" : "pb-8 border-b border-[#E6DFD5]"}`}
+                >
+                  {s.tag && <span className="font-mono text-xs text-[#4D0F28]">{s.tag}</span>}
+                  <h2 className="font-heading text-2xl md:text-3xl font-semibold text-[#1F1A17]">{s.title}</h2>
+                  {renderBody(s.body)}
+                  {table && (
+                    <div className="mt-2 overflow-x-auto rounded-xl border border-[#E6DFD5] bg-white">
+                      <table className="w-full text-left border-collapse">
+                        <thead className="bg-[#F2ECE4] border-b border-[#E6DFD5] text-xs font-semibold uppercase text-[#6B625C]">
+                          <tr>
+                            {table.headers.map((h, hIdx) => (
+                              <th key={hIdx} className="px-5 py-3">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#E6DFD5] text-sm text-[#6B625C]">
+                          {table.rows.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => (
+                                <td
+                                  key={cIdx}
+                                  className={cIdx === 0 ? "px-5 py-3 font-semibold text-[#1F1A17]" : "px-5 py-3"}
+                                >
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </article>
+        </div>
+      </div>
     );
   },
 

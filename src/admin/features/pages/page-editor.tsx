@@ -222,6 +222,21 @@ const BLOCK_CATALOG_META: Record<
     category: "Content & Structure",
     description: "Collapsible accordion drawers for FAQs, specs, and details",
   },
+  legal_document: {
+    icon: FileTextIcon,
+    category: "Content & Structure",
+    description: "Editorial legal page layout with sticky Table of Contents, sections & data tables",
+  },
+  table_of_contents: {
+    icon: ListCollapseIcon,
+    category: "Content & Structure",
+    description: "Numbered sidebar navigation card linking to section anchors on the page",
+  },
+  data_table: {
+    icon: LayoutGridIcon,
+    category: "Content & Structure",
+    description: "Clean editorial data table (retention schedules, plan comparisons, size charts)",
+  },
   html: {
     icon: Code2Icon,
     category: "Advanced",
@@ -998,6 +1013,403 @@ function PageEditor({
           add(columns([shop, contact], { align: "top" }), shop, "Two cards added");
         },
       },
+      ...(secDef &&
+      colDef &&
+      headingDef &&
+      allowedDefs.some((d) => d.type === "table_of_contents") &&
+      allowedDefs.some((d) => d.type === "data_table")
+        ? [
+            {
+              key: "privacy-policy-template",
+              label: "Privacy Policy (Modular Blocks)",
+              hint: "Editorial Privacy Policy built from editable Section, Columns, TOC, Text, Table & Callout blocks",
+              onPick: () => {
+                const sec1Id = newBlockId();
+                const sec2Id = newBlockId();
+                const sec3Id = newBlockId();
+                const sec4Id = newBlockId();
+                const heroSec: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: { ...defaultProps(secDef), background: "custom", bgColor: "#F2ECE4", padding: "lg" },
+                  children: [
+                    columns(
+                      [
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef) },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "TRUST & DATA GOVERNANCE · PRIVACY v2.4 · Effective Dec 10, 2026",
+                                heading: "Privacy Policy",
+                                body: "How Voryntis collects, isolates, and protects merchant store data, end-customer checkout records, and developer API telemetry.",
+                                size: "large",
+                              },
+                            },
+                          ],
+                        },
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: {
+                            ...defaultProps(colDef),
+                            background: "custom",
+                            bgColor: "#FFFFFF",
+                            padding: "md",
+                            borderStyle: "solid",
+                            borderWidth: 1,
+                            borderColor: "#E6DFD5",
+                            radius: "md",
+                          },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "DATA PROTECTION",
+                                heading: "Tenant Isolation Guarantee",
+                                body: "Every merchant storefront operates with logically isolated catalog, order, and CRM records.",
+                                size: "medium",
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                      { ratio: "67-33", align: "top", gap: "lg" },
+                    ),
+                  ],
+                };
+                const bodySec: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: { ...defaultProps(secDef), padding: "lg" },
+                  children: [
+                    columns(
+                      [
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef), gap: "md", sticky: true },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "table_of_contents",
+                              props: {
+                                heading: "TABLE OF CONTENTS",
+                                items: [
+                                  { label: "Information We Collect", anchor: `#${sec1Id}` },
+                                  { label: "Payments & Financial Data", anchor: `#${sec2Id}` },
+                                  { label: "Data Retention Schedule", anchor: `#${sec3Id}` },
+                                  { label: "Contact & Policy Updates", anchor: `#${sec4Id}` },
+                                ],
+                              },
+                            },
+                            {
+                              id: newBlockId(),
+                              type: "column",
+                              props: {
+                                ...defaultProps(colDef),
+                                background: "custom",
+                                bgColor: "#006E65",
+                                textColor: "#FBF6EF",
+                                padding: "md",
+                                radius: "md",
+                              },
+                              children: [
+                                {
+                                  id: newBlockId(),
+                                  type: "heading_text",
+                                  props: {
+                                    ...defaultProps(headingDef),
+                                    eyebrow: "PRIVACY DESK",
+                                    heading: "Data & Privacy Requests",
+                                    body: "Need a Data Processing Addendum (DPA) or data export request?\n\nprivacy@voryntis.com",
+                                    size: "medium",
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef), gap: "md" },
+                          children: [
+                            {
+                              id: sec1Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "01 · COLLECTION",
+                                heading: "Information We Collect",
+                                body: "When you register or place an order, we collect account details, shipping addresses, and order records.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: sec2Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "02 · PAYMENTS",
+                                heading: "Payments & Financial Data",
+                                body: "Card transactions, bKash, and Nagad authorizations are processed via PCI-DSS compliant gateway tokens.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: sec3Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "03 · RETENTION",
+                                heading: "Data Retention Schedule",
+                                body: "We retain store records only as long as needed for active operations and statutory tax compliance.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: newBlockId(),
+                              type: "data_table",
+                              props: {
+                                tableCsv:
+                                  "Data Category | Retention Window | Deletion Method\nStorefront & Catalog | Active + 30 days | Automated purge\nOrder & Tax Invoices | 7 years | Encrypted archive",
+                              },
+                            },
+                            {
+                              id: sec4Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "04 · CONTACT",
+                                heading: "Contact & Policy Updates",
+                                body: "Direct privacy inquiries to privacy@voryntis.com.",
+                                size: "medium",
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                      { ratio: "33-67", align: "top", gap: "lg" },
+                    ),
+                  ],
+                };
+                const next = [...blocks, heroSec, bodySec];
+                setBlocks(next);
+                selectBlock(heroSec.id!, true);
+                setLibraryParentId(null);
+                setLibraryDialogOpen(false);
+                void syncLivePreview(next);
+                toast.success("Privacy Policy modular blocks added");
+              },
+            },
+            {
+              key: "terms-conditions-template",
+              label: "Terms & Conditions (Modular Blocks)",
+              hint: "Editorial Terms & Conditions built from editable Section, Columns, TOC, Text, Table & Callout blocks",
+              onPick: () => {
+                const sec1Id = newBlockId();
+                const sec2Id = newBlockId();
+                const sec3Id = newBlockId();
+                const sec4Id = newBlockId();
+                const heroSec: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: {
+                    ...defaultProps(secDef),
+                    background: "custom",
+                    bgColor: "#3B281C",
+                    textColor: "#F6E1CE",
+                    padding: "lg",
+                  },
+                  children: [
+                    columns(
+                      [
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef) },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "PLATFORM AGREEMENT · TERMS v2.4 · Effective Dec 10, 2026",
+                                heading: "Terms & Conditions",
+                                body: "The commercial terms governing your use of Voryntis storefronts, custom domain SSL provisioning, subscription tiers, and APIs.",
+                                size: "large",
+                              },
+                            },
+                          ],
+                        },
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: {
+                            ...defaultProps(colDef),
+                            background: "custom",
+                            bgColor: "#533A2A",
+                            textColor: "#F6E1CE",
+                            padding: "md",
+                            borderStyle: "solid",
+                            borderWidth: 1,
+                            borderColor: "#B89C82",
+                            radius: "md",
+                          },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "TRIAL TERMS",
+                                heading: "14-Day Free Trial",
+                                body: "All new stores begin with a 14-day trial. Cancel before trial end in /admin with zero charges.",
+                                size: "medium",
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                      { ratio: "67-33", align: "top", gap: "lg" },
+                    ),
+                  ],
+                };
+                const bodySec: Block = {
+                  id: newBlockId(),
+                  type: "section",
+                  props: { ...defaultProps(secDef), padding: "lg" },
+                  children: [
+                    columns(
+                      [
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef), gap: "md", sticky: true },
+                          children: [
+                            {
+                              id: newBlockId(),
+                              type: "table_of_contents",
+                              props: {
+                                heading: "AGREEMENT CLAUSES",
+                                items: [
+                                  { label: "Account & Store Provisioning", anchor: `#${sec1Id}` },
+                                  { label: "Subscriptions, Quotas & Billing", anchor: `#${sec2Id}` },
+                                  { label: "Limitation of Liability", anchor: `#${sec3Id}` },
+                                  { label: "Governing Law & Notices", anchor: `#${sec4Id}` },
+                                ],
+                              },
+                            },
+                            {
+                              id: newBlockId(),
+                              type: "column",
+                              props: {
+                                ...defaultProps(colDef),
+                                background: "custom",
+                                bgColor: "#4D0F28",
+                                textColor: "#FFFFFF",
+                                padding: "md",
+                                radius: "md",
+                              },
+                              children: [
+                                {
+                                  id: newBlockId(),
+                                  type: "heading_text",
+                                  props: {
+                                    ...defaultProps(headingDef),
+                                    eyebrow: "LEGAL & COMPLIANCE",
+                                    heading: "Enterprise & Legal Desk",
+                                    body: "Questions about Enterprise Pro SLAs, B2B wholesale terms, or custom billing?\n\nlegal@voryntis.com",
+                                    size: "medium",
+                                  },
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                        {
+                          id: newBlockId(),
+                          type: "column",
+                          props: { ...defaultProps(colDef), gap: "md" },
+                          children: [
+                            {
+                              id: sec1Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "01 · ELIGIBILITY",
+                                heading: "Account & Store Provisioning",
+                                body: "By creating a store on Voryntis, you confirm that you are at least 18 years old and authorized to bind your business entity.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: sec2Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "02 · BILLING & QUOTAS",
+                                heading: "Subscriptions, Quotas & Billing",
+                                body: "Plans renew automatically on a monthly or annual cycle in BDT or USD.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: newBlockId(),
+                              type: "data_table",
+                              props: {
+                                tableCsv:
+                                  "Plan Tier | Rate (BDT) | Included Capabilities\nStarter | ৳1,990/mo | COD · Free subdomain\nGrowth | ৳4,990/mo | Custom domain · bKash/Nagad/Cards · EN/BN\nEnterprise Pro | ৳9,990/mo | Multi-currency · B2B wholesale · API",
+                              },
+                            },
+                            {
+                              id: sec3Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "03 · LIABILITY",
+                                heading: "Limitation of Liability",
+                                body: "To the maximum extent permitted by law, Voryntis is not liable for indirect lost profits or third-party outages.",
+                                size: "medium",
+                              },
+                            },
+                            {
+                              id: sec4Id,
+                              type: "heading_text",
+                              props: {
+                                ...defaultProps(headingDef),
+                                eyebrow: "04 · NOTICES",
+                                heading: "Governing Law & Legal Notices",
+                                body: "Legal notices may be sent to legal@voryntis.com.",
+                                size: "medium",
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                      { ratio: "33-67", align: "top", gap: "lg" },
+                    ),
+                  ],
+                };
+                const next = [...blocks, heroSec, bodySec];
+                setBlocks(next);
+                selectBlock(heroSec.id!, true);
+                setLibraryParentId(null);
+                setLibraryDialogOpen(false);
+                void syncLivePreview(next);
+                toast.success("Terms & Conditions modular blocks added");
+              },
+            },
+          ]
+        : []),
     ];
   })();
 
