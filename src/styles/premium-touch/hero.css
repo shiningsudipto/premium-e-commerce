@@ -27,6 +27,10 @@
   box-shadow: var(--shadow-lift);
   z-index: 3;
 }
+.hero__inset .ph {
+  width: 100%;
+  height: 100%;
+}
 .hero__copy {
   position: relative;
   z-index: 2;
@@ -84,11 +88,12 @@
   .hero__copy {
     grid-column: 1 / 8;
     grid-row: 1;
-    align-self: end;
-    margin: 0 0 var(--space-8);
-    padding: var(--space-7) var(--space-7) var(--space-6) 0;
-    box-shadow: none;
+    align-self: center;
+    margin: 0;
+    padding: var(--space-7);
+    box-shadow: var(--shadow-card);
     border-top: 0;
+    border-radius: var(--radius-md);
     background: var(--color-background);
   }
   .hero__ctas .btn {
@@ -97,11 +102,13 @@
   .hero__inset {
     display: block;
     position: absolute;
-    width: 28%;
+    width: 26%;
     aspect-ratio: 4 / 5;
-    right: 5%;
-    bottom: calc(-1 * var(--space-8));
+    right: var(--space-5);
+    bottom: var(--space-5);
     border: 8px solid var(--color-background);
+    border-radius: var(--radius-md);
+    overflow: hidden;
     box-shadow: var(--shadow-lift);
     z-index: 2;
   }
@@ -112,7 +119,7 @@
   }
   .hero__copy {
     grid-column: 1 / 7;
-    padding-right: var(--space-8);
+    padding: var(--space-8);
   }
 }
 
