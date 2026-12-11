@@ -11,7 +11,9 @@ import { Spotlight } from "@/src/blocks/spotlight/spotlight";
 import { RecentlyViewed } from "@/src/features/recommendations/recently-viewed";
 import { env } from "@/src/lib/env";
 import { parseMarketSegment } from "@/src/lib/market";
+import { getPage } from "@/src/lib/pages";
 import { getStoreConfig } from "@/src/lib/store-data";
+import { RenderBlocks } from "@/src/blocks/cms/render-blocks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ref = parseMarketSegment(await market()) ?? parseMarketSegment(env.DEFAULT_MARKET)!;
@@ -27,7 +29,17 @@ export async function generateMetadata(): Promise<Metadata> {
 // the design; commerce blocks read the catalog, editorial blocks read src/content (home.ts, or home.bn.ts in Bangla).
 export default async function HomePage() {
   const ref = parseMarketSegment(await market()) ?? parseMarketSegment(env.DEFAULT_MARKET)!;
-  const config = await getStoreConfig(ref);
+  const [config, cmsHome] = await Promise.all([getStoreConfig(ref), getPage(ref, "home")]);
+  if (cmsHome && cmsHome.blocks.length > 0) {
+    return (
+      <>
+        <RenderBlocks blocks={cmsHome.blocks} market={ref} refs={cmsHome} />
+        <div className="pt-container">
+          <RecentlyViewed market={ref} className="section" />
+        </div>
+      </>
+    );
+  }
   const home = homeContent(ref.locale);
   return (
     <>

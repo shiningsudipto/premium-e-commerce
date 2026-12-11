@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { VoryntisLogo } from "../../components/brand/voryntis-logo";
 
 const METRICS = [
   {
@@ -169,6 +170,64 @@ export function AboutView() {
                 </div>
               ))}
             </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2b: Our Brand, Name & Meaning */}
+      <section id="our-brand" className="w-full bg-secondary/25 border-b border-border">
+        <div className="pt-container py-16 lg:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              <div className="inline-flex w-fit rounded-xl border border-border bg-card px-5 py-3.5 shadow-2xs">
+                <VoryntisLogo size="md" showTagline />
+              </div>
+              <span className="text-xs font-semibold uppercase text-primary tracking-widest">
+                BRAND IDENTITY &amp; MEANING
+              </span>
+              <h2 className="font-heading text-3xl lg:text-4xl font-semibold leading-tight tracking-tight text-foreground text-balance">
+                Voryntis — The Future of Commerce Infrastructure.
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground text-pretty">
+                <strong className="font-semibold text-foreground">The next evolution of commerce.</strong> Voryntis is a
+                unified digital commerce infrastructure that empowers businesses to launch, manage, and scale their
+                online stores with independence and simplicity.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {["Innovation", "Scalability", "Independence", "Intelligence", "Simplicity"].map((value) => (
+                  <span
+                    key={value}
+                    className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground"
+                  >
+                    {value}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <article className="flex flex-col gap-3 rounded-xl border border-border bg-card p-7">
+                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+                  01 · VORY
+                </span>
+                <h3 className="font-heading text-2xl font-semibold text-foreground">Forward Movement</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+                  <strong className="font-semibold text-foreground">Vory</strong> evokes forward movement, velocity, and
+                  continuous evolution—built for merchants who launch fast and scale without friction.
+                </p>
+              </article>
+
+              <article className="flex flex-col gap-3 rounded-xl border border-border bg-card p-7">
+                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-primary">
+                  02 · NTIS
+                </span>
+                <h3 className="font-heading text-2xl font-semibold text-foreground">Technical Precision</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
+                  <strong className="font-semibold text-foreground">ntis</strong> gives the name a distinctive,
+                  sophisticated technology-company character—reflecting reliable multi-tenant architecture underneath.
+                </p>
+              </article>
+            </div>
           </div>
         </div>
       </section>
