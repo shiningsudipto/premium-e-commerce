@@ -29,6 +29,7 @@ export const siteBn: SiteContent = {
         { label: "ওয়ারেন্টি", path: "/pages/warranty" },
         { label: "চামড়ার যত্ন", path: "/pages/leather-care" },
         { label: "যোগাযোগ", path: "/pages/contact" },
+        { label: "সমস্যা জানান", path: "/report-issue" },
       ],
     },
     {

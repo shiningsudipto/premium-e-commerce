@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   ActivityIcon,
+  AlertCircleIcon,
   BanknoteIcon,
   BookOpenIcon,
   ChartColumnIcon,
@@ -21,6 +22,7 @@ import {
   HistoryIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  LightbulbIcon,
   ListChecksIcon,
   ListTreeIcon,
   LogOutIcon,
@@ -77,6 +79,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
       { href: "/admin/customers", label: "Customers", icon: ContactIcon, permission: "customers.read" },
       { href: "/admin/segments", label: "Segments", icon: UsersRoundIcon, permission: "customers.read" },
       { href: "/admin/returns", label: "Returns", icon: Undo2Icon, permission: "orders.read" },
+      { href: "/admin/issue-reports", label: "Issue reports", icon: AlertCircleIcon, permission: "orders.read" },
       { href: "/admin/reports", label: "Reports", icon: ChartColumnIcon, permission: "analytics.read" },
       {
         href: "/admin/reports/activity",
@@ -153,6 +156,7 @@ export const NAV: { heading: string; items: NavItem[] }[] = [
       { href: "/admin/api-keys", label: "API keys", icon: KeyRoundIcon, permission: "api_keys.manage" },
       { href: "/admin/jobs", label: "Jobs", icon: ListChecksIcon, permission: "settings.read" },
       { href: "/admin/integrations", label: "Integrations", icon: ActivityIcon, permission: "settings.read" },
+      { href: "/admin/feature-requests", label: "Request a feature", icon: LightbulbIcon, permission: "settings.read" },
     ],
   },
   {

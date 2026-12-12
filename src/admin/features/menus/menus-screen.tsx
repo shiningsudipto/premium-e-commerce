@@ -97,6 +97,7 @@ const DEFAULT_FOOTER_ITEMS: MenuItem[] = [
       { label: "Warranty", type: "page", ref: "warranty" },
       { label: "Leather care", type: "page", ref: "leather-care" },
       { label: "Contact us", type: "page", ref: "contact" },
+      { label: "Report an issue", type: "url", url: "/report-issue" },
     ],
   },
   {

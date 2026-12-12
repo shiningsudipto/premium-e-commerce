@@ -6,6 +6,7 @@ import { type ReactNode } from "react";
 import {
   LayersIcon,
   LayoutDashboardIcon,
+  LightbulbIcon,
   LogOutIcon,
   ShieldAlertIcon,
   ShieldCheckIcon,
@@ -22,6 +23,7 @@ const SUPER_ADMIN_NAV = [
   { href: "/super-admin", label: "Overview", icon: LayoutDashboardIcon },
   { href: "/super-admin/subscribers", label: "Merchants", icon: UsersIcon },
   { href: "/super-admin/plans", label: "Subscription Plans", icon: LayersIcon },
+  { href: "/super-admin/feature-requests", label: "Feature Requests", icon: LightbulbIcon },
 ];
 
 export function SuperAdminShell({ children }: { children: ReactNode }) {

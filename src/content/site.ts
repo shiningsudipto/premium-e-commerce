@@ -33,6 +33,7 @@ export const footerColumns = [
       { label: "Warranty", path: "/pages/warranty" },
       { label: "Leather care", path: "/pages/leather-care" },
       { label: "Contact us", path: "/pages/contact" },
+      { label: "Report an issue", path: "/report-issue" },
     ],
   },
   {
