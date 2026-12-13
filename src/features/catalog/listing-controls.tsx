@@ -3,10 +3,23 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
+import { Dropdown, type DropdownTheme } from "react-customizable-dropdown";
 import { Icon } from "../../components/storefront/icon";
 import type { Sort } from "./listing-query";
 
 // The two interactive pieces of a listing; everything else is server-rendered links.
+
+const LISTING_DROPDOWN_THEME: DropdownTheme = {
+  primaryColor: "var(--color-accent, #5a1e2e)",
+  focusBorderColor: "var(--color-accent, #5a1e2e)",
+  backgroundColor: "var(--color-surface, #ffffff)",
+  textColor: "var(--color-foreground, #1f1a17)",
+  hoverColor: "var(--color-surface-alt, #f6f1ea)",
+  menuBackgroundColor: "var(--color-surface, #ffffff)",
+  optionTextColor: "var(--color-foreground, #1f1a17)",
+  selectedOptionBackgroundColor: "var(--color-accent, #5a1e2e)",
+  selectedOptionTextColor: "#ffffff",
+};
 
 export function SortSelect({
   options,
@@ -21,29 +34,30 @@ export function SortSelect({
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, start] = useTransition();
+  const current = value ?? options[0]?.value ?? "featured";
   return (
-    <label className="plp__toolbar-group">
+    <div className="plp__toolbar-group" aria-label={label}>
       <span className="sr-only">{label}</span>
-      <select
-        className="select"
-        value={value ?? ""}
+      <Dropdown
+        options={options}
+        value={current}
         disabled={pending}
-        aria-label={label}
-        onChange={(e) => {
+        placeholder={label}
+        theme={LISTING_DROPDOWN_THEME}
+        className="min-w-[180px]"
+        triggerClassName="cursor-pointer"
+        optionClassName="cursor-pointer"
+        onChange={(nextValue) => {
+          const selected = typeof nextValue === "string" ? nextValue : "";
           const next = new URLSearchParams(params);
-          if (e.target.value) next.set("sort", e.target.value);
+          if (selected && selected !== "featured") next.set("sort", selected);
           else next.delete("sort");
           next.delete("page");
-          start(() => router.push(`${pathname}?${next.toString()}`, { scroll: false }));
+          const qs = next.toString();
+          start(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
         }}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value === "featured" ? "" : o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   );
 }
 
@@ -66,33 +80,31 @@ export function PageSizeSelect({
   const hasCurrent = options.some((o) => o.value === current);
   const resolvedOptions = hasCurrent
     ? options
-    : [...options, { value: current, label: `${current} / page` }].sort((a, b) => a.value - b.value);
+    : [...options, { value: current, label: `${current} per page` }].sort((a, b) => a.value - b.value);
 
   return (
-    <label className="plp__toolbar-group">
+    <div className="plp__toolbar-group" aria-label={label}>
       <span className="sr-only">{label}</span>
-      <select
-        className="select"
-        value={String(current)}
+      <Dropdown
+        options={resolvedOptions}
+        value={current}
         disabled={pending}
-        aria-label={label}
-        onChange={(e) => {
+        placeholder={label}
+        theme={LISTING_DROPDOWN_THEME}
+        className="min-w-[155px]"
+        triggerClassName="cursor-pointer"
+        optionClassName="cursor-pointer"
+        onChange={(nextValue) => {
           const next = new URLSearchParams(params);
-          const selected = Number(e.target.value);
+          const selected = Number(nextValue);
           if (selected && selected !== defaultValue) next.set("pageSize", String(selected));
           else next.delete("pageSize");
           next.delete("page");
           const qs = next.toString();
           start(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
         }}
-      >
-        {resolvedOptions.map((o) => (
-          <option key={o.value} value={String(o.value)}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   );
 }
 
