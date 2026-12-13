@@ -47,6 +47,55 @@ export function SortSelect({
   );
 }
 
+export function PageSizeSelect({
+  options,
+  value,
+  defaultValue,
+  label,
+}: {
+  options: { value: number; label: string }[];
+  value?: number;
+  defaultValue: number;
+  label: string;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [pending, start] = useTransition();
+  const current = value ?? defaultValue;
+  const hasCurrent = options.some((o) => o.value === current);
+  const resolvedOptions = hasCurrent
+    ? options
+    : [...options, { value: current, label: `${current} / page` }].sort((a, b) => a.value - b.value);
+
+  return (
+    <label className="plp__toolbar-group">
+      <span className="sr-only">{label}</span>
+      <select
+        className="select"
+        value={String(current)}
+        disabled={pending}
+        aria-label={label}
+        onChange={(e) => {
+          const next = new URLSearchParams(params);
+          const selected = Number(e.target.value);
+          if (selected && selected !== defaultValue) next.set("pageSize", String(selected));
+          else next.delete("pageSize");
+          next.delete("page");
+          const qs = next.toString();
+          start(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+        }}
+      >
+        {resolvedOptions.map((o) => (
+          <option key={o.value} value={String(o.value)}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 // On phones the filter panel opens as a side sheet; its content is the same server-rendered panel.
 export function FilterSheet({
   children,

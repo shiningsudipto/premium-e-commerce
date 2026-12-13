@@ -5,9 +5,12 @@
 export const SORTS = ["featured", "newest", "price_asc", "price_desc", "title_asc", "relevance"] as const;
 export type Sort = (typeof SORTS)[number];
 
+export const PAGE_SIZE_OPTIONS = [9, 18, 24, 36, 48] as const;
+
 export type ListingState = {
   sort?: Sort;
   page: number;
+  pageSize?: number;
   category?: string;
   collection?: string;
   minPrice?: number;
@@ -38,9 +41,12 @@ export function parseListing(params: Params): ListingState {
       .filter(Boolean);
     if (values.length) filters[key] = [...new Set(values)];
   }
+  const rawPageSize = intOrUndefined(first(params.pageSize));
+  const pageSize = rawPageSize !== undefined && rawPageSize >= 1 && rawPageSize <= 100 ? rawPageSize : undefined;
   return {
     sort: SORTS.includes(sort as Sort) ? (sort as Sort) : undefined,
     page: Math.max(1, intOrUndefined(first(params.page)) ?? 1),
+    ...(pageSize !== undefined ? { pageSize } : {}),
     category,
     collection,
     // prices in the URL are whole currency units; the API filters in minor units
@@ -59,7 +65,7 @@ export function toApiQuery(state: ListingState, scope: Record<string, string>, p
     ...scope,
     ...(state.sort ? { sort: state.sort } : {}),
     page: state.page,
-    pageSize,
+    pageSize: state.pageSize ?? pageSize,
     ...(state.minPrice !== undefined ? { minPrice: state.minPrice * minorUnits } : {}),
     ...(state.maxPrice !== undefined ? { maxPrice: state.maxPrice * minorUnits } : {}),
     ...(state.inStock ? { inStock: "1" } : {}),
@@ -77,6 +83,7 @@ export function toSearchParams(state: ListingState, extra: Record<string, string
   if (state.maxPrice !== undefined) params.set("maxPrice", String(state.maxPrice));
   if (state.inStock) params.set("inStock", "1");
   for (const key of Object.keys(state.filters).sort()) params.set(key, state.filters[key]!.join(","));
+  if (state.pageSize !== undefined) params.set("pageSize", String(state.pageSize));
   if (state.page > 1) params.set("page", String(state.page));
   return params;
 }
@@ -99,6 +106,7 @@ export const activeFilterCount = (state: ListingState) =>
 
 export const clearFilters = (state: ListingState): ListingState => ({
   sort: state.sort,
+  ...(state.pageSize !== undefined ? { pageSize: state.pageSize } : {}),
   page: 1,
   inStock: false,
   filters: {},

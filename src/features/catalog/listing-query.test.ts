@@ -61,4 +61,13 @@ describe("listing state in the URL", () => {
     );
     expect(toSearchParams(clearFilters(state)).toString()).toBe("sort=newest");
   });
+
+  it("parses and forwards pageSize when valid", () => {
+    const state = parseListing({ pageSize: "9", page: "2" });
+    expect(state.pageSize).toBe(9);
+    expect(toApiQuery(state, {}, 24)).toMatchObject({ page: 2, pageSize: 9 });
+    expect(toSearchParams(state).toString()).toBe("pageSize=9&page=2");
+    expect(parseListing({ pageSize: "999" }).pageSize).toBeUndefined();
+    expect(parseListing({ pageSize: "0" }).pageSize).toBeUndefined();
+  });
 });

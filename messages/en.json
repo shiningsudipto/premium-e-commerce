@@ -95,6 +95,8 @@
     "showResults": "Show {count, plural, one {# result} other {# results}}",
     "count": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "sortBy": "Sort by",
+    "perPage": "Products per page",
+    "perPageOption": "{count} per page",
     "sort": {
       "featured": "Featured",
       "newest": "Newest",

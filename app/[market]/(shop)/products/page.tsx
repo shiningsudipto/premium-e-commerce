@@ -4,14 +4,14 @@ import { getTranslations } from "next-intl/server";
 import { RenderBlocks } from "@/src/blocks/cms/render-blocks";
 import { Breadcrumbs } from "@/src/components/storefront/breadcrumbs";
 import { ListingSkeleton } from "@/src/features/catalog/listing-skeleton";
-import { parseListing, toApiQuery } from "@/src/features/catalog/listing-query";
+import { PAGE_SIZE_OPTIONS, parseListing, toApiQuery } from "@/src/features/catalog/listing-query";
 import { ProductListing } from "@/src/features/catalog/product-listing";
 import { listProducts } from "@/src/lib/catalog";
 import { currentMarket, currentTenantMarket } from "@/src/lib/current-market";
 import { href } from "@/src/lib/links";
 import { getPage } from "@/src/lib/pages";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 9;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("listing");
@@ -43,5 +43,14 @@ async function AllProducts({ searchParams }: { searchParams: PageProps<"/[market
   const market = await currentTenantMarket();
   const state = parseListing(await searchParams);
   const listing = await listProducts(market, toApiQuery(state, {}, PAGE_SIZE));
-  return <ProductListing market={market} listing={listing} state={state} basePath={href(market, "/products")} />;
+  return (
+    <ProductListing
+      market={market}
+      listing={listing}
+      state={state}
+      basePath={href(market, "/products")}
+      defaultPageSize={PAGE_SIZE}
+      pageSizeOptions={PAGE_SIZE_OPTIONS}
+    />
+  );
 }

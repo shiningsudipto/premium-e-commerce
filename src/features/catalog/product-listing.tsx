@@ -19,7 +19,7 @@ import {
   type ListingState,
   type Sort,
 } from "./listing-query";
-import { FilterSheet, SortSelect } from "./listing-controls";
+import { FilterSheet, PageSizeSelect, SortSelect } from "./listing-controls";
 import type { MarketRef } from "../../lib/market";
 
 // A product listing (PLP): filters, sort, active-filter chips, the grid and pagination. Every
@@ -40,6 +40,8 @@ export async function ProductListing({
   basePath,
   extraParams = {},
   sorts = ["featured", "newest", "price_asc", "price_desc", "title_asc"],
+  defaultPageSize,
+  pageSizeOptions,
   cardStyle,
   cardLabels,
 }: {
@@ -51,6 +53,8 @@ export async function ProductListing({
   // params that belong to the page rather than the filters (the search term)
   extraParams?: Record<string, string>;
   sorts?: Sort[];
+  defaultPageSize?: number;
+  pageSizeOptions?: readonly number[];
   cardStyle?: ProductCardStyle;
   cardLabels?: Partial<ProductCardLabels>;
 }) {
@@ -103,11 +107,24 @@ export async function ProductListing({
               {t("count", { count: listing.total })}
             </p>
           </div>
-          <SortSelect
-            label={t("sortBy")}
-            value={state.sort}
-            options={sorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
-          />
+          <div className="plp__toolbar-group">
+            {pageSizeOptions && pageSizeOptions.length > 0 && defaultPageSize !== undefined && (
+              <PageSizeSelect
+                label={t("perPage")}
+                value={state.pageSize}
+                defaultValue={defaultPageSize}
+                options={pageSizeOptions.map((count) => ({
+                  value: count,
+                  label: t("perPageOption", { count }),
+                }))}
+              />
+            )}
+            <SortSelect
+              label={t("sortBy")}
+              value={state.sort}
+              options={sorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
+            />
+          </div>
         </div>
 
         {active > 0 && (

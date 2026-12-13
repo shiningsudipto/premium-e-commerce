@@ -95,6 +95,8 @@
     "showResults": "{count, plural, other {#টি ফলাফল দেখুন}}",
     "count": "{count, plural, =0 {কোনো পণ্য নেই} other {#টি পণ্য}}",
     "sortBy": "সাজান",
+    "perPage": "প্রতি পৃষ্ঠায় পণ্য",
+    "perPageOption": "প্রতি পৃষ্ঠায় {count}টি",
     "sort": {
       "featured": "বাছাই করা",
       "newest": "নতুন আগে",
