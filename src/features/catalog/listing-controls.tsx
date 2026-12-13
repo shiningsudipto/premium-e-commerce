@@ -14,7 +14,7 @@ const LISTING_DROPDOWN_THEME: DropdownTheme = {
   focusBorderColor: "var(--color-accent, #5a1e2e)",
   backgroundColor: "var(--color-surface, #ffffff)",
   textColor: "var(--color-foreground, #1f1a17)",
-  hoverColor: "var(--color-surface-alt, #f6f1ea)",
+  hoverColor: "color-mix(in srgb, var(--color-accent, #5a1e2e) 12%, #ffffff)",
   menuBackgroundColor: "var(--color-surface, #ffffff)",
   optionTextColor: "var(--color-foreground, #1f1a17)",
   selectedOptionBackgroundColor: "var(--color-accent, #5a1e2e)",
@@ -46,7 +46,6 @@ export function SortSelect({
         theme={LISTING_DROPDOWN_THEME}
         className="min-w-[180px]"
         triggerClassName="cursor-pointer"
-        optionClassName="cursor-pointer"
         onChange={(nextValue) => {
           const selected = typeof nextValue === "string" ? nextValue : "";
           const next = new URLSearchParams(params);
@@ -93,7 +92,6 @@ export function PageSizeSelect({
         theme={LISTING_DROPDOWN_THEME}
         className="min-w-[155px]"
         triggerClassName="cursor-pointer"
-        optionClassName="cursor-pointer"
         onChange={(nextValue) => {
           const next = new URLSearchParams(params);
           const selected = Number(nextValue);
