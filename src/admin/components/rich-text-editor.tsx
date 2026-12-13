@@ -41,7 +41,13 @@ export type RichDoc = JSONContent;
 
 // a plain string (blank lines between paragraphs) becomes a document
 export function toDoc(value: unknown): RichDoc | undefined {
-  if (value && typeof value === "object" && (value as RichDoc).type === "doc") return value as RichDoc;
+  if (value && typeof value === "object") {
+    const obj = value as RichDoc;
+    if (obj.type === "doc") return obj;
+    if (obj.type === "text" && typeof obj.text === "string" && obj.text.trim()) {
+      return toDoc(obj.text);
+    }
+  }
   if (typeof value === "string" && value.trim()) {
     return {
       type: "doc",
