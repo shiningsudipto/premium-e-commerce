@@ -25,15 +25,15 @@ export function DnsRecordsTable({ records, hostname }: { records: DomainRecord[]
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border bg-card">
+      <div className="w-full overflow-x-auto rounded-md border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[90px]">Type</TableHead>
-              <TableHead className="w-[140px]">Host / Name</TableHead>
+              <TableHead className="w-[72px]">Type</TableHead>
+              <TableHead>Host / Name</TableHead>
               <TableHead>Value / Points to</TableHead>
-              <TableHead className="w-[110px]">Purpose</TableHead>
-              <TableHead className="w-[80px] text-right">Copy</TableHead>
+              <TableHead className="w-[120px] whitespace-nowrap">Purpose</TableHead>
+              <TableHead className="w-[70px] text-right">Copy</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -46,13 +46,13 @@ export function DnsRecordsTable({ records, hostname }: { records: DomainRecord[]
                       {r.type}
                     </Badge>
                   </TableCell>
-                  <TableCell className="font-mono text-xs font-medium text-foreground">
+                  <TableCell className="font-mono text-xs font-medium text-foreground whitespace-normal">
                     <div className="flex items-center gap-1.5">
-                      <span>{r.name}</span>
+                      <span className="break-all">{r.name}</span>
                       <button
                         type="button"
                         onClick={() => copy(r.name, `${key}-name`, "record name")}
-                        className="text-muted-foreground hover:text-foreground"
+                        className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
                         title="Copy record name"
                       >
                         {copiedKey === `${key}-name` ? (
@@ -63,13 +63,13 @@ export function DnsRecordsTable({ records, hostname }: { records: DomainRecord[]
                       </button>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono text-xs break-all text-muted-foreground">
+                  <TableCell className="font-mono text-xs whitespace-normal text-muted-foreground">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-foreground">{r.value}</span>
+                      <span className="break-all text-foreground">{r.value}</span>
                       <button
                         type="button"
                         onClick={() => copy(r.value, `${key}-val`, "record value")}
-                        className="text-muted-foreground hover:text-foreground shrink-0"
+                        className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
                         title="Copy record value"
                       >
                         {copiedKey === `${key}-val` ? (

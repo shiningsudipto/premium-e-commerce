@@ -478,7 +478,7 @@ export function DomainsScreen() {
       {/* View DNS Records Dialog */}
       {activeDnsDomain && (
         <Dialog open={!!activeDnsDomain} onOpenChange={(open) => !open && setActiveDnsDomain(null)}>
-          <DialogContent className="sm:max-w-2xl">
+          <DialogContent className="sm:max-w-3xl overflow-hidden">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <GlobeIcon className="h-5 w-5 text-primary" />
@@ -489,11 +489,11 @@ export function DomainsScreen() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="py-2">
+            <div className="min-w-0 py-2">
               <DnsRecordsTable records={activeDnsDomain.records} hostname={activeDnsDomain.hostname} />
             </div>
 
-            <DialogFooter className="flex-row items-center justify-between sm:justify-between w-full">
+            <DialogFooter className="flex-row flex-wrap items-center justify-between gap-2 sm:justify-between">
               <div className="text-xs text-muted-foreground">
                 Status:{" "}
                 <span className="font-semibold text-foreground">
