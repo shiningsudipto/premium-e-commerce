@@ -42,7 +42,13 @@ export function LoginForm({
       const { status } = await login({
         body: { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") },
       }).unwrap();
-      router.replace(pathAfterSignIn(status, next));
+      const target = pathAfterSignIn(status, next);
+      if (status === "authenticated") {
+        // Full navigation bypasses any stale App Router redirect cache from when the user was signed out.
+        window.location.replace(target);
+      } else {
+        router.replace(target);
+      }
     } catch (err) {
       const body = apiErrorBody(err);
       setError((body && MESSAGES[body.code]) ?? body?.message ?? "Sign-in failed.");
@@ -86,7 +92,7 @@ export function LoginForm({
         </Field>
       </FieldGroup>
       <Button type="submit" size="lg" className="w-full" disabled={pending || isSuccess}>
-        {pending ? "Signing in…" : "Sign in"}
+        {pending || isSuccess ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );

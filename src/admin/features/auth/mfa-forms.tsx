@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
@@ -29,7 +29,6 @@ type CodeMutation =
   typeof usePostV1AdminSessionMfaVerifyMutation | typeof usePostV1AdminSessionMfaEnrollConfirmMutation;
 
 function useCodeSubmit(useMutation: CodeMutation) {
-  const router = useRouter();
   const dispatch = useDispatch();
   const next = safeNext(useSearchParams().get("next"));
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +43,7 @@ function useCodeSubmit(useMutation: CodeMutation) {
       await submit({ body: { code } }).unwrap();
       // the signed-in profile carries mfaEnabled (account menu); load it again
       dispatch(adminApi.util.invalidateTags(["Admin auth"]));
-      router.replace(next);
+      window.location.replace(next);
     } catch (err) {
       const body = apiErrorBody(err);
       setExpired(body?.code === "UNAUTHENTICATED");
